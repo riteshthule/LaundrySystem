@@ -1,324 +1,65 @@
-/**
- * Clean Laundry Application
- *
- * Entry point for navigation, search
- * and frontend initialization.
- */
-import { mountCustomers } from "./pages/customers.js";
-import { mountDashboard } from "./pages/dashboard.js";
-import { mountNavigation } from "./components/navigation.js";
 import { createRouter } from "./core/router.js";
-
-
-/* =========================
-   1. DOM Elements
-========================= */
-
-const mainContent = document.getElementById("main-content");
-
-const searchForm = document.getElementById("order-search-form");
-
-const searchInput = document.getElementById("order-search");
-
-
-/* =========================
-   2. Temporary Page Renderer
-========================= */
-
-/**
- * Temporary page until its dedicated
- * screen module is implemented.
- */
-
-function createPlaceholderPage(title, description) {
-
-    return function mount(container) {
-
-        const screen = document.createElement("section");
-        screen.className = "screen";
-
-        const heading = document.createElement("div");
-        heading.className = "page-heading";
-
-        const headingContent = document.createElement("div");
-
-        const titleElement = document.createElement("h2");
-        titleElement.textContent = title;
-
-        const descriptionElement = document.createElement("p");
-        descriptionElement.textContent = description;
-
-        headingContent.append(
-            titleElement,
-            descriptionElement
-        );
-
-        heading.append(headingContent);
-
-
-        const card = document.createElement("div");
-        card.className = "card";
-
-        const message = document.createElement("p");
-
-        message.className = "text-secondary";
-        message.textContent =
-            "This screen will be available in a later development step.";
-
-        card.append(message);
-
-        screen.append(heading, card);
-
-        container.append(screen);
-
-        return function cleanup() {
-            screen.remove();
-        };
-    };
-}
-
-
-/* =========================
-   3. Dashboard Placeholder
-========================= */
-
-
-
-/* =========================
-   4. Application Routes
-========================= */
+import { mountNavigation } from "./components/navigation.js";
+import { mountOverview } from "./pages/overview.js";
+import { mountCustomers } from "./pages/customers.js";
+import { mountCustomerDetail } from "./pages/customer-detail.js";
+import { mountServices } from "./pages/services.js";
+import { mountRateEditor } from "./pages/rate-editor.js";
+import { mountWorkflowEditor } from "./pages/workflow-editor.js";
+import { mountOrderForm } from "./pages/order-form.js";
+import { mountOrderDetail } from "./pages/order-detail.js";
+import { mountOrderList, mountWork } from "./pages/lists.js";
+import { mountStorage, mountFulfillment, mountReports, mountSettings, mountBackups } from "./pages/operations.js";
+import { DEMO_MODE } from "./core/mode.js";
+import { read } from "./core/api.js";
 
 const routes = [
-
-    {
-    path: "/",
-    title: "Dashboard",
-    mount: mountDashboard
-    },
-
-    {
-        path: "/orders/new",
-        title: "New Order",
-        mount: createPlaceholderPage(
-            "New Order",
-            "Create a new laundry order."
-        )
-    },
-
-    {
-        path: "/orders",
-        title: "All Orders",
-        mount: createPlaceholderPage(
-            "All Orders",
-            "Search and review laundry orders."
-        )
-    },
-
-    {
-        path: "/orders/:id",
-        title: "Order Details",
-        mount: createPlaceholderPage(
-            "Order Details",
-            "Review order items, bills and progress."
-        )
-    },
-
-    {
-        path: "/work",
-        title: "Pending Work",
-        mount: createPlaceholderPage(
-            "Pending Work",
-            "Track laundry processing tasks."
-        )
-    },
-
-    {
-        path: "/ready",
-        title: "Ready for Handover",
-        mount: createPlaceholderPage(
-            "Ready for Handover",
-            "Review orders ready for collection."
-        )
-    },
-
-    {
-        path: "/customers",
-        title: "Customers",
-        mount: mountCustomers
-    },
-
-    {
-        path: "/customers/:id",
-        title: "Customer Details",
-        mount: createPlaceholderPage(
-            "Customer Details",
-            "Review customer information and history."
-        )
-    },
-
-    {
-        path: "/storage",
-        title: "Storage",
-        mount: createPlaceholderPage(
-            "Storage",
-            "Manage package storage locations."
-        )
-    },
-
-    {
-        path: "/payments",
-        title: "Payments",
-        mount: createPlaceholderPage(
-            "Payments",
-            "Review and record payment receipts."
-        )
-    },
-
-    {
-        path: "/fulfillment",
-        title: "Pickup and Delivery",
-        mount: createPlaceholderPage(
-            "Pickup and Delivery",
-            "Track pickup and delivery jobs."
-        )
-    },
-
-    {
-        path: "/reports",
-        title: "Reports",
-        mount: createPlaceholderPage(
-            "Reports",
-            "View business summaries."
-        )
-    },
-
-    {
-        path: "/services",
-        title: "Services and Rates",
-        mount: createPlaceholderPage(
-            "Services and Rates",
-            "Manage the laundry service catalogue."
-        )
-    },
-
-    {
-        path: "/settings",
-        title: "Settings",
-        mount: createPlaceholderPage(
-            "Settings",
-            "Manage shop preferences."
-        )
-    },
-
-    {
-        path: "/settings/backup",
-        title: "Backup and Restore",
-        mount: createPlaceholderPage(
-            "Backup and Restore",
-            "Review local backup options."
-        )
-    }
-
+    {path:"/", title:"Dashboard", mount:mountOverview},
+    {path:"/orders/new", title:"New Order", mount:mountOrderForm},
+    {path:"/orders", title:"All Orders", mount:mountOrderList},
+    {path:"/orders/:id", title:"Order Details", mount:mountOrderDetail},
+    {path:"/work", title:"Pending Work", mount:mountWork},
+    {path:"/ready", title:"Ready for Handover", mount:(c,p) => mountOrderList(c,p,"ready")},
+    {path:"/customers", title:"Customers", mount:mountCustomers},
+    {path:"/customers/:id", title:"Customer Details", mount:mountCustomerDetail},
+    {path:"/storage", title:"Storage", mount:mountStorage},
+    {path:"/payments", title:"Payments", mount:(c,p) => mountOrderList(c,p,"payments")},
+    {path:"/fulfillment", title:"Pickup / Delivery", mount:mountFulfillment},
+    {path:"/reports", title:"Reports", mount:mountReports},
+    {path:"/services", title:"Services and Rates", mount:mountServices},
+    {path:"/services/:id/rates", title:"Service Rates", mount:mountRateEditor},
+    {path:"/services/:id/workflow", title:"Service Workflow", mount:mountWorkflowEditor},
+    {path:"/settings", title:"Settings", mount:mountSettings},
+    {path:"/settings/backup", title:"Backup / Restore", mount:mountBackups}
 ];
 
-
-/* =========================
-   5. Initialize Router
-========================= */
-
-const router = createRouter({
-
-    container: mainContent,
-
-    routes: routes
-
+const router = createRouter({container:document.getElementById("main-content"), routes});
+const search = document.getElementById("order-search");
+document.getElementById("order-search-form").addEventListener("submit", e => {
+    e.preventDefault();
+    const q = new URLSearchParams();
+    if (search.value.trim()) q.set("q", search.value.trim());
+    router.navigate("/orders" + (q.size ? "?" + q : ""));
 });
-
-
-/* =========================
-   6. Global Order Search
-========================= */
-
-function handleOrderSearch(event) {
-
-    event.preventDefault();
-
-    const searchText = searchInput.value.trim();
-
-    const query = new URLSearchParams();
-
-    if (searchText) {
-        query.set("q", searchText);
-    }
-
-    const queryString = query.toString();
-
-    const destination = queryString
-        ? `/orders?${queryString}`
-        : "/orders";
-
-    router.navigate(destination);
+function syncSearch() {
+    search.value = location.pathname === "/orders" ? new URLSearchParams(location.search).get("q") || "" : "";
 }
-
-
-/* =========================
-   7. Sync Search With URL
-========================= */
-
-function syncSearchInput() {
-
-    const currentUrl = new URL(window.location.href);
-
-    if (currentUrl.pathname === "/orders") {
-
-        searchInput.value =
-            currentUrl.searchParams.get("q") || "";
-
-    } else {
-
-        searchInput.value = "";
-    }
+document.addEventListener("laundry:navigate", syncSearch);
+mountNavigation();
+if (DEMO_MODE) {
+    const subtitle = document.querySelector(".brand-subtitle");
+    if (subtitle) subtitle.textContent = "Demo workspace";
 }
-
-
-/* =========================
-   8. Start Application
-========================= */
-
-function initializeApp() {
-
-    searchForm.addEventListener(
-        "submit",
-        handleOrderSearch
-    );
-    mountNavigation();
-    router.start();
-
-    syncSearchInput();
-
-
-    // Update search when using Back or Forward.
-    window.addEventListener(
-        "popstate",
-        syncSearchInput
-    );
-
-
-    // Update search after sidebar navigation.
-    document.addEventListener("click", (event) => {
-
-        const link = event.target.closest("a[data-route]");
-
-        if (link) {
-            syncSearchInput();
+async function start() {
+    if (DEMO_MODE) {
+        try {
+            await read("/dashboard");
+        } catch (error) {
+            document.getElementById("main-content").textContent = "Could not prepare the demo workspace. Refresh to retry.";
+            return;
         }
-
-    });
+    }
+    router.start();
+    syncSearch();
 }
-
-
-/* =========================
-   9. Application Startup
-========================= */
-
-initializeApp();
+start();

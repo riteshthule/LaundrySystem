@@ -12,6 +12,7 @@ export function createRouter({ container, routes }) {
     }
 
     let cleanupPage = null;
+    let lastUrl = window.location.pathname + window.location.search + window.location.hash;
     let started = false;
 
 
@@ -154,7 +155,11 @@ export function createRouter({ container, routes }) {
 
         container.replaceChildren();
 
+        if (window.location.pathname === "/index.html") {
+            window.history.replaceState({}, "", "/" + window.location.search + window.location.hash);
+        }
         const pathname = window.location.pathname;
+        lastUrl = pathname + window.location.search + window.location.hash;
         const match = matchRoute(pathname);
 
         updateNavigation(pathname);
@@ -193,6 +198,7 @@ export function createRouter({ container, routes }) {
             container.focus({ preventScroll: true });
             window.scrollTo(0, 0);
         }
+        document.dispatchEvent(new Event("laundry:navigate"));
     }
 
 
@@ -218,6 +224,8 @@ export function createRouter({ container, routes }) {
             window.location.pathname +
             window.location.search +
             window.location.hash;
+
+        if (!document.dispatchEvent(new Event("laundry:before-navigate", {cancelable: true}))) return;
 
         if (destination !== current) {
             window.history.pushState(
@@ -280,6 +288,10 @@ export function createRouter({ container, routes }) {
     ========================= */
 
     function handleHistoryChange() {
+        if (!document.dispatchEvent(new Event("laundry:before-navigate", {cancelable: true}))) {
+            window.history.pushState({}, "", lastUrl);
+            return;
+        }
         render({ focus: true });
     }
 

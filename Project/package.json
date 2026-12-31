@@ -1,0 +1,9 @@
+{
+  "name": "clean-laundry-frontend",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node dev-server.mjs",
+    "test": "node --test tests/frontend.test.mjs"
+  }
+}

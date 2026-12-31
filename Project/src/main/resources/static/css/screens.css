@@ -638,3 +638,109 @@
         flex: 1;
     }
 }
+/* Customer Details */
+
+.customer-detail-screen .detail-grid {
+    gap: var(--space-6);
+}
+
+.customer-detail-screen .detail-label {
+    margin-bottom: var(--space-1);
+}
+
+.customer-detail-screen .detail-value {
+    margin-bottom: 0;
+    white-space: pre-wrap;
+}
+
+.customer-detail-screen #edit-section {
+    max-width: 720px;
+}
+
+.customer-detail-screen #edit-section h3 {
+    margin-bottom: var(--space-4);
+}
+
+.customer-detail-screen #history-pagination {
+    margin-top: var(--space-4);
+}
+
+.customer-detail-screen .metric-value {
+    overflow-wrap: anywhere;
+}
+
+@media (max-width: 800px) {
+    .customer-detail-screen .detail-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+/* Services screen */
+
+.services-screen #service-editor {
+    max-width: 720px;
+    margin-bottom: var(--space-6);
+}
+
+.services-screen #service-fields {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--space-4);
+}
+
+.services-screen #service-fields .form-group:has(textarea) {
+    grid-column: 1 / -1;
+}
+
+.services-screen .form-actions {
+    border-top: 1px solid var(--color-border);
+    padding-top: var(--space-4);
+}
+
+@media (max-width: 800px) {
+
+    .services-screen #service-fields {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+}
+/* =========================
+   Rate Editor
+========================= */
+
+.rate-editor-screen #rate-form-section {
+    max-width: 760px;
+}
+
+.rate-editor-screen #rate-fields {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+
+    column-gap: var(--space-4);
+}
+
+.rate-editor-screen #rate-fields
+.form-group:has(textarea) {
+    grid-column: 1 / -1;
+}
+
+.rate-editor-screen .form-actions {
+    border-top: 1px solid var(--color-border);
+
+    padding-top: var(--space-4);
+}
+
+.rate-editor-screen #rate-pagination {
+    margin-top: var(--space-4);
+}
+
+.rate-editor-screen .data-table {
+    min-width: 620px;
+}
+
+@media (max-width: 800px) {
+
+    .rate-editor-screen #rate-fields {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+}

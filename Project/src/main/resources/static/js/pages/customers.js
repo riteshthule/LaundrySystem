@@ -1,10 +1,16 @@
+import { DEMO_MODE } from "../core/mode.js";
 import { createDataTable } from "../components/data-table.js";
 import { createPagination } from "../components/pagination.js";
 import { createFormField } from "../components/form-field.js";
 import { confirmDialog } from "../components/dialog.js";
 import { showSuccess } from "../components/toast.js";
 
-import { get, post, buildQuery } from "../core/http.js";
+import {
+    get,
+    post,
+    put,
+    buildQuery
+} from "../core/http.js";
 
 import {
     validateName,
@@ -17,7 +23,7 @@ import {
 ========================= */
 
 // Change to false when Spring Boot is ready.
-const DEMO_MODE = true;
+
 
 // Temporary sample records. Reset when the page reloads.
 const demoCustomers = [
@@ -52,7 +58,7 @@ const demoCustomers = [
    2. Customer Data
 ========================= */
 
-async function fetchCustomers({ q, page, size, signal }) {
+export async function fetchCustomers({ q, page, size, signal }) {
     if (!DEMO_MODE) {
         return get(
             `/customers${buildQuery({ q, page, size })}`,
@@ -81,7 +87,7 @@ async function fetchCustomers({ q, page, size, signal }) {
 }
 
 
-async function saveCustomer(payload) {
+export async function saveCustomer(payload) {
     if (!DEMO_MODE) {
         return post("/customers", payload);
     }
@@ -238,17 +244,36 @@ export function mountCustomers(container) {
 
         columns: [
             {
-                key: "customerCode",
-                label: "Customer Code"
-            },
-            {
                 key: "name",
                 label: "Customer Name"
             },
             {
+                key: "customerCode",
+                label: "Reference"
+            },
+            {
                 key: "mobile",
                 label: "Mobile"
-            }
+            },
+            {
+    label: "Action",
+
+    render: row => {
+
+        const link = document.createElement("a");
+
+        link.href = `/customers/${row.id}`;
+
+        link.dataset.route = `/customers/${row.id}`;
+
+        link.className =
+            "button button-secondary button-small";
+
+        link.textContent = "View Customer";
+
+        return link;
+    }
+}
         ],
 
         emptyMessage: "Add a customer or try a different search.",
@@ -620,4 +645,60 @@ export function mountCustomers(container) {
 
         screen.remove();
     };
+}
+export async function getCustomer(id, options = {}) {
+
+    if (!DEMO_MODE) {
+        return get(`/customers/${id}`, options);
+    }
+
+    const customer = demoCustomers.find(
+        item => String(item.id) === String(id)
+    );
+
+    if (!customer) {
+        throw new Error("Customer not found.");
+    }
+
+    return { ...customer };
+}
+
+
+export async function updateCustomer(id, payload) {
+
+    if (!DEMO_MODE) {
+        return put(`/customers/${id}`, payload);
+    }
+
+    const customer = demoCustomers.find(
+        item => String(item.id) === String(id)
+    );
+
+    if (!customer) {
+        throw new Error("Customer not found.");
+    }
+
+    Object.assign(customer, payload);
+
+    return { ...customer };
+}
+
+
+export async function getCustomerHistory(
+    id,
+    { page = 0, size = 25, signal } = {}
+) {
+
+    if (!DEMO_MODE) {
+
+        const query = buildQuery({ page, size });
+
+        return get(
+            `/customers/${id}/history${query}`,
+            { signal }
+        );
+    }
+
+    const { demoRequest } = await import("../core/demo.js");
+    return demoRequest("GET", "/customer-history/" + id, {page, size});
 }
