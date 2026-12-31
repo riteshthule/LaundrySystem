@@ -1,0 +1,2333 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Count 36 /Kids [5 0 R 7 0 R 9 0 R 11 0 R 13 0 R 15 0 R 17 0 R 19 0 R 21 0 R 23 0 R 25 0 R 27 0 R 29 0 R 31 0 R 33 0 R 35 0 R 37 0 R 39 0 R 41 0 R 43 0 R 45 0 R 47 0 R 49 0 R 51 0 R 53 0 R 55 0 R 57 0 R 59 0 R 61 0 R 63 0 R 65 0 R 67 0 R 69 0 R 71 0 R 73 0 R 75 0 R] >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Courier >>
+endobj
+5 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 6 0 R >>
+endobj
+6 0 obj
+<< /Length 3473 >>
+stream
+0.08 0.22 0.30 rg
+BT /F1 11 Tf 42 808 Td (CLEAN LAUNDRY  /  DEVELOPER HANDOFF) Tj ET
+0.2 0.55 0.55 RG 42 794 m 553 794 l S
+BT /F1 12 Tf 42 774 Td (Implementation handoff) Tj ET
+0.12 0.16 0.2 rg
+BT /F2 9 Tf 12.9 TL 42 751 Td
+(CLEAN LAUNDRY) Tj T*
+(Database developer implementation handoff) Tj T*
+(Proposed baseline | 26 December 2026) Tj T*
+() Tj T*
+(01 / Implementation brief) Tj T*
+(Build an offline laundry operations application for one Windows 10/11 computer in Nanded) Tj T*
+(City, Pune. Use Java 21, Spring Boot, Gradle and SQLite. Serve the plain) Tj T*
+(HTML/CSS/JavaScript UI and REST API from the same local application. Keep live data in) Tj T*
+(%LOCALAPPDATA%\\CleanLaundry\\data, outside installation and source folders. PDF bills work) Tj T*
+(without a printer.) Tj T*
+() Tj T*
+(02 / Instructions for the implementing AI) Tj T*
+(Generate a complete, runnable project with build files, Java sources, migrations,) Tj T*
+(resources, UI, tests, Windows packaging configuration, scripts and documentation. Follow) Tj T*
+(the database contract in section A for physical schema and API behavior. Use the folder) Tj T*
+(guide in section B and architecture in section C. Treat source proposals as provisional) Tj T*
+(where owner decisions remain open. Document assumptions and leave unapproved behavior) Tj T*
+(disabled. Do not invent prices, tax rules or business identity.) Tj T*
+() Tj T*
+(03 / Delivery checklist) Tj T*
+(Provide Gradle wrapper and build, run and test scripts. Include versioned SQLite) Tj T*
+(migrations, repositories, transactional services, DTOs, controllers, PDF snapshot) Tj T*
+(rendering, local backup and restore, and the staff screens. Include README setup and) Tj T*
+(offline operation instructions, API examples, schema notes, acceptance tests and a list of) Tj T*
+(unresolved decisions. Keep test fixtures separate from shop data.) Tj T*
+() Tj T*
+(04 / Database implementation priorities) Tj T*
+(Enable foreign keys on every connection. Store INR in integer paise and quantities as) Tj T*
+(scaled integers. Normalize timestamps to fixed-width UTC with milliseconds. Use shop-local) Tj T*
+(dates for reports. Snapshot prices, workflows and bill details. Allocate public numbers) Tj T*
+(within transactions. Preserve history and enforce same-order relationships. Use request) Tj T*
+(keys and optimistic order versions for repeat submissions and concurrent changes.) Tj T*
+() Tj T*
+(05 / Suggested build order) Tj T*
+(1. Create project and migration runner, schema and fixed storage slots.) Tj T*
+(2. Implement customers, catalogue, effective rates and workflow versions.) Tj T*
+(3. Implement quote and atomic order, task and bill creation.) Tj T*
+(4. Implement package allocation, storage moves, task transitions and handover.) Tj T*
+(5. Implement payments, fulfillment, reports, settings and backup/restore.) Tj T*
+(6. Connect screens, run integration tests and package for Windows.) Tj T*
+() Tj T*
+(06 / Approval boundary) Tj T*
+(The source documents are proposed designs, with decisions awaiting owner confirmation.) Tj T*
+(Confirm rates and units, workflow routes, rounding, numbering, tax and adjustments,) Tj T*
+(corrections, handover, scheduling, backup retention and staff usage before enabling) Tj T*
+(affected policies. The source database baseline seeds fixed slots only.) Tj T*
+() Tj T*
+(Contents) Tj T*
+(A / Database design and integration contract) Tj T*
+ET
+BT /F1 9 Tf 42 28 Td (Proposed baseline) Tj 450 0 Td (1 / 36) Tj ET
+endstream
+endobj
+7 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 8 0 R >>
+endobj
+8 0 obj
+<< /Length 615 >>
+stream
+0.08 0.22 0.30 rg
+BT /F1 11 Tf 42 808 Td (CLEAN LAUNDRY  /  DEVELOPER HANDOFF) Tj ET
+0.2 0.55 0.55 RG 42 794 m 553 794 l S
+BT /F1 12 Tf 42 774 Td (Implementation handoff) Tj ET
+0.12 0.16 0.2 rg
+BT /F2 9 Tf 12.9 TL 42 751 Td
+(B / Developer folder guide) Tj T*
+(C / Architecture proposal) Tj T*
+() Tj T*
+(The following sections reproduce the extracted source documentation. The database appendix) Tj T*
+(contains the proposed SQL baseline. Check the original source PDF for any) Tj T*
+(formatting-sensitive SQL before applying it.) Tj T*
+() Tj T*
+ET
+BT /F1 9 Tf 42 28 Td (Proposed baseline) Tj 450 0 Td (2 / 36) Tj ET
+endstream
+endobj
+9 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 10 0 R >>
+endobj
+10 0 obj
+<< /Length 3652 >>
+stream
+0.08 0.22 0.30 rg
+BT /F1 11 Tf 42 808 Td (CLEAN LAUNDRY  /  DEVELOPER HANDOFF) Tj ET
+0.2 0.55 0.55 RG 42 794 m 553 794 l S
+BT /F1 12 Tf 42 774 Td (A / Database design and integration contract) Tj ET
+0.12 0.16 0.2 rg
+BT /F2 9 Tf 12.9 TL 42 751 Td
+(CLEAN LAUNDRY  /  DATABASE DESIGN) Tj T*
+(Page 1) Tj T*
+(Clean Laundry  -  Database Design andIntegration Contract) Tj T*
+(Version 1.0  -  Proposed implementation baseline  -  26 December 2026) Tj T*
+(Standalone edition. This PDF includes the complete SQLite baseline in Appendix A and as an) Tj T*
+(embedded SQLattachment. It can be used to implement the proposed database without the) Tj T*
+(original project PDFs. Ownerdecisions in section 11 remain open.) Tj T*
+(1. How to use this document) Tj T*
+(This is the shared design for the database developer, Spring Boot developer, frontend) Tj T*
+(developer, tester and AIcoding assistant. Read it before implementing a feature. Appendix A) Tj T*
+(defines the proposed physical SQLiteschema, indexes, constraints and fixed-slot seed. The) Tj T*
+(backend owns writes and business calculations. Thebrowser uses the local HTTP API.) Tj T*
+(The source documents describe a draft business application for Clean Laundry, Nanded City,) Tj T*
+(Pune. Thearchitecture PDF proposes a schema and API. This document expands that proposal) Tj T*
+(into a concrete design.Decisions marked open require owner confirmation before the affected) Tj T*
+(behavior is enabled. The SQL is astarting migration for a new database, with no claim of) Tj T*
+(client approval.) Tj T*
+(Source references) Tj T*
+(Source) Tj T*
+(Relevant sections) Tj T*
+(Clean_Laundry_SRS_v1.0\(1\).pdf) Tj T*
+(FR-01 - FR-15, BR-01 - BR-12, preliminary data requirements, open questions) Tj T*
+(Clean_Laundry_Main.pdf) Tj T*
+(Workflow, service catalogue, data requirements, screens, open questions) Tj T*
+(CLEAN_LAUNDRY_Architecture.pdf) Tj T*
+(Architecture, workflow, proposed database, API, decisions D01 - D11) Tj T*
+(2. Scope and architecture) Tj T*
+(Version 1 runs offline on one Windows 10/11 computer. Use Java 21, Spring Boot, Gradle,) Tj T*
+(SQLite, and a localHTML/CSS/JavaScript interface. The application serves its UI and local) Tj T*
+(REST API. Store the database in theapplication's local data directory, outside the) Tj T*
+(installation directory. PDF bills must work without a printer. Cloudservices, online) Tj T*
+(booking, automatic UPI reconciliation, multiple branches, mobile apps and physical) Tj T*
+(printerintegration are outside v1.) Tj T*
+(Application data flow) Tj T*
+(Local browser UI  -  Spring Boot API  -  business services and transactions  -  SQLite) Tj T*
+(repositories  -  localdatabase. Business services also generate PDF bills and coordinate) Tj T*
+(backups.) Tj T*
+(Conventions) Tj T*
+(- SQL names use snake_case. API properties use camelCase. IDs are SQLite INTEGER primary) Tj T*
+(keys andJSON integers. Public codes are separate strings, never derived from row IDs.) Tj T*
+() Tj T*
+(CLEAN LAUNDRY  /  DATABASE DESIGN) Tj T*
+(Page 2) Tj T*
+(- Store timestamps as fixed-width UTC ISO 8601 strings with milliseconds, e.g.) Tj T*
+(2026-12-26T08:30:00.000Z.Normalize before writing or comparing. API accepts ISO 8601) Tj T*
+(timestamps with an offset and returns UTC.Display in the configured shop time zone,) Tj T*
+(proposed Asia/Kolkata. Dates in reports are local dates converted toUTC boundaries.) Tj T*
+(- Currency is INR. Store integer paise, so INR 70.00 is 7000. Use Java decimal arithmetic) Tj T*
+(or checked integerarithmetic. Reject overflow. Never use binary floating point for) Tj T*
+ET
+BT /F1 9 Tf 42 28 Td (Proposed baseline) Tj 450 0 Td (3 / 36) Tj ET
+endstream
+endobj
+11 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 12 0 R >>
+endobj
+12 0 obj
+<< /Length 3124 >>
+stream
+0.08 0.22 0.30 rg
+BT /F1 11 Tf 42 808 Td (CLEAN LAUNDRY  /  DEVELOPER HANDOFF) Tj ET
+0.2 0.55 0.55 RG 42 794 m 553 794 l S
+BT /F1 12 Tf 42 774 Td (A / Database design and integration contract) Tj ET
+0.12 0.16 0.2 rg
+BT /F2 9 Tf 12.9 TL 42 751 Td
+(financial calculations.) Tj T*
+(- Quantity is quantity_scaled / 10^quantity_scale. Scale is 0 - 3. For 2.5 kg store 25 and) Tj T*
+(1. API acceptsdecimal strings such as "2.5". Piece, pair and set quantities should be whole) Tj T*
+(numbers in the proposed policy.) Tj T*
+(- Use versioned migrations, enable SQLite foreign keys on every connection, and use) Tj T*
+(transactions for relatedwrites. Use bound SQL parameters for values. Business rules) Tj T*
+(requiring multiple rows are enforced by the servicelayer in the same transaction.) Tj T*
+(- Nullable fields mean unknown or not applicable. Do not replace missing values with) Tj T*
+(invented defaults. Alltimestamps and snapshots are supplied by the backend. No ordinary) Tj T*
+(hard deletion of completed orders, bills orpayment history.) Tj T*
+(- Proposed rounding is half-up to the nearest paise per line, followed by summing rounded) Tj T*
+(lines. Confirmrounding with the owner before production billing.) Tj T*
+(3. Entity relationships) Tj T*
+(Relationship view) Tj T*
+(customers  -  orders \(places\)) Tj T*
+(services  -  service_rates \(has\)) Tj T*
+(services  -  workflow_templates \(defines\)) Tj T*
+(workflow_templates  -  workflow_steps \(contains\)) Tj T*
+(services  -  order_items \(selected_for\)) Tj T*
+(workflow_templates  -  order_items \(copied_into\)) Tj T*
+(orders  -  order_items \(contains\)) Tj T*
+(order_items  -  order_tasks \(requires\)) Tj T*
+(orders  -  packages \(has\)) Tj T*
+(packages  -  package_items \(contains\)) Tj T*
+(order_items  -  package_items \(allocated_to\)) Tj T*
+(packages  -  storage_assignments \(occupies\)) Tj T*
+(storage_locations  -  storage_assignments \(receives\)) Tj T*
+(orders  -  bills \(has\)) Tj T*
+(bills  -  bill_lines \(contains\)) Tj T*
+(bills  -  bill_adjustments \(records\)) Tj T*
+(orders  -  payments \(receives\)) Tj T*
+() Tj T*
+(CLEAN LAUNDRY  /  DATABASE DESIGN) Tj T*
+(Page 3) Tj T*
+(orders  -  fulfillment_jobs \(schedules\)) Tj T*
+(orders  -  history_events \(records\)) Tj T*
+(Cardinalities with at least one item or bill are enforced by the order creation) Tj T*
+(transaction. A package is a physicalbundle. An order item is a service line for a garment) Tj T*
+(or group of similar garments. An item may be split acrosspackages using package_items. The) Tj T*
+(granularity of physical tracking remains an owner decision.) Tj T*
+(4. Physical data dictionary) Tj T*
+(Appendix A is authoritative for exact types, nullability, defaults, checks, foreign keys) Tj T*
+(and indexes. Unless statedotherwise, id is the primary key. Foreign keys reference the) Tj T*
+(named table's id. No cascading deletion is defined.IDs in the following sections are) Tj T*
+(database identifiers.) Tj T*
+(4.1 Customers and catalogue) Tj T*
+(Table) Tj T*
+(Columns and meaning) Tj T*
+(customers) Tj T*
+ET
+BT /F1 9 Tf 42 28 Td (Proposed baseline) Tj 450 0 Td (4 / 36) Tj ET
+endstream
+endobj
+13 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 14 0 R >>
+endobj
+14 0 obj
+<< /Length 3340 >>
+stream
+0.08 0.22 0.30 rg
+BT /F1 11 Tf 42 808 Td (CLEAN LAUNDRY  /  DEVELOPER HANDOFF) Tj ET
+0.2 0.55 0.55 RG 42 794 m 553 794 l S
+BT /F1 12 Tf 42 774 Td (A / Database design and integration contract) Tj ET
+0.12 0.16 0.2 rg
+BT /F2 9 Tf 12.9 TL 42 751 Td
+(id internal ID, customer_code unique public code, name required, mobile and address) Tj T*
+(optionaltext, notes optional, created_at and updated_at UTC timestamps. Preserve leading) Tj T*
+(zeros andcountry prefixes in mobile numbers. Mobile is not unique.) Tj T*
+(services) Tj T*
+(id, unique stable code, display name, optional Marathi name_mr, default_unit \(KG,) Tj T*
+(PIECE,PAIR, SET, CUSTOM\), pricing_mode \(FIXED, STARTING, MANUAL\), active 0/1,) Tj T*
+(optionalnotes, created_at, updated_at. Deactivate used services instead of deleting them.) Tj T*
+(service_rates) Tj T*
+(id, service_id FK, rate_paise nonnegative, effective_from inclusive UTC,) Tj T*
+(nullableeffective_to exclusive UTC, optional notes, created_at. One effective rate per) Tj T*
+(service at aninstant. Service layer rejects overlapping intervals. The rate of a STARTING) Tj T*
+(service is a referenceminimum only when owner confirms that policy.) Tj T*
+(workflow_templates) Tj T*
+(id, service_id FK, positive version, active 0/1, created_at. At most one active version) Tj T*
+(perservice. Published steps are immutable.) Tj T*
+(workflow_steps) Tj T*
+(id, template_id FK, positive sequence_no, task_type, required 0/1,) Tj T*
+(nullableduration_minutes. Sequence is unique within a template. Publish a new version to) Tj T*
+(changesteps.) Tj T*
+(number_sequences) Tj T*
+(Composite PK \(name, period_key\), positive next_value. Allocate and increment in the) Tj T*
+(sametransaction as the new record. Proposed names CUSTOMER, ORDER, BILL. Period) Tj T*
+(andformatting are configurable after owner approval.) Tj T*
+() Tj T*
+(CLEAN LAUNDRY  /  DATABASE DESIGN) Tj T*
+(Page 4) Tj T*
+(4.2 Orders and work) Tj T*
+(Table) Tj T*
+(Columns and meaning) Tj T*
+(orders) Tj T*
+(id, unique order_number, customer_id FK, created_at, required due_at,) Tj T*
+(fulfillment_type\(SHOP, PICKUP, DELIVERY, BOTH\), optional notes, version for concurrent) Tj T*
+(changes, uniquerequest_key and request_hash for repeat submissions. SHOP means shop) Tj T*
+(drop-off/collection.) Tj T*
+(order_items) Tj T*
+(id, order_id FK, service_id FK, nullable service_rate_id FK for a catalogue) Tj T*
+(rate,workflow_template_id FK, description_snapshot, unit_snapshot,) Tj T*
+(quantity_scaled,quantity_scale, rate_paise, line_total_paise, optional instructions.) Tj T*
+(Composite FKsensure rate and workflow belong to the service. Applied values remain) Tj T*
+(unchanged when cataloguedata changes.) Tj T*
+(order_tasks) Tj T*
+(id, order_item_id FK, sequence_no, task_type, required, nullable duration_minutes,status) Tj T*
+(\(PENDING, IN_PROGRESS, COMPLETED, SKIPPED\), nullable planned_start,due_at, started_at,) Tj T*
+(completed_at, notes. Copy template values into tasks on order creation.Completed tasks) Tj T*
+(require a completion time. Only optional tasks may be skipped.) Tj T*
+(packages) Tj T*
+(id, order_id FK, package_label unique within order, nullable handed_over_at. A package) Tj T*
+(cancontain portions of multiple lines of the same order.) Tj T*
+(package_items) Tj T*
+ET
+BT /F1 9 Tf 42 28 Td (Proposed baseline) Tj 450 0 Td (5 / 36) Tj ET
+endstream
+endobj
+15 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 16 0 R >>
+endobj
+16 0 obj
+<< /Length 3512 >>
+stream
+0.08 0.22 0.30 rg
+BT /F1 11 Tf 42 808 Td (CLEAN LAUNDRY  /  DEVELOPER HANDOFF) Tj ET
+0.2 0.55 0.55 RG 42 794 m 553 794 l S
+BT /F1 12 Tf 42 774 Td (A / Database design and integration contract) Tj ET
+0.12 0.16 0.2 rg
+BT /F2 9 Tf 12.9 TL 42 751 Td
+(Composite PK \(package_id, order_item_id\), order_id and quantity_scaled. CompositeFKs ensure) Tj T*
+(both belong to the same order. Quantity uses the referenced item's scale and unit.Sum) Tj T*
+(allocated quantities per item must not exceed the ordered quantity.) Tj T*
+(4.3 Storage) Tj T*
+(Table) Tj T*
+(Columns and meaning) Tj T*
+(storage_locations) Tj T*
+(id, kind FIXED or CUSTOM, code unique for fixed slots and NULL for custom,) Tj T*
+(descriptionrequired, active 0/1. Seed A1 - A4 through F1 - F4. Create custom rows with) Tj T*
+(descriptive text, suchas Back Room - Rack 2 - Shelf 3.) Tj T*
+(storage_assignments) Tj T*
+(id, package_id FK, location_id FK, assigned_at, nullable released_at,) Tj T*
+(nullableprevious_assignment_id self-FK linking a move. NULL release means active. A package) Tj T*
+(canoccupy multiple locations. A fixed slot accepts one active assignment. Custom locations) Tj T*
+(may beshared.) Tj T*
+(The SQL includes active-assignment uniqueness and fixed-slot triggers. The service must) Tj T*
+(reject inactivelocations, assignments to handed-over packages, and changes to the kind of a) Tj T*
+(location with history. On a move,release the old assignment and insert the new one with its) Tj T*
+(previous ID in one transaction. Validate that theprevious assignment belongs to the same) Tj T*
+(package. Never overwrite old location history.) Tj T*
+() Tj T*
+(CLEAN LAUNDRY  /  DATABASE DESIGN) Tj T*
+(Page 5) Tj T*
+(4.4 Bills and payments) Tj T*
+(Table) Tj T*
+(Columns and meaning) Tj T*
+(bills) Tj T*
+(id, unique order_id FK, unique bill_number, issued_at, snapshot fields) Tj T*
+(business_name,business_address, business_phone, business_tax_details, footer,) Tj T*
+(customer_code,customer_name, customer_mobile, customer_address, currency INR,) Tj T*
+(subtotal_paise,adjustment_paise, total_paise, snapshot_version. One bill per saved order in) Tj T*
+(this baseline.) Tj T*
+(bill_lines) Tj T*
+(id, bill_id, order_id, order_item_id with same-order composite FKs, line_no,description,) Tj T*
+(unit, quantity_scaled, quantity_scale, rate_paise, line_total_paise.Immutable printable) Tj T*
+(snapshot. One bill line per order item.) Tj T*
+(bill_adjustments) Tj T*
+(id, bill_id FK, kind DISCOUNT, PICKUP_CHARGE, DELIVERY_CHARGE, TAX or OTHER,signed) Tj T*
+(amount_paise, description. Reserved for approved adjustments. Negative discount,positive) Tj T*
+(charge or tax. Disabled until policy approval.) Tj T*
+(payments) Tj T*
+(id, order_id FK, signed amount_paise, method CASH or UPI, received_at, recorded_at,optional) Tj T*
+(reference and note, nullable correction_of self-FK constrained to same order,) Tj T*
+(uniquerequest_key and request_hash. Positive entries are receipts. Negative entries are) Tj T*
+(full reversalsof an original positive receipt, subject to approval.) Tj T*
+(Bill totals and payment balances have different lifecycles. Reprint from the bill snapshot.) Tj T*
+(If displaying currentpayment information on a bill preview, label it as current and include) Tj T*
+(an as-of time. The original issued billamounts and business/customer details stay) Tj T*
+(unchanged. Bill revision and cancellation require a separateapproved design before edits to) Tj T*
+ET
+BT /F1 9 Tf 42 28 Td (Proposed baseline) Tj 450 0 Td (6 / 36) Tj ET
+endstream
+endobj
+17 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 18 0 R >>
+endobj
+18 0 obj
+<< /Length 2849 >>
+stream
+0.08 0.22 0.30 rg
+BT /F1 11 Tf 42 808 Td (CLEAN LAUNDRY  /  DEVELOPER HANDOFF) Tj ET
+0.2 0.55 0.55 RG 42 794 m 553 794 l S
+BT /F1 12 Tf 42 774 Td (A / Database design and integration contract) Tj ET
+0.12 0.16 0.2 rg
+BT /F2 9 Tf 12.9 TL 42 751 Td
+(issued bills are enabled.) Tj T*
+(4.5 Fulfillment and administration) Tj T*
+(Table) Tj T*
+(Columns and meaning) Tj T*
+(fulfillment_jobs) Tj T*
+(id, order_id FK, kind PICKUP or DELIVERY, address_snapshot, contact_snapshot,planned_at,) Tj T*
+(completed_at, status PENDING, IN_PROGRESS, COMPLETED orCANCELLED, notes. At most one job of) Tj T*
+(each kind per order in this proposal. Status labels suchas Picked Up or Delivered are) Tj T*
+(derived from kind and completion.) Tj T*
+(history_events) Tj T*
+(id, nullable order_id FK, entity_type, nullable entity_id, event_type,) Tj T*
+(occurred_at,details_json valid JSON text. Append events for important changes, including) Tj T*
+(old/new valueswhere relevant. Nullable order allows catalogue and settings events.) Tj T*
+(app_settings) Tj T*
+(Text PK key, value_json JSON text, updated_at. Store approved business details, timezoneand) Tj T*
+(preferences. Validate the value schema per key. No customer records in settings.) Tj T*
+(backup_runs) Tj T*
+(id, kind BACKUP or RESTORE, started_at, nullable finished_at, destination, resultRUNNING,) Tj T*
+(SUCCESS or FAILED, nullable message. Record outcomes without placing customerdetails in) Tj T*
+(messages. A restore may replace this table, so record the final restore outcome in) Tj T*
+(therestored database.) Tj T*
+(Indexes and integrity) Tj T*
+(The SQL indexes cover name/mobile search, order customer and due time, task queues, storage) Tj T*
+(history,payment date/order, bill issue time, fulfillment queues and event history. Unique) Tj T*
+(indexes cover public numbers,active workflow, active package/location and full payment) Tj T*
+(reversal. Composite foreign keys prevent cross-orderpackage and bill links. The backend) Tj T*
+(additionally validates financial sums, workflow transitions, allocation limitsand timestamp) Tj T*
+(ordering. SQLite's type affinity alone does not replace backend type validation.) Tj T*
+() Tj T*
+(CLEAN LAUNDRY  /  DATABASE DESIGN) Tj T*
+(Page 6) Tj T*
+(5. Initial catalogue and workflows) Tj T*
+(These are draft rate-card values from the PDFs. Confirm all prices, units, names,) Tj T*
+(exceptions and the full printedrate card before enabling production services. Do not) Tj T*
+(silently infer missing prices.) Tj T*
+(Service) Tj T*
+(Draft rate) Tj T*
+(Unit and handling) Tj T*
+(Normal cleaning / washing) Tj T*
+(INR 70) Tj T*
+(KG, fixed) Tj T*
+(Dry cleaning) Tj T*
+(INR 70) Tj T*
+(PIECE, fixed) Tj T*
+(Ironing / pressing) Tj T*
+(INR 15) Tj T*
+(PIECE, fixed) Tj T*
+(Bedsheets) Tj T*
+(INR 100) Tj T*
+ET
+BT /F1 9 Tf 42 28 Td (Proposed baseline) Tj 450 0 Td (7 / 36) Tj ET
+endstream
+endobj
+19 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 20 0 R >>
+endobj
+20 0 obj
+<< /Length 3407 >>
+stream
+0.08 0.22 0.30 rg
+BT /F1 11 Tf 42 808 Td (CLEAN LAUNDRY  /  DEVELOPER HANDOFF) Tj ET
+0.2 0.55 0.55 RG 42 794 m 553 794 l S
+BT /F1 12 Tf 42 774 Td (A / Database design and integration contract) Tj ET
+0.12 0.16 0.2 rg
+BT /F2 9 Tf 12.9 TL 42 751 Td
+(KG, confirm unit) Tj T*
+(Saree) Tj T*
+(INR 250+) Tj T*
+(PIECE, starting, require applied rate) Tj T*
+(Sweater) Tj T*
+(INR 150) Tj T*
+(PIECE, fixed) Tj T*
+(Shoes) Tj T*
+(INR 200) Tj T*
+(PAIR proposed, confirm basis) Tj T*
+(Blanket) Tj T*
+(Varies) Tj T*
+(CUSTOM or confirmed unit, manual rate) Tj T*
+(Use task codes WASHING, DRY_CLEANING, NATURAL_DRYING, PRESSING, STARCHING,) Tj T*
+(FOLDING,INSPECTION and READY_CHECK as proposed initial values. Validate against a shared) Tj T*
+(application enum. Theexact route for each service is open. Ironing-only requires PRESSING) Tj T*
+(and must not create washing or dryingtasks. Wash-and-iron includes the configured washing,) Tj T*
+(drying and pressing sequence. Shoe natural dryingsupports a configurable 36 - 48 hours.) Tj T*
+(Dry-cleaning handling, starching, folding and inspection sequences requireconfirmation. Do) Tj T*
+(not activate a service without an approved workflow.) Tj T*
+(6. Business rules and transactions) Tj T*
+(6.1 Create or quote an order) Tj T*
+(1. Select an existing customer or create one with a required name. Search name, mobile or) Tj T*
+(code. Warn aboutpossible duplicates without forbidding a legitimate shared phone.) Tj T*
+(2. Validate at least one item, active service, allowed unit, positive quantity and due) Tj T*
+(time. The proposed schemarequires a due time, following FR-06.) Tj T*
+(3. Resolve the effective rate at the order timestamp. FIXED uses the catalogue rate.) Tj T*
+(STARTING and MANUALrequire an explicit applied rate and owner-approved minimum rules.) Tj T*
+(Reject missing rates and incompatible units.) Tj T*
+(4. Compute each line as round\(quantity_scaled  -  rate_paise / 10^quantity_scale\). Sum line) Tj T*
+(totalsinto subtotal. Add approved signed adjustments to obtain total. Reject negative) Tj T*
+(total. Quote returns calculatedvalues without saving or reserving numbers.) Tj T*
+(5. On save, recalculate and validate again. If rates changed since quote, return the new) Tj T*
+(quote for confirmationbefore saving. Allocate public numbers, insert order, items, task) Tj T*
+(snapshots, bill and bill lines, any requiredfulfillment jobs and history in one) Tj T*
+(transaction.) Tj T*
+(6. Save a request key and hash of the normalized request. A retry with the same key and) Tj T*
+(same hash returns theoriginal result. A reused key with different data returns 409. A) Tj T*
+(failed transaction leaves no partial order.) Tj T*
+() Tj T*
+(CLEAN LAUNDRY  /  DATABASE DESIGN) Tj T*
+(Page 7) Tj T*
+(6.2 Processing and readiness) Tj T*
+(Tasks are generated per item from its selected template version. A task may start only) Tj T*
+(after earlier required tasksare COMPLETED. Complete only an eligible task, recording actual) Tj T*
+(time and history. Optional tasks may beskipped with a reason. Proposed order readiness is) Tj T*
+(derived when every required task for every item is complete.A template must include at) Tj T*
+(least one required step. Prevent a required task from being skipped. Reopeningcompleted) Tj T*
+(tasks is outside the baseline until a correction policy is agreed.) Tj T*
+ET
+BT /F1 9 Tf 42 28 Td (Proposed baseline) Tj 450 0 Td (8 / 36) Tj ET
+endstream
+endobj
+21 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 22 0 R >>
+endobj
+22 0 obj
+<< /Length 4222 >>
+stream
+0.08 0.22 0.30 rg
+BT /F1 11 Tf 42 808 Td (CLEAN LAUNDRY  /  DEVELOPER HANDOFF) Tj ET
+0.2 0.55 0.55 RG 42 794 m 553 794 l S
+BT /F1 12 Tf 42 774 Td (A / Database design and integration contract) Tj ET
+0.12 0.16 0.2 rg
+BT /F2 9 Tf 12.9 TL 42 751 Td
+(Proposed order progress labels are PENDING, IN_PROGRESS, READY and HANDED_OVER.) Tj T*
+(DerivePENDING when no task has started, IN_PROGRESS when work has started and required) Tj T*
+(tasks remain, READYwhen required tasks are complete and some packages remain, HANDED_OVER) Tj T*
+(when all packages are handedover. Do not use payment or storage status to decide processing) Tj T*
+(readiness. Define package creation beforehandover and verify all ordered quantities are) Tj T*
+(accounted for before declaring the order fully handed over.) Tj T*
+(Due-soon and overdue are computed using the current time and a configurable warning window.) Tj T*
+(Excludehanded-over orders. For timed tasks, schedule backwards from the expected handover) Tj T*
+(using configureddurations and dependencies. A shoe drying task cannot be completed before) Tj T*
+(its configured duration has elapsedunless an approved exception policy exists. Flag) Tj T*
+(infeasible schedules for staff review. Exact turnaround andscheduling rules remain open.) Tj T*
+(6.3 Storage and handover) Tj T*
+(Assign a package to a fixed slot or custom location. Verify active location and package) Tj T*
+(state in the sametransaction as insertion. If a fixed slot is occupied, return 409 and) Tj T*
+(refresh availability. If all fixed slots are full,allow a descriptive custom location.) Tj T*
+(Multiple locations per package are allowed. A move releases the previousassignment and) Tj T*
+(inserts the replacement atomically.) Tj T*
+(Handover requires the relevant required tasks to be complete. The proposed default is to) Tj T*
+(require a package'sincluded items to be ready, with partial handover disabled until) Tj T*
+(approved. Record the actual handover time andrelease only that package's active) Tj T*
+(assignments. Keep every historical assignment. Payment restrictions onhandover are open and) Tj T*
+(must be applied only after confirmation.) Tj T*
+(6.4 Payments and balances) Tj T*
+(For each order, paid = SUM\(payments.amount_paise\) and outstanding = bill.total_paise -) Tj T*
+(paid.Derive UNPAID, PARTIAL or PAID from these values. For a zero-total bill use PAID.) Tj T*
+(Proposed default rejectspayments exceeding outstanding and does not support credit) Tj T*
+(balances. Record cash or UPI manually withreceived time and optional reference. Support) Tj T*
+(advance and later balance payments after owner confirmation.) Tj T*
+(Payment insertion, balance validation, idempotency and history occur in one transaction.) Tj T*
+(Full reversals requirethe original positive payment, the same order, exact opposite amount,) Tj T*
+(a reason and no prior reversal. Theservice must check these conditions. Corrections and) Tj T*
+(refunds are distinct policies. Keep reversal behaviordisabled until approved. Never) Tj T*
+(silently edit a receipt.) Tj T*
+(6.5 Reporting) Tj T*
+(Use half-open ranges [from, to\) in shop time, converted to UTC. Billed sales sum bill) Tj T*
+(totals by issued_at.Collections sum signed payment entries by received_at. Outstanding as) Tj T*
+(of the range end sums bills issuedbefore the cutoff less payments received before the) Tj T*
+(cutoff for those orders. Label this as an as-of balance,separate from period activity.) Tj T*
+(Service-wise totals sum bill lines by the linked service; report adjustmentsseparately) Tj T*
+(unless an allocation rule is approved. Customer-wise totals use the order customer. Day,) Tj T*
+(week,month, year and custom ranges share these definitions. Confirm week start with the) Tj T*
+(owner.) Tj T*
+() Tj T*
+(CLEAN LAUNDRY  /  DATABASE DESIGN) Tj T*
+(Page 8) Tj T*
+(6.6 Backup and restore) Tj T*
+(Use a consistent SQLite backup mechanism or a controlled stop and checkpoint. Do not copy) Tj T*
+(an activelychanging database file as a backup. Include the schema version and all data) Tj T*
+(required to reprint bills. Scheduledbackups run only while the application is running.) Tj T*
+ET
+BT /F1 9 Tf 42 28 Td (Proposed baseline) Tj 450 0 Td (9 / 36) Tj ET
+endstream
+endobj
+23 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 24 0 R >>
+endobj
+24 0 obj
+<< /Length 2638 >>
+stream
+0.08 0.22 0.30 rg
+BT /F1 11 Tf 42 808 Td (CLEAN LAUNDRY  /  DEVELOPER HANDOFF) Tj ET
+0.2 0.55 0.55 RG 42 794 m 553 794 l S
+BT /F1 12 Tf 42 774 Td (A / Database design and integration contract) Tj ET
+0.12 0.16 0.2 rg
+BT /F2 9 Tf 12.9 TL 42 751 Td
+(Record success/failure and allow a configurable local orexternal destination. For restore,) Tj T*
+(validate the selected backup and schema compatibility, show its timestamp,obtain) Tj T*
+(confirmation, stop writes, preserve the current database, restore and reopen, then verify) Tj T*
+(integrity andreport the outcome. Test recovery in a separate directory first.) Tj T*
+(7. Local API contract) Tj T*
+(These paths and DTOs are proposed conventions for all modules. The frontend must use these) Tj T*
+(namesconsistently. The backend maps database rows to DTOs and returns derived fields. Never) Tj T*
+(expose raw databaserows as the public contract.) Tj T*
+(Shared types) Tj T*
+(Type) Tj T*
+(Representation) Tj T*
+(ID) Tj T*
+(Positive JSON integer) Tj T*
+(Money) Tj T*
+(Nonnegative integer paise unless explicitly signed) Tj T*
+(Quantity) Tj T*
+(Decimal string with up to 3 fractional digits) Tj T*
+(Timestamp) Tj T*
+(ISO 8601 string with offset on input, UTC with milliseconds on output) Tj T*
+(Unit) Tj T*
+(KG, PIECE, PAIR, SET, CUSTOM) Tj T*
+(FulfillmentType) Tj T*
+(SHOP, PICKUP, DELIVERY, BOTH) Tj T*
+(PaymentStatus) Tj T*
+(UNPAID, PARTIAL, PAID) Tj T*
+(Page) Tj T*
+({"items":[],"page":0,"size":25,"totalElements":0}; zero-based page, size 1 - 100) Tj T*
+(Error) Tj T*
+({"code":"VALIDATION_ERROR","message":"Check the) Tj T*
+(highlightedfields","fieldErrors":{"items[0].quantity":"Must be positive"}}) Tj T*
+(Use 200 for reads and successful actions, 201 for creation, 400 for invalid input, 404 for) Tj T*
+(missing records, and409 for conflicting state or stale versions. Field errors use request) Tj T*
+(property paths. Return actionable messages.For list endpoints use page, size and documented) Tj T*
+(filters. Sort orders by descending creation time and ID unlessa queue specifies due time) Tj T*
+(ascending.) Tj T*
+() Tj T*
+(CLEAN LAUNDRY  /  DATABASE DESIGN) Tj T*
+(Page 9) Tj T*
+(Customers and catalogue) Tj T*
+(Method and path) Tj T*
+(Request / response) Tj T*
+(GET /api/customers?q=&page=&size=) Tj T*
+(Search name, mobile or customer code. Page of CustomerSummary.) Tj T*
+(POST /api/customers) Tj T*
+(CustomerWrite  -  CustomerDetail, including generated code.) Tj T*
+(PUT /api/customers/{id}) Tj T*
+(CustomerWrite  -  CustomerDetail.) Tj T*
+(GET /api/customers/{id}) Tj T*
+(CustomerDetail or 404.) Tj T*
+ET
+BT /F1 9 Tf 42 28 Td (Proposed baseline) Tj 450 0 Td (10 / 36) Tj ET
+endstream
+endobj
+25 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 26 0 R >>
+endobj
+26 0 obj
+<< /Length 3243 >>
+stream
+0.08 0.22 0.30 rg
+BT /F1 11 Tf 42 808 Td (CLEAN LAUNDRY  /  DEVELOPER HANDOFF) Tj ET
+0.2 0.55 0.55 RG 42 794 m 553 794 l S
+BT /F1 12 Tf 42 774 Td (A / Database design and integration contract) Tj ET
+0.12 0.16 0.2 rg
+BT /F2 9 Tf 12.9 TL 42 751 Td
+(GET/api/customers/{id}/history) Tj T*
+(Page of order summaries plus billedPaise, paidPaise, outstandingPaise.) Tj T*
+(GET/api/services?active=&at=) Tj T*
+(List of ServiceDetail with effective rate at the requested time, default now.) Tj T*
+(POST /api/services) Tj T*
+(ServiceWrite  -  ServiceDetail.) Tj T*
+(PUT /api/services/{id}) Tj T*
+(ServiceWrite  -  ServiceDetail. Rate and workflow changes use separate endpoints.) Tj T*
+(POST/api/services/{id}/rates) Tj T*
+(RateWrite  -  rate ID, effective interval and amount. Reject overlapping intervals.) Tj T*
+(PUT/api/services/{id}/workflow) Tj T*
+(WorkflowWrite  -  newly published template version and steps. Existing versions) Tj T*
+(remainunchanged.) Tj T*
+(GET/api/services/{id}/workflow) Tj T*
+(Active template and steps, including version.) Tj T*
+(CustomerWrite contains required name and nullable mobile, address, notes. CustomerDetail) Tj T*
+(adds id,customerCode, createdAt, updatedAt. Summary includes id, code, name and mobile.) Tj T*
+(ServiceWrite contains code, name, optional nameMr, defaultUnit, pricingMode, active,) Tj T*
+(optional notes.ServiceDetail adds id, currentRate \(nullable object with id, ratePaise,) Tj T*
+(effectiveFrom, effectiveTo\) andworkflowVersion \(nullable\). RateWrite contains ratePaise,) Tj T*
+(effectiveFrom, nullable effectiveTo, optionalnotes. WorkflowWrite contains steps, each with) Tj T*
+(sequenceNo, taskType, required, nullabledurationMinutes. Sequence numbers must be unique.) Tj T*
+(Publish and deactivate the prior active versionatomically.) Tj T*
+(Orders and bills) Tj T*
+(Method and path) Tj T*
+(Request / response) Tj T*
+(POST /api/orders/quote) Tj T*
+(OrderDraft  -  OrderQuote. No persistent writes.) Tj T*
+(POST /api/orders) Tj T*
+(OrderDraft plus requestKey and quoteFingerprint  -  OrderDetail. Create atomically.) Tj T*
+(GET /api/orders) Tj T*
+(Filters q, from, to, progress, paymentStatus, page, size  -  Page of OrderSummary.) Tj T*
+(GET /api/orders/{id}) Tj T*
+(OrderDetail with items, tasks, packages, assignments, bill, payments, fulfillment jobs and) Tj T*
+(history.) Tj T*
+(GET/api/orders/{id}/bill.pdf) Tj T*
+(PDF bytes, application/pdf. Render from the saved snapshot.) Tj T*
+(OrderDraft has customerId, dueAt, fulfillmentType, optional notes, items and fulfillment.) Tj T*
+(Each itemhas serviceId, description, quantity, unit, optional appliedRatePaise for) Tj T*
+(approvedSTARTING/MANUAL pricing, and optional instructions. Fulfillment is a list of) Tj T*
+(objects with kind, address,) Tj T*
+() Tj T*
+(CLEAN LAUNDRY  /  DATABASE DESIGN) Tj T*
+(Page 10) Tj T*
+(contact, plannedAt and optional notes. Require the kinds matching the fulfillment type.) Tj T*
+(SHOP has an emptylist.) Tj T*
+(Example quote request) Tj T*
+({  "customerId": 12,  "dueAt": "2026-12-28T12:00:00+05:30",  "fulfillmentType": "SHOP", ) Tj T*
+("notes": "Separate white garments",  "items": [    {"serviceId": 1, "description":) Tj T*
+ET
+BT /F1 9 Tf 42 28 Td (Proposed baseline) Tj 450 0 Td (11 / 36) Tj ET
+endstream
+endobj
+27 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 28 0 R >>
+endobj
+28 0 obj
+<< /Length 3374 >>
+stream
+0.08 0.22 0.30 rg
+BT /F1 11 Tf 42 808 Td (CLEAN LAUNDRY  /  DEVELOPER HANDOFF) Tj ET
+0.2 0.55 0.55 RG 42 794 m 553 794 l S
+BT /F1 12 Tf 42 774 Td (A / Database design and integration contract) Tj ET
+0.12 0.16 0.2 rg
+BT /F2 9 Tf 12.9 TL 42 751 Td
+("Clothes", "quantity": "2.5", "unit": "KG"},    {"serviceId": 3, "description": "Shirts",) Tj T*
+("quantity": "4", "unit": "PIECE"}  ],  "fulfillment": []}) Tj T*
+(Illustrative quote response using draft rates) Tj T*
+({  "items": [    {"serviceId": 1, "quantity": "2.5", "unit": "KG", "ratePaise": 7000,) Tj T*
+("lineTotalPaise": 17500},    {"serviceId": 3, "quantity": "4", "unit": "PIECE",) Tj T*
+("ratePaise": 1500, "lineTotalPaise": 6000}  ],  "subtotalPaise": 23500,  "adjustments": [],) Tj T*
+("totalPaise": 23500,  "quoteFingerprint": "opaque-server-generated-value"}) Tj T*
+(The backend computes the fingerprint from the normalized priced draft. Submit it with the) Tj T*
+(same draft and a newrequest key. If the current priced draft differs, return 409 with a) Tj T*
+(fresh quote for review. The client must neversupply calculated totals as authority. A quote) Tj T*
+(fingerprint is not a bill number.) Tj T*
+(OrderSummary contains id, orderNumber, customerId, customerName, createdAt, dueAt,) Tj T*
+(progress,dueIndicator \(NORMAL, DUE_SOON, OVERDUE\), totalPaise, paidPaise,) Tj T*
+(outstandingPaise,paymentStatus. OrderDetail adds version, fulfillmentType, notes, items,) Tj T*
+(bill, packages, payments,fulfillmentJobs, history. Each saved item includes id, serviceId,) Tj T*
+(description, unit, quantity,ratePaise, lineTotalPaise, instructions, tasks. Bill contains) Tj T*
+(id, billNumber, issuedAt, subtotalPaise,adjustments and totalPaise. A task contains id,) Tj T*
+(sequenceNo, taskType, required, status, plannedStart, dueAt,startedAt and completedAt.) Tj T*
+() Tj T*
+(CLEAN LAUNDRY  /  DATABASE DESIGN) Tj T*
+(Page 11) Tj T*
+(Work queues and physical storage) Tj T*
+(Method and path) Tj T*
+(Request / response) Tj T*
+(GET /api/tasks?taskType=&status=&dueBefore=&page=&size=) Tj T*
+(Task queue ordered by due time, including order number, item description, task and due) Tj T*
+(indicator.) Tj T*
+(POST /api/tasks/{id}/start) Tj T*
+({expectedVersion}  -  updated task and order summary.) Tj T*
+(POST/api/tasks/{id}/complete) Tj T*
+({expectedVersion, notes?}  -  updated task and order summary.) Tj T*
+(POST /api/tasks/{id}/skip) Tj T*
+(Same shape with required reason, optional tasks only.) Tj T*
+(POST/api/orders/{id}/packages) Tj T*
+({packageLabel, items:[{orderItemId,quantity}], expectedVersion}  -  PackageDetail.) Tj T*
+(GET /api/storage?q=) Tj T*
+(Fixed slot occupancy and matching custom locations, with active assignments.) Tj T*
+(POST/api/storage/locations) Tj T*
+({description}  -  custom location.) Tj T*
+(POST/api/storage/assignments) Tj T*
+({packageId,locationId}  -  assignment.) Tj T*
+(POST /api/storage/assignments/{id}/move) Tj T*
+({locationId}  -  new assignment with previousAssignmentId.) Tj T*
+(POST /api/storage/assignments/{id}/release) Tj T*
+({reason}  -  released assignment.) Tj T*
+(GET /api/packages/{id}/storage-history) Tj T*
+(Ordered assignment history with location descriptions.) Tj T*
+(POST /api/packages/{id}/handover) Tj T*
+({handedOverAt,expectedVersion}  -  updated package and order summary.) Tj T*
+ET
+BT /F1 9 Tf 42 28 Td (Proposed baseline) Tj 450 0 Td (12 / 36) Tj ET
+endstream
+endobj
+29 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 30 0 R >>
+endobj
+30 0 obj
+<< /Length 3118 >>
+stream
+0.08 0.22 0.30 rg
+BT /F1 11 Tf 42 808 Td (CLEAN LAUNDRY  /  DEVELOPER HANDOFF) Tj ET
+0.2 0.55 0.55 RG 42 794 m 553 794 l S
+BT /F1 12 Tf 42 774 Td (A / Database design and integration contract) Tj ET
+0.12 0.16 0.2 rg
+BT /F2 9 Tf 12.9 TL 42 751 Td
+(PackageDetail contains id, orderId, packageLabel, items with orderItemId and quantity,) Tj T*
+(handedOverAt andactiveAssignments. Assignment contains id, packageId, locationId,) Tj T*
+(assignedAt, releasedAt,previousAssignmentId. Location contains id, kind, code, description,) Tj T*
+(occupied and active assignmentsummaries. An active fixed slot is occupied when it has an) Tj T*
+(unreleased assignment. Custom locations may havemultiple assignments.) Tj T*
+() Tj T*
+(CLEAN LAUNDRY  /  DATABASE DESIGN) Tj T*
+(Page 12) Tj T*
+(Payments and fulfillment) Tj T*
+(Method and path) Tj T*
+(Request / response) Tj T*
+(POST/api/orders/{id}/payments) Tj T*
+({amountPaise,method,receivedAt,reference?,note?,requestKey}  -  payment andupdated balance.) Tj T*
+(GET/api/orders/{id}/payments) Tj T*
+(Payment entries and current balance.) Tj T*
+(POST/api/payments/{id}/reverse) Tj T*
+({reason,requestKey}  -  reversal and balance. Disabled until correction policy is approved.) Tj T*
+(GET /api/fulfillment?kind=&status=&from=&to=) Tj T*
+(Planned jobs with order number and contact/address snapshot.) Tj T*
+(POST/api/orders/{id}/fulfillment) Tj T*
+({kind,address,contact,plannedAt,notes?}  -  job. Reject duplicate kind.) Tj T*
+(POST /api/fulfillment/{id}/transition) Tj T*
+({status,completedAt?,notes?}  -  updated job. Completion requires actual time.) Tj T*
+(Payment response contains id, amountPaise, method, receivedAt, reference, correctionOf and) Tj T*
+(recordedAt.Balance contains totalPaise, paidPaise, outstandingPaise and paymentStatus.) Tj T*
+(Fulfillment job contains id,orderId, kind, address, contact, plannedAt, completedAt and) Tj T*
+(status. PENDING  -  IN_PROGRESS  - COMPLETED is the normal path. Cancellation requires) Tj T*
+(approved policy. Completing delivery does notautomatically hand over every package unless) Tj T*
+(the application explicitly records those handovers in the sametransaction.) Tj T*
+(Reports and administration) Tj T*
+(Method and path) Tj T*
+(Request / response) Tj T*
+(GET /api/dashboard) Tj T*
+(Shop-local today, counts for pending, ready, overdue, due soon, fulfillment reminders and) Tj T*
+(financialsummaries.) Tj T*
+(GET /api/reports?from=&to=&groupBy=) Tj T*
+(Billed, collected, outstanding as of cutoff, order count and breakdown. groupBy is DAY,) Tj T*
+(WEEK,MONTH, YEAR, SERVICE or CUSTOMER.) Tj T*
+(GET /api/reports/export.csv?from=&to=&groupBy=) Tj T*
+(CSV of the same report, with named columns and INR amounts.) Tj T*
+(GET /api/settings) Tj T*
+(Approved business details and preferences.) Tj T*
+(PUT /api/settings) Tj T*
+(Validated settings object  -  saved settings.) Tj T*
+(POST /api/backups) Tj T*
+(Create a consistent backup  -  run ID, result and timestamp.) Tj T*
+(GET /api/backups) Tj T*
+(Backup run summaries.) Tj T*
+(POST/api/backups/restore) Tj T*
+ET
+BT /F1 9 Tf 42 28 Td (Proposed baseline) Tj 450 0 Td (13 / 36) Tj ET
+endstream
+endobj
+31 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 32 0 R >>
+endobj
+32 0 obj
+<< /Length 2423 >>
+stream
+0.08 0.22 0.30 rg
+BT /F1 11 Tf 42 808 Td (CLEAN LAUNDRY  /  DEVELOPER HANDOFF) Tj ET
+0.2 0.55 0.55 RG 42 794 m 553 794 l S
+BT /F1 12 Tf 42 774 Td (A / Database design and integration contract) Tj ET
+0.12 0.16 0.2 rg
+BT /F2 9 Tf 12.9 TL 42 751 Td
+({backupId,confirmed:true}  -  restore result after validation and controlled restart.) Tj T*
+(Report dates from and to are shop-local ISO dates, with to exclusive. A report response) Tj T*
+(includes from, to,currency, billedPaise, collectedPaise, outstandingAsOfPaise, orderCount) Tj T*
+(and rows. Each row has agrouping key and applicable measures. Service rows have billed line) Tj T*
+(totals; collections and outstanding are notattributable to a service without an allocation) Tj T*
+(policy.) Tj T*
+() Tj T*
+(CLEAN LAUNDRY  /  DATABASE DESIGN) Tj T*
+(Page 13) Tj T*
+(Settings keys are business \(name, address, phone, taxDetails, footer\), locale \(timeZone,) Tj T*
+(currency\),numbering \(approved formats and period\), workflow \(dueSoonMinutes\), and backup) Tj T*
+(\(destination, schedule andretention\). Proposed currency is INR. Require business name) Tj T*
+(before billing. Validate each JSON value againstits key's schema. Backup schedule and) Tj T*
+(retention remain open.) Tj T*
+(8. Frontend and backend handoff) Tj T*
+(Screen) Tj T*
+(Read data) Tj T*
+(Write actions) Tj T*
+(Dashboard) Tj T*
+(/api/dashboard, /api/tasks,/api/fulfillment) Tj T*
+(Navigate to order or queue) Tj T*
+(New Order) Tj T*
+(/api/customers, /api/services) Tj T*
+(Create customer, quote, save order, open PDF) Tj T*
+(All Orders) Tj T*
+(/api/orders) Tj T*
+(Open /api/orders/{id}) Tj T*
+(Order Details) Tj T*
+(/api/orders/{id}, bill.pdf) Tj T*
+(Start/complete tasks, create packages, recordpayments and handover) Tj T*
+(Pending Work) Tj T*
+(/api/tasks) Tj T*
+(Start, complete or skip an eligible task) Tj T*
+(Ready for Handover) Tj T*
+(/api/orders?progress=READY) Tj T*
+(Handover eligible packages) Tj T*
+(Storage) Tj T*
+(/api/storage, package storage history) Tj T*
+(Create custom location, assign, move or release) Tj T*
+(Customers) Tj T*
+(/api/customers,/api/customers/{id}/history) Tj T*
+(Create or update customer) Tj T*
+(Payments) Tj T*
+(Order detail, payment list) Tj T*
+(Record payment, approved reversal) Tj T*
+(Pickup / Delivery) Tj T*
+(/api/fulfillment) Tj T*
+(Transition fulfillment job) Tj T*
+(Reports) Tj T*
+ET
+BT /F1 9 Tf 42 28 Td (Proposed baseline) Tj 450 0 Td (14 / 36) Tj ET
+endstream
+endobj
+33 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 34 0 R >>
+endobj
+34 0 obj
+<< /Length 1885 >>
+stream
+0.08 0.22 0.30 rg
+BT /F1 11 Tf 42 808 Td (CLEAN LAUNDRY  /  DEVELOPER HANDOFF) Tj ET
+0.2 0.55 0.55 RG 42 794 m 553 794 l S
+BT /F1 12 Tf 42 774 Td (A / Database design and integration contract) Tj ET
+0.12 0.16 0.2 rg
+BT /F2 9 Tf 12.9 TL 42 751 Td
+(/api/reports) Tj T*
+(Download CSV) Tj T*
+(Services / Settings) Tj T*
+(/api/services, workflow, /api/settings,/api/backups) Tj T*
+(Publish rates/workflows, update settings, backup orrestore) Tj T*
+() Tj T*
+(CLEAN LAUNDRY  /  DATABASE DESIGN) Tj T*
+(Page 14) Tj T*
+(Key mapping) Tj T*
+(API property) Tj T*
+(Database source) Tj T*
+(Owner of value) Tj T*
+(customerId) Tj T*
+(customers.id, orders.customer_id) Tj T*
+(UI selects existing customer) Tj T*
+(customerCode) Tj T*
+(customers.customer_code) Tj T*
+(Backend numbering) Tj T*
+(serviceId) Tj T*
+(services.id, order_items.service_id) Tj T*
+(UI selects active service) Tj T*
+(appliedRatePaise) Tj T*
+(order_items.rate_paise) Tj T*
+(Backend resolves rate, UI supplies only for approvedmanual/starting prices) Tj T*
+(quantity) Tj T*
+(order_items.quantity_scaled andquantity_scale) Tj T*
+(UI decimal string, backend converts exactly) Tj T*
+(lineTotalPaise) Tj T*
+(order_items.line_total_paise) Tj T*
+(Backend calculation) Tj T*
+(orderId / orderNumber) Tj T*
+(orders.id / orders.order_number) Tj T*
+(Backend) Tj T*
+(taskType / status) Tj T*
+(order_tasks.task_type / status) Tj T*
+(Backend copies template and validates transitions) Tj T*
+(locationId) Tj T*
+(storage_locations.id) Tj T*
+(UI selects location) Tj T*
+(packageId) Tj T*
+(packages.id) Tj T*
+(Backend creates package) Tj T*
+(billNumber / totalPaise) Tj T*
+(bills.bill_number / total_paise) Tj T*
+(Backend) Tj T*
+(paidPaise / outstandingPaise) Tj T*
+(SUM\(payments.amount_paise\), billtotal less paid) Tj T*
+(Backend derived) Tj T*
+(progress / dueIndicator) Tj T*
+ET
+BT /F1 9 Tf 42 28 Td (Proposed baseline) Tj 450 0 Td (15 / 36) Tj ET
+endstream
+endobj
+35 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 36 0 R >>
+endobj
+36 0 obj
+<< /Length 3586 >>
+stream
+0.08 0.22 0.30 rg
+BT /F1 11 Tf 42 808 Td (CLEAN LAUNDRY  /  DEVELOPER HANDOFF) Tj ET
+0.2 0.55 0.55 RG 42 794 m 553 794 l S
+BT /F1 12 Tf 42 774 Td (A / Database design and integration contract) Tj ET
+0.12 0.16 0.2 rg
+BT /F2 9 Tf 12.9 TL 42 751 Td
+(Required tasks, handovers,orders.due_at, current time) Tj T*
+(Backend derived) Tj T*
+(fulfillmentType) Tj T*
+(orders.fulfillment_type) Tj T*
+(UI selects permitted mode) Tj T*
+(expectedVersion) Tj T*
+(orders.version) Tj T*
+(UI sends latest returned version) Tj T*
+(Never use a displayed array index as a database ID. Never infer payment status from a task) Tj T*
+(status. Refresh theorder detail after a mutation. For task and package actions,) Tj T*
+(expectedVersion refers to the parent order version.Check and increment it atomically on) Tj T*
+(each order-related mutation. On 409, reload and show the current statebefore retrying. For) Tj T*
+(a repeated create or payment submission, reuse the same request key until the outcome) Tj T*
+(isknown. Generate a new key for a genuinely new action.) Tj T*
+(Every mutation of an existing order or its children also accepts expectedVersion in the) Tj T*
+(JSON body, even wherethe abbreviated route table omits it. For storage actions, resolve the) Tj T*
+(parent order through the package orassignment. Check an existing idempotency key before the) Tj T*
+(version check so a successful retry can return theoriginal result. Catalogue, customer,) Tj T*
+(settings and backup operations have no order version.) Tj T*
+(API behavior details) Tj T*
+(- q on orders searches public order number and customer name or code. Order date filters) Tj T*
+(use created time, withinclusive start and exclusive end. Payment and progress filters use) Tj T*
+(derived values.) Tj T*
+(- A service rate interval is [effectiveFrom, effectiveTo\). To replace an open-ended rate,) Tj T*
+(close thepreceding interval at the new start and insert the new rate in one transaction.) Tj T*
+(Reject conflicting future intervals. Amanual price may have no catalogue rate.) Tj T*
+(- A task type is an application-controlled code. Work queues may combine task types for) Tj T*
+(display, while retainingeach individual task ID. A queue shows only eligible work or) Tj T*
+(clearly labels blocked tasks.) Tj T*
+() Tj T*
+(CLEAN LAUNDRY  /  DATABASE DESIGN) Tj T*
+(Page 15) Tj T*
+(- New package allocations must use the item's quantity scale. Convert decimal strings) Tj T*
+(exactly to that scale andreject values that cannot be represented. Across all packages,) Tj T*
+(allocations must not exceed each orderedquantity. Record a package before assigning) Tj T*
+(storage.) Tj T*
+(- Payment amounts must be positive on the receipt endpoint. The backend assigns recorded) Tj T*
+(time. Paymentreversal uses a separate endpoint and a reason. Use the same request-key) Tj T*
+(conflict behavior as order creation.) Tj T*
+(- Report rows use stable IDs for customer/service grouping and local date or period labels) Tj T*
+(for time grouping.CSV and screen values must reconcile. Define whether an empty period is) Tj T*
+(returned as a zero row consistently.) Tj T*
+(- Restore runs can restart the local application. The UI must show the selected backup) Tj T*
+(timestamp and requireexplicit confirmation. A failed restore must leave a recoverable copy) Tj T*
+(of the previous database.) Tj T*
+(9. Worked data example) Tj T*
+(Illustrative only. Suppose customer 12 orders 2.5 kg of washing at INR 70/kg and 4 pieces) Tj T*
+(of pressing at INR 15/piece.) Tj T*
+(Record) Tj T*
+ET
+BT /F1 9 Tf 42 28 Td (Proposed baseline) Tj 450 0 Td (16 / 36) Tj ET
+endstream
+endobj
+37 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 38 0 R >>
+endobj
+38 0 obj
+<< /Length 2814 >>
+stream
+0.08 0.22 0.30 rg
+BT /F1 11 Tf 42 808 Td (CLEAN LAUNDRY  /  DEVELOPER HANDOFF) Tj ET
+0.2 0.55 0.55 RG 42 794 m 553 794 l S
+BT /F1 12 Tf 42 774 Td (A / Database design and integration contract) Tj ET
+0.12 0.16 0.2 rg
+BT /F2 9 Tf 12.9 TL 42 751 Td
+(Stored values) Tj T*
+(orders) Tj T*
+(id 101, customer_id 12, unique order_number) Tj T*
+(order_items) Tj T*
+(Washing: quantity_scaled 25, quantity_scale 1, rate_paise 7000, line_total_paise 17500) Tj T*
+(order_items) Tj T*
+(Pressing: quantity_scaled 4, quantity_scale 0, rate_paise 1500, line_total_paise 6000) Tj T*
+(order_tasks) Tj T*
+(Washing line gets its approved washing route. Pressing line gets PRESSING only.) Tj T*
+(bills) Tj T*
+(subtotal_paise 23500, adjustment_paise 0, total_paise 23500) Tj T*
+(payments) Tj T*
+(CASH receipt 10000, then UPI receipt 13500) Tj T*
+(Derived balance) Tj T*
+(After first receipt paid 10000 and outstanding 13500. After second receipt paid 23500) Tj T*
+(andoutstanding 0.) Tj T*
+(Changing washing to INR 75/kg later does not alter the saved line or bill. Moving a package) Tj T*
+(from A1 to B2 releasesthe A1 assignment and creates a new B2 assignment linked to the old) Tj T*
+(one.) Tj T*
+(10. Implementation and verification) Tj T*
+(Migration and startup) Tj T*
+(1. Place the Appendix A SQL baseline in the migration system's first versioned migration.) Tj T*
+(Use aSQLite-compatible migration runner and record applied versions. Do not rerun the) Tj T*
+(baseline on an existingdatabase.) Tj T*
+(2. Enable foreign keys for each connection. Verify the 24 fixed slots exist. Initialize) Tj T*
+(approved settings andnumber sequences before billing.) Tj T*
+(3. Load the draft catalogue only after owner review. The Appendix A SQL deliberately seeds) Tj T*
+(slots only. Nounconfirmed price, workflow, tax or business identity is inserted.) Tj T*
+(4. Back up before schema upgrades. Test migrations against a copy of existing data and) Tj T*
+(verify row counts,foreign keys and bill totals. Plan recovery if migration fails.) Tj T*
+(5. Keep the schema, DTOs, API tests and this document synchronized when decisions change.) Tj T*
+() Tj T*
+(CLEAN LAUNDRY  /  DATABASE DESIGN) Tj T*
+(Page 16) Tj T*
+(Required tests) Tj T*
+(Scenario) Tj T*
+(Expected result) Tj T*
+(Mixed kg and piece order) Tj T*
+(Exact line totals, one bill and correct item-specific tasks) Tj T*
+(Pressing-only order) Tj T*
+(No washing or drying task) Tj T*
+(Shoe drying) Tj T*
+(Configured 36 - 48 hour duration is represented and due alerts work) Tj T*
+(Rate changed after sale) Tj T*
+(Existing bill and reprint remain unchanged) Tj T*
+(Duplicate ordersubmission) Tj T*
+(Same key and payload return the same order) Tj T*
+(Reused key with changedpayload) Tj T*
+(409, no additional order) Tj T*
+ET
+BT /F1 9 Tf 42 28 Td (Proposed baseline) Tj 450 0 Td (17 / 36) Tj ET
+endstream
+endobj
+39 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 40 0 R >>
+endobj
+40 0 obj
+<< /Length 2300 >>
+stream
+0.08 0.22 0.30 rg
+BT /F1 11 Tf 42 808 Td (CLEAN LAUNDRY  /  DEVELOPER HANDOFF) Tj ET
+0.2 0.55 0.55 RG 42 794 m 553 794 l S
+BT /F1 12 Tf 42 774 Td (A / Database design and integration contract) Tj ET
+0.12 0.16 0.2 rg
+BT /F2 9 Tf 12.9 TL 42 751 Td
+(Failure during bill creation) Tj T*
+(No partial order, items or tasks remain) Tj T*
+(All 24 slots occupied) Tj T*
+(Fixed-slot allocation conflicts, custom overflow remains available) Tj T*
+(Concurrent allocation) Tj T*
+(Only one active assignment succeeds for a fixed slot) Tj T*
+(Package move) Tj T*
+(Old assignment released, new assignment linked, history retained) Tj T*
+(Cross-order package item) Tj T*
+(Rejected by composite foreign keys) Tj T*
+(Partial and final payment) Tj T*
+(Correct paid and outstanding amounts, independent of processing) Tj T*
+(Partial handover) Tj T*
+(Only handed-over package storage is released, if policy enabled) Tj T*
+(Report boundaries) Tj T*
+(Local-day ranges reconcile to bills and receipts without double counting) Tj T*
+(PDF without printer) Tj T*
+(Bill opens from the saved snapshot) Tj T*
+(Backup and restore) Tj T*
+(Restored records, totals and history match the backup) Tj T*
+(Restart offline) Tj T*
+(Existing records remain available without internet) Tj T*
+() Tj T*
+(CLEAN LAUNDRY  /  DATABASE DESIGN) Tj T*
+(Page 17) Tj T*
+(11. Decisions awaiting owner confirmation) Tj T*
+(ID) Tj T*
+(Decision) Tj T*
+(Impact until resolved) Tj T*
+(D01) Tj T*
+(Shared staff use, separate logins andpermissions) Tj T*
+(No staff-account tables in this baseline) Tj T*
+(D02) Tj T*
+(Guest customers and garment versusgrouped tracking) Tj T*
+(Require named customer; support grouped lines andpackages) Tj T*
+(D03) Tj T*
+(Complete rate card, Marathi names,units, minimums and extra charges) Tj T*
+(Draft prices only) Tj T*
+(D04) Tj T*
+(Exact task sequences, durations anddue-date rules) Tj T*
+(Publish only reviewed workflows) Tj T*
+(D05) Tj T*
+(Advances, overpayments, credit,refunds and corrections) Tj T*
+(Partial receipts proposed, other policies disabled) Tj T*
+(D06) Tj T*
+(Discounts, GST, tax display, roundingand invoice details) Tj T*
+(No automatic tax or discount) Tj T*
+(D07) Tj T*
+(Business address, phone, footer andpublic number formats) Tj T*
+ET
+BT /F1 9 Tf 42 28 Td (Proposed baseline) Tj 450 0 Td (18 / 36) Tj ET
+endstream
+endobj
+41 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 42 0 R >>
+endobj
+42 0 obj
+<< /Length 3315 >>
+stream
+0.08 0.22 0.30 rg
+BT /F1 11 Tf 42 808 Td (CLEAN LAUNDRY  /  DEVELOPER HANDOFF) Tj ET
+0.2 0.55 0.55 RG 42 794 m 553 794 l S
+BT /F1 12 Tf 42 774 Td (A / Database design and integration contract) Tj ET
+0.12 0.16 0.2 rg
+BT /F2 9 Tf 12.9 TL 42 751 Td
+(Configure before production billing) Tj T*
+(D08) Tj T*
+(Pickup/delivery charges, address rulesand partial handover) Tj T*
+(No automatic charges or partial handover untilapproved) Tj T*
+(D09) Tj T*
+(Editing completed orders, cancellationand bill revisions) Tj T*
+(Issued bill snapshots are immutable in this baseline) Tj T*
+(D10) Tj T*
+(Week start and report definitions) Tj T*
+(Show billed, collected and outstanding separately) Tj T*
+(D11) Tj T*
+(Backup schedule, retention,destination and target hardware) Tj T*
+(Configure and test on shop computer) Tj T*
+(Record each approved decision with date and approver, then update migrations, service) Tj T*
+(rules, API contracts andtests. The application can be built incrementally while unrelated) Tj T*
+(decisions remain open.) Tj T*
+(12. Instructions for AI-assisted implementation) Tj T*
+(Read this PDF and Appendix A before changing database code. Inspect the existing project) Tj T*
+(first. Implement onemodule at a time in the order customers/catalogue, orders/billing,) Tj T*
+(workflows, storage, payments/fulfillment,reports, backup/restore. Use the existing naming) Tj T*
+(and data types. Keep backend calculations authoritative andpreserve historical snapshots.) Tj T*
+(Do not invent unresolved business rules. Add migrations and tests for eachchange, and) Tj T*
+(report actual test results. Ask the owner when a decision in section 11 affects the feature) Tj T*
+(beingimplemented.) Tj T*
+() Tj T*
+(CLEAN LAUNDRY  /  DATABASE DESIGN) Tj T*
+(Page 18) Tj T*
+(Appendix A  -  SQLite baseline) Tj T*
+(Complete proposed initial migration. The embedded attachment clean_laundry_schema.sql) Tj T*
+(contains the sameSQL as plain text. Use your PDF reader's attachments panel to extract it,) Tj T*
+(or copy the SQL below into a UTF-8migration file. Line breaks in long statements may be) Tj T*
+(reformatted. Run once on a new database through themigration runner. Enable foreign keys on) Tj T*
+(every application connection. Review section 11 before enablingaffected features.) Tj T*
+(-- Clean Laundry v1 proposed SQLite baseline. See the design sections of this PDF.) Tj T*
+(-- Apply once to a new database through a versioned migration runner.) Tj T*
+(PRAGMA foreign_keys = ON;) Tj T*
+(CREATE TABLE customers \() Tj T*
+( id INTEGER PRIMARY KEY, customer_code TEXT NOT NULL UNIQUE,) Tj T*
+( name TEXT NOT NULL CHECK\(length\(trim\(name\)\) > 0\), mobile TEXT, address TEXT, notes TEXT,) Tj T*
+( created_at TEXT NOT NULL, updated_at TEXT NOT NULL) Tj T*
+(\);) Tj T*
+(CREATE TABLE services \() Tj T*
+( id INTEGER PRIMARY KEY, code TEXT NOT NULL UNIQUE, name TEXT NOT NULL,) Tj T*
+( name_mr TEXT, default_unit TEXT NOT NULL CHECK\(default_unit IN) Tj T*
+(\('KG','PIECE','PAIR','SET','CUSTOM'\)\),) Tj T*
+( pricing_mode TEXT NOT NULL CHECK\(pricing_mode IN \('FIXED','STARTING','MANUAL'\)\),) Tj T*
+( active INTEGER NOT NULL DEFAULT 1 CHECK\(active IN \(0,1\)\), notes TEXT,) Tj T*
+( created_at TEXT NOT NULL, updated_at TEXT NOT NULL) Tj T*
+(\);) Tj T*
+ET
+BT /F1 9 Tf 42 28 Td (Proposed baseline) Tj 450 0 Td (19 / 36) Tj ET
+endstream
+endobj
+43 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 44 0 R >>
+endobj
+44 0 obj
+<< /Length 3078 >>
+stream
+0.08 0.22 0.30 rg
+BT /F1 11 Tf 42 808 Td (CLEAN LAUNDRY  /  DEVELOPER HANDOFF) Tj ET
+0.2 0.55 0.55 RG 42 794 m 553 794 l S
+BT /F1 12 Tf 42 774 Td (A / Database design and integration contract) Tj ET
+0.12 0.16 0.2 rg
+BT /F2 9 Tf 12.9 TL 42 751 Td
+(CREATE TABLE service_rates \() Tj T*
+( id INTEGER PRIMARY KEY, service_id INTEGER NOT NULL REFERENCES services\(id\),) Tj T*
+( rate_paise INTEGER NOT NULL CHECK\(rate_paise >= 0\), effective_from TEXT NOT NULL,) Tj T*
+( effective_to TEXT, notes TEXT, created_at TEXT NOT NULL,) Tj T*
+( UNIQUE\(service_id,effective_from\), UNIQUE\(id,service_id\),) Tj T*
+( CHECK\(effective_to IS NULL OR effective_to > effective_from\)) Tj T*
+(\);) Tj T*
+(CREATE TABLE workflow_templates \() Tj T*
+( id INTEGER PRIMARY KEY, service_id INTEGER NOT NULL REFERENCES services\(id\),) Tj T*
+( version INTEGER NOT NULL CHECK\(version > 0\), active INTEGER NOT NULL DEFAULT 0) Tj T*
+(CHECK\(active IN) Tj T*
+(  \(0,1\)\),) Tj T*
+( created_at TEXT NOT NULL, UNIQUE\(service_id,version\), UNIQUE\(id,service_id\)) Tj T*
+(\);) Tj T*
+(CREATE UNIQUE INDEX one_active_workflow ON workflow_templates\(service_id\) WHERE active=1;) Tj T*
+(CREATE TABLE workflow_steps \() Tj T*
+( id INTEGER PRIMARY KEY, template_id INTEGER NOT NULL REFERENCES workflow_templates\(id\),) Tj T*
+() Tj T*
+(CLEAN LAUNDRY  /  DATABASE DESIGN) Tj T*
+(Page 19) Tj T*
+( sequence_no INTEGER NOT NULL CHECK\(sequence_no > 0\), task_type TEXT NOT NULL,) Tj T*
+( required INTEGER NOT NULL CHECK\(required IN \(0,1\)\), duration_minutes INTEGER) Tj T*
+(CHECK\(duration_minutes) Tj T*
+(  >= 0\),) Tj T*
+( UNIQUE\(template_id,sequence_no\)) Tj T*
+(\);) Tj T*
+(CREATE TABLE number_sequences \() Tj T*
+( name TEXT NOT NULL, period_key TEXT NOT NULL, next_value INTEGER NOT NULL CHECK\(next_value) Tj T*
+(> 0\),) Tj T*
+( PRIMARY KEY\(name,period_key\)) Tj T*
+(\);) Tj T*
+(CREATE TABLE orders \() Tj T*
+( id INTEGER PRIMARY KEY, order_number TEXT NOT NULL UNIQUE, customer_id INTEGER NOT NULL) Tj T*
+(REFERENCES) Tj T*
+(  customers\(id\),) Tj T*
+( created_at TEXT NOT NULL, due_at TEXT NOT NULL, fulfillment_type TEXT NOT NULL) Tj T*
+( CHECK\(fulfillment_type IN \('SHOP','PICKUP','DELIVERY','BOTH'\)\), notes TEXT,) Tj T*
+( version INTEGER NOT NULL DEFAULT 1 CHECK\(version > 0\),) Tj T*
+( request_key TEXT NOT NULL UNIQUE, request_hash TEXT NOT NULL) Tj T*
+(\);) Tj T*
+(CREATE TABLE order_items \() Tj T*
+( id INTEGER PRIMARY KEY, order_id INTEGER NOT NULL REFERENCES orders\(id\),) Tj T*
+( service_id INTEGER NOT NULL REFERENCES services\(id\), service_rate_id INTEGER,) Tj T*
+( workflow_template_id INTEGER NOT NULL, description_snapshot TEXT NOT NULL,) Tj T*
+( unit_snapshot TEXT NOT NULL CHECK\(unit_snapshot IN \('KG','PIECE','PAIR','SET','CUSTOM'\)\),) Tj T*
+( quantity_scaled INTEGER NOT NULL CHECK\(quantity_scaled > 0\), quantity_scale INTEGER NOT) Tj T*
+(NULL) Tj T*
+(  CHECK\(quantity_scale BETWEEN 0 AND 3\),) Tj T*
+( rate_paise INTEGER NOT NULL CHECK\(rate_paise >= 0\), line_total_paise INTEGER NOT NULL) Tj T*
+ET
+BT /F1 9 Tf 42 28 Td (Proposed baseline) Tj 450 0 Td (20 / 36) Tj ET
+endstream
+endobj
+45 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 46 0 R >>
+endobj
+46 0 obj
+<< /Length 3181 >>
+stream
+0.08 0.22 0.30 rg
+BT /F1 11 Tf 42 808 Td (CLEAN LAUNDRY  /  DEVELOPER HANDOFF) Tj ET
+0.2 0.55 0.55 RG 42 794 m 553 794 l S
+BT /F1 12 Tf 42 774 Td (A / Database design and integration contract) Tj ET
+0.12 0.16 0.2 rg
+BT /F2 9 Tf 12.9 TL 42 751 Td
+(  CHECK\(line_total_paise >= 0\),) Tj T*
+( instructions TEXT, UNIQUE\(id,order_id\),) Tj T*
+( FOREIGN KEY\(service_rate_id,service_id\) REFERENCES service_rates\(id,service_id\),) Tj T*
+( FOREIGN KEY\(workflow_template_id,service_id\) REFERENCES workflow_templates\(id,service_id\)) Tj T*
+(\);) Tj T*
+(CREATE TABLE order_tasks \() Tj T*
+( id INTEGER PRIMARY KEY, order_item_id INTEGER NOT NULL REFERENCES order_items\(id\),) Tj T*
+( sequence_no INTEGER NOT NULL CHECK\(sequence_no > 0\), task_type TEXT NOT NULL,) Tj T*
+( required INTEGER NOT NULL CHECK\(required IN \(0,1\)\), duration_minutes INTEGER) Tj T*
+(CHECK\(duration_minutes) Tj T*
+(  >= 0\),) Tj T*
+( status TEXT NOT NULL CHECK\(status IN \('PENDING','IN_PROGRESS','COMPLETED','SKIPPED'\)\),) Tj T*
+( planned_start TEXT, due_at TEXT, started_at TEXT, completed_at TEXT, notes TEXT,) Tj T*
+( UNIQUE\(order_item_id,sequence_no\), CHECK\(status <> 'SKIPPED' OR required=0\),) Tj T*
+() Tj T*
+(CLEAN LAUNDRY  /  DATABASE DESIGN) Tj T*
+(Page 20) Tj T*
+( CHECK\(status <> 'COMPLETED' OR completed_at IS NOT NULL\)) Tj T*
+(\);) Tj T*
+(CREATE TABLE packages \() Tj T*
+( id INTEGER PRIMARY KEY, order_id INTEGER NOT NULL REFERENCES orders\(id\), package_label) Tj T*
+(TEXT NOT NULL,) Tj T*
+( handed_over_at TEXT, UNIQUE\(order_id,package_label\), UNIQUE\(id,order_id\)) Tj T*
+(\);) Tj T*
+(CREATE TABLE package_items \() Tj T*
+( package_id INTEGER NOT NULL, order_item_id INTEGER NOT NULL, order_id INTEGER NOT NULL,) Tj T*
+( quantity_scaled INTEGER NOT NULL CHECK\(quantity_scaled > 0\),) Tj T*
+( PRIMARY KEY\(package_id,order_item_id\),) Tj T*
+( FOREIGN KEY\(package_id,order_id\) REFERENCES packages\(id,order_id\),) Tj T*
+( FOREIGN KEY\(order_item_id,order_id\) REFERENCES order_items\(id,order_id\)) Tj T*
+(\);) Tj T*
+(CREATE TABLE storage_locations \() Tj T*
+( id INTEGER PRIMARY KEY, kind TEXT NOT NULL CHECK\(kind IN \('FIXED','CUSTOM'\)\),) Tj T*
+( code TEXT UNIQUE, description TEXT NOT NULL, active INTEGER NOT NULL DEFAULT 1) Tj T*
+(CHECK\(active IN) Tj T*
+(  \(0,1\)\),) Tj T*
+( CHECK\(\(kind='FIXED' AND code IS NOT NULL\) OR \(kind='CUSTOM' AND code IS NULL\)\)) Tj T*
+(\);) Tj T*
+(CREATE TABLE storage_assignments \() Tj T*
+( id INTEGER PRIMARY KEY, package_id INTEGER NOT NULL REFERENCES packages\(id\),) Tj T*
+( location_id INTEGER NOT NULL REFERENCES storage_locations\(id\), assigned_at TEXT NOT NULL,) Tj T*
+( released_at TEXT, previous_assignment_id INTEGER REFERENCES storage_assignments\(id\),) Tj T*
+( CHECK\(released_at IS NULL OR released_at >= assigned_at\)) Tj T*
+(\);) Tj T*
+(CREATE UNIQUE INDEX active_package_location ON storage_assignments\(package_id,location_id\)) Tj T*
+(WHERE) Tj T*
+(  released_at IS NULL;) Tj T*
+(CREATE TRIGGER fixed_slot_insert BEFORE INSERT ON storage_assignments) Tj T*
+(WHEN NEW.released_at IS NULL AND \(SELECT kind FROM storage_locations WHERE) Tj T*
+ET
+BT /F1 9 Tf 42 28 Td (Proposed baseline) Tj 450 0 Td (21 / 36) Tj ET
+endstream
+endobj
+47 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 48 0 R >>
+endobj
+48 0 obj
+<< /Length 2913 >>
+stream
+0.08 0.22 0.30 rg
+BT /F1 11 Tf 42 808 Td (CLEAN LAUNDRY  /  DEVELOPER HANDOFF) Tj ET
+0.2 0.55 0.55 RG 42 794 m 553 794 l S
+BT /F1 12 Tf 42 774 Td (A / Database design and integration contract) Tj ET
+0.12 0.16 0.2 rg
+BT /F2 9 Tf 12.9 TL 42 751 Td
+(id=NEW.location_id\)='FIXED') Tj T*
+( AND EXISTS\(SELECT 1 FROM storage_assignments WHERE location_id=NEW.location_id AND) Tj T*
+(released_at IS) Tj T*
+(  NULL\)) Tj T*
+(BEGIN SELECT RAISE\(ABORT,'fixed slot occupied'\); END;) Tj T*
+(CREATE TRIGGER fixed_slot_update BEFORE UPDATE ON storage_assignments) Tj T*
+(WHEN NEW.released_at IS NULL AND \(SELECT kind FROM storage_locations WHERE) Tj T*
+(id=NEW.location_id\)='FIXED') Tj T*
+( AND EXISTS\(SELECT 1 FROM storage_assignments WHERE location_id=NEW.location_id AND) Tj T*
+(released_at IS) Tj T*
+(  NULL AND id<>OLD.id\)) Tj T*
+(BEGIN SELECT RAISE\(ABORT,'fixed slot occupied'\); END;) Tj T*
+(CREATE TABLE bills \() Tj T*
+() Tj T*
+(CLEAN LAUNDRY  /  DATABASE DESIGN) Tj T*
+(Page 21) Tj T*
+( id INTEGER PRIMARY KEY, order_id INTEGER NOT NULL UNIQUE REFERENCES orders\(id\),) Tj T*
+(bill_number TEXT NOT) Tj T*
+(  NULL UNIQUE,) Tj T*
+( issued_at TEXT NOT NULL, business_name TEXT NOT NULL, business_address TEXT,) Tj T*
+(business_phone TEXT,) Tj T*
+( business_tax_details TEXT, footer TEXT, customer_code TEXT NOT NULL, customer_name TEXT) Tj T*
+(NOT NULL,) Tj T*
+( customer_mobile TEXT, customer_address TEXT, currency TEXT NOT NULL CHECK\(currency='INR'\),) Tj T*
+( subtotal_paise INTEGER NOT NULL CHECK\(subtotal_paise >= 0\), adjustment_paise INTEGER NOT) Tj T*
+(NULL DEFAULT) Tj T*
+(  0,) Tj T*
+( total_paise INTEGER NOT NULL CHECK\(total_paise >= 0\), snapshot_version INTEGER NOT NULL) Tj T*
+(DEFAULT 1,) Tj T*
+( CHECK\(total_paise=subtotal_paise+adjustment_paise\), UNIQUE\(id,order_id\)) Tj T*
+(\);) Tj T*
+(CREATE TABLE bill_lines \() Tj T*
+( id INTEGER PRIMARY KEY, bill_id INTEGER NOT NULL, order_id INTEGER NOT NULL, order_item_id) Tj T*
+(INTEGER) Tj T*
+(  NOT NULL UNIQUE,) Tj T*
+( line_no INTEGER NOT NULL CHECK\(line_no > 0\), description TEXT NOT NULL, unit TEXT NOT) Tj T*
+(NULL,) Tj T*
+( quantity_scaled INTEGER NOT NULL CHECK\(quantity_scaled > 0\), quantity_scale INTEGER NOT) Tj T*
+(NULL) Tj T*
+(  CHECK\(quantity_scale BETWEEN 0 AND 3\),) Tj T*
+( rate_paise INTEGER NOT NULL CHECK\(rate_paise >= 0\), line_total_paise INTEGER NOT NULL) Tj T*
+(  CHECK\(line_total_paise >= 0\),) Tj T*
+( UNIQUE\(bill_id,line_no\), FOREIGN KEY\(bill_id,order_id\) REFERENCES bills\(id,order_id\),) Tj T*
+( FOREIGN KEY\(order_item_id,order_id\) REFERENCES order_items\(id,order_id\)) Tj T*
+(\);) Tj T*
+(CREATE TABLE bill_adjustments \() Tj T*
+( id INTEGER PRIMARY KEY, bill_id INTEGER NOT NULL REFERENCES bills\(id\),) Tj T*
+( kind TEXT NOT NULL CHECK\(kind IN \('DISCOUNT','PICKUP_CHARGE','DELIVERY_CHARGE','TAX','OTHE) Tj T*
+(R'\)\),) Tj T*
+ET
+BT /F1 9 Tf 42 28 Td (Proposed baseline) Tj 450 0 Td (22 / 36) Tj ET
+endstream
+endobj
+49 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 50 0 R >>
+endobj
+50 0 obj
+<< /Length 3086 >>
+stream
+0.08 0.22 0.30 rg
+BT /F1 11 Tf 42 808 Td (CLEAN LAUNDRY  /  DEVELOPER HANDOFF) Tj ET
+0.2 0.55 0.55 RG 42 794 m 553 794 l S
+BT /F1 12 Tf 42 774 Td (A / Database design and integration contract) Tj ET
+0.12 0.16 0.2 rg
+BT /F2 9 Tf 12.9 TL 42 751 Td
+( amount_paise INTEGER NOT NULL, description TEXT NOT NULL) Tj T*
+(\);) Tj T*
+(CREATE TABLE payments \() Tj T*
+( id INTEGER PRIMARY KEY, order_id INTEGER NOT NULL REFERENCES orders\(id\),) Tj T*
+( amount_paise INTEGER NOT NULL CHECK\(amount_paise <> 0\), method TEXT NOT NULL CHECK\(method) Tj T*
+(IN) Tj T*
+(  \('CASH','UPI'\)\),) Tj T*
+( received_at TEXT NOT NULL, recorded_at TEXT NOT NULL, reference TEXT, note TEXT,) Tj T*
+( correction_of INTEGER, request_key TEXT NOT NULL UNIQUE, request_hash TEXT NOT NULL,) Tj T*
+( UNIQUE\(id,order_id\), FOREIGN KEY\(correction_of,order_id\) REFERENCES payments\(id,order_id\),) Tj T*
+( CHECK\(\(correction_of IS NULL AND amount_paise > 0\) OR \(correction_of IS NOT NULL AND) Tj T*
+(amount_paise <) Tj T*
+(  0\)\)) Tj T*
+(\);) Tj T*
+(CREATE UNIQUE INDEX one_payment_reversal ON payments\(correction_of\) WHERE correction_of IS) Tj T*
+(NOT NULL;) Tj T*
+(CREATE TABLE fulfillment_jobs \() Tj T*
+() Tj T*
+(CLEAN LAUNDRY  /  DATABASE DESIGN) Tj T*
+(Page 22) Tj T*
+( id INTEGER PRIMARY KEY, order_id INTEGER NOT NULL REFERENCES orders\(id\), kind TEXT NOT) Tj T*
+(NULL) Tj T*
+(  CHECK\(kind IN \('PICKUP','DELIVERY'\)\),) Tj T*
+( address_snapshot TEXT, contact_snapshot TEXT, planned_at TEXT, completed_at TEXT,) Tj T*
+( status TEXT NOT NULL CHECK\(status IN \('PENDING','IN_PROGRESS','COMPLETED','CANCELLED'\)\),) Tj T*
+( notes TEXT, UNIQUE\(order_id,kind\), CHECK\(status <> 'COMPLETED' OR completed_at IS NOT) Tj T*
+(NULL\)) Tj T*
+(\);) Tj T*
+(CREATE TABLE history_events \() Tj T*
+( id INTEGER PRIMARY KEY, order_id INTEGER REFERENCES orders\(id\), entity_type TEXT NOT NULL,) Tj T*
+(entity_id) Tj T*
+(  INTEGER,) Tj T*
+( event_type TEXT NOT NULL, occurred_at TEXT NOT NULL, details_json TEXT NOT NULL) Tj T*
+(\);) Tj T*
+(CREATE TABLE app_settings \(key TEXT PRIMARY KEY, value_json TEXT NOT NULL, updated_at TEXT) Tj T*
+(NOT NULL\);) Tj T*
+(CREATE TABLE backup_runs \() Tj T*
+( id INTEGER PRIMARY KEY, kind TEXT NOT NULL CHECK\(kind IN \('BACKUP','RESTORE'\)\),) Tj T*
+( started_at TEXT NOT NULL, finished_at TEXT, destination TEXT NOT NULL,) Tj T*
+( result TEXT NOT NULL CHECK\(result IN \('RUNNING','SUCCESS','FAILED'\)\), message TEXT) Tj T*
+(\);) Tj T*
+(CREATE INDEX customer_name ON customers\(name\);) Tj T*
+(CREATE INDEX customer_mobile ON customers\(mobile\);) Tj T*
+(CREATE INDEX rate_lookup ON service_rates\(service_id,effective_from,effective_to\);) Tj T*
+(CREATE INDEX order_customer ON orders\(customer_id,created_at\);) Tj T*
+(CREATE INDEX order_due ON orders\(due_at\);) Tj T*
+(CREATE INDEX item_order ON order_items\(order_id\);) Tj T*
+(CREATE INDEX task_queue ON order_tasks\(task_type,status,due_at\);) Tj T*
+(CREATE INDEX storage_location_history ON storage_assignments\(location_id,released_at\);) Tj T*
+ET
+BT /F1 9 Tf 42 28 Td (Proposed baseline) Tj 450 0 Td (23 / 36) Tj ET
+endstream
+endobj
+51 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 52 0 R >>
+endobj
+52 0 obj
+<< /Length 1431 >>
+stream
+0.08 0.22 0.30 rg
+BT /F1 11 Tf 42 808 Td (CLEAN LAUNDRY  /  DEVELOPER HANDOFF) Tj ET
+0.2 0.55 0.55 RG 42 794 m 553 794 l S
+BT /F1 12 Tf 42 774 Td (A / Database design and integration contract) Tj ET
+0.12 0.16 0.2 rg
+BT /F2 9 Tf 12.9 TL 42 751 Td
+(CREATE INDEX storage_package_history ON storage_assignments\(package_id,assigned_at\);) Tj T*
+(CREATE INDEX payment_order ON payments\(order_id,received_at\);) Tj T*
+(CREATE INDEX payment_date ON payments\(received_at\);) Tj T*
+(CREATE INDEX bill_date ON bills\(issued_at\);) Tj T*
+(CREATE INDEX history_order ON history_events\(order_id,occurred_at\);) Tj T*
+(CREATE INDEX fulfillment_queue ON fulfillment_jobs\(kind,status,planned_at\);) Tj T*
+(INSERT INTO storage_locations\(kind,code,description\) VALUES) Tj T*
+( \('FIXED','A1','A1'\),\('FIXED','A2','A2'\),\('FIXED','A3','A3'\),\('FIXED','A4','A4'\),) Tj T*
+( \('FIXED','B1','B1'\),\('FIXED','B2','B2'\),\('FIXED','B3','B3'\),\('FIXED','B4','B4'\),) Tj T*
+( \('FIXED','C1','C1'\),\('FIXED','C2','C2'\),\('FIXED','C3','C3'\),\('FIXED','C4','C4'\),) Tj T*
+( \('FIXED','D1','D1'\),\('FIXED','D2','D2'\),\('FIXED','D3','D3'\),\('FIXED','D4','D4'\),) Tj T*
+( \('FIXED','E1','E1'\),\('FIXED','E2','E2'\),\('FIXED','E3','E3'\),\('FIXED','E4','E4'\),) Tj T*
+( \('FIXED','F1','F1'\),\('FIXED','F2','F2'\),\('FIXED','F3','F3'\),\('FIXED','F4','F4'\);) Tj T*
+() Tj T*
+ET
+BT /F1 9 Tf 42 28 Td (Proposed baseline) Tj 450 0 Td (24 / 36) Tj ET
+endstream
+endobj
+53 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 54 0 R >>
+endobj
+54 0 obj
+<< /Length 2158 >>
+stream
+0.08 0.22 0.30 rg
+BT /F1 11 Tf 42 808 Td (CLEAN LAUNDRY  /  DEVELOPER HANDOFF) Tj ET
+0.2 0.55 0.55 RG 42 794 m 553 794 l S
+BT /F1 12 Tf 42 774 Td (B / Developer folder guide) Tj ET
+0.12 0.16 0.2 rg
+BT /F2 9 Tf 12.9 TL 42 751 Td
+(CLEAN LAUNDRY  /  DEVELOPER GUIDE) Tj T*
+(01 / OVERVIEW) Tj T*
+(Project folder guide) Tj T*
+(Proposed layout  |  Version 1.0  |  Windows offline application) Tj T*
+(This guide explains where developers should put code, resources, tests and documentation) Tj T*
+(for Clean Laundry. It expands the suggested architecture into a practical directory) Tj T*
+(layout.) Tj T*
+(Project at a glance) Tj T*
+(One Gradle project contains a Java 21 / Spring Boot backend and an HTML, CSS and) Tj T*
+(JavaScript interface. SQLite stores local records. The application generates PDF bills) Tj T*
+(and supports local backups.) Tj T*
+(clean-laundry/) Tj T*
+(|-- build.gradle) Tj T*
+(|-- settings.gradle) Tj T*
+(|-- gradlew) Tj T*
+(|-- gradlew.bat) Tj T*
+(|-- gradle/wrapper/) Tj T*
+(|-- .gitignore) Tj T*
+(|-- README.md) Tj T*
+(|-- src/) Tj T*
+(|   |-- main/) Tj T*
+(|   |   |-- java/com/cleanlaundry/) Tj T*
+(|   |   \\-- resources/) Tj T*
+(|   \\-- test/) Tj T*
+(|-- docs/) Tj T*
+(|-- packaging/windows/) Tj T*
+(\\-- scripts/) Tj T*
+(How to use this guide) Tj T*
+(Start with the module that owns the feature. Keep controllers, business rules,) Tj T*
+(persistence and request/response objects close together. Create directories when they) Tj T*
+(are needed.) Tj T*
+(The exact filenames and package boundaries are recommendations. The source documents) Tj T*
+(remain the basis for approved business rules. Confirm unresolved policies with the shop) Tj T*
+(owner.) Tj T*
+(Clean Laundry  |  Proposed structure) Tj T*
+(1 / 8) Tj T*
+() Tj T*
+(CLEAN LAUNDRY  /  DEVELOPER GUIDE) Tj T*
+(02 / BACKEND) Tj T*
+(Java modules) Tj T*
+(Location  |  src/main/java/com/cleanlaundry/) Tj T*
+(com/cleanlaundry/) Tj T*
+(|-- CleanLaundryApplication.java) Tj T*
+(|-- config/) Tj T*
+(|-- common/) Tj T*
+(|   |-- dto/) Tj T*
+(|   |-- exception/) Tj T*
+(|   \\-- util/) Tj T*
+(|-- customer/) Tj T*
+ET
+BT /F1 9 Tf 42 28 Td (Proposed baseline) Tj 450 0 Td (25 / 36) Tj ET
+endstream
+endobj
+55 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 56 0 R >>
+endobj
+56 0 obj
+<< /Length 2100 >>
+stream
+0.08 0.22 0.30 rg
+BT /F1 11 Tf 42 808 Td (CLEAN LAUNDRY  /  DEVELOPER HANDOFF) Tj ET
+0.2 0.55 0.55 RG 42 794 m 553 794 l S
+BT /F1 12 Tf 42 774 Td (B / Developer folder guide) Tj ET
+0.12 0.16 0.2 rg
+BT /F2 9 Tf 12.9 TL 42 751 Td
+(|-- catalogue/) Tj T*
+(|-- order/) Tj T*
+(|-- workflow/) Tj T*
+(|-- storage/) Tj T*
+(|-- billing/) Tj T*
+(|   \\-- pdf/) Tj T*
+(|-- payment/) Tj T*
+(|-- fulfillment/) Tj T*
+(|-- reporting/) Tj T*
+(|-- dashboard/) Tj T*
+(|-- backup/) Tj T*
+(|-- settings/) Tj T*
+(\\-- history/) Tj T*
+(Responsibilities) Tj T*
+(customer - profiles and search. catalogue - services, rate history and templates. order) Tj T*
+(- order entry, quotes and totals. workflow - item tasks and pending queues. storage -) Tj T*
+(packages, slots and moves.) Tj T*
+(billing - bill snapshots and PDFs. payment - receipts and balances. fulfillment -) Tj T*
+(pickup, delivery and handover. reporting and dashboard - summaries. backup - backup and) Tj T*
+(restore. settings - shop preferences. history - recorded events.) Tj T*
+(config contains application wiring. common holds genuinely shared types and error) Tj T*
+(handling. Keep feature-specific logic inside its module.) Tj T*
+(Clean Laundry  |  Proposed structure) Tj T*
+(2 / 8) Tj T*
+() Tj T*
+(CLEAN LAUNDRY  /  DEVELOPER GUIDE) Tj T*
+(03 / BACKEND) Tj T*
+(Inside a module) Tj T*
+(Example  |  catalogue/  |  Names are illustrative) Tj T*
+(catalogue/) Tj T*
+(|-- controller/) Tj T*
+(|   |-- ServiceController.java) Tj T*
+(|   \\-- RateController.java) Tj T*
+(|-- service/) Tj T*
+(|   |-- CatalogueService.java) Tj T*
+(|   \\-- RateService.java) Tj T*
+(|-- repository/) Tj T*
+(|   |-- ServiceRepository.java) Tj T*
+(|   \\-- RateRepository.java) Tj T*
+(|-- model/) Tj T*
+(|   |-- LaundryService.java) Tj T*
+(|   \\-- ServiceRate.java) Tj T*
+(\\-- dto/) Tj T*
+(    |-- ServiceRequest.java) Tj T*
+(    \\-- RateRequest.java) Tj T*
+(Where each layer fits) Tj T*
+(controller/) Tj T*
+(Receives HTTP requests and returns responses using the agreed API contract.) Tj T*
+(service/) Tj T*
+ET
+BT /F1 9 Tf 42 28 Td (Proposed baseline) Tj 450 0 Td (26 / 36) Tj ET
+endstream
+endobj
+57 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 58 0 R >>
+endobj
+58 0 obj
+<< /Length 2253 >>
+stream
+0.08 0.22 0.30 rg
+BT /F1 11 Tf 42 808 Td (CLEAN LAUNDRY  /  DEVELOPER HANDOFF) Tj ET
+0.2 0.55 0.55 RG 42 794 m 553 794 l S
+BT /F1 12 Tf 42 774 Td (B / Developer folder guide) Tj ET
+0.12 0.16 0.2 rg
+BT /F2 9 Tf 12.9 TL 42 751 Td
+(Implements business rules, such as effective rate dates and preserving historical) Tj T*
+(prices.) Tj T*
+(repository/) Tj T*
+(Reads and writes database records. Use versioned migrations for schema changes.) Tj T*
+(model/ and dto/) Tj T*
+(Models represent domain or stored data. DTOs define the data sent to and from the UI.) Tj T*
+(Small modules may use fewer subdirectories. Add structure when it improves clarity.) Tj T*
+(Clean Laundry  |  Proposed structure) Tj T*
+(3 / 8) Tj T*
+() Tj T*
+(CLEAN LAUNDRY  /  DEVELOPER GUIDE) Tj T*
+(04 / FRONTEND) Tj T*
+(Resources and screens) Tj T*
+(Location  |  src/main/resources/) Tj T*
+(resources/) Tj T*
+(|-- application.yml) Tj T*
+(|-- db/migration/) Tj T*
+(|   \\-- V1__initial_schema.sql) Tj T*
+(|-- templates/bills/) Tj T*
+(\\-- static/) Tj T*
+(    |-- index.html) Tj T*
+(    |-- css/) Tj T*
+(    |   |-- main.css) Tj T*
+(    |   |-- layout.css) Tj T*
+(    |   \\-- components.css) Tj T*
+(    |-- js/) Tj T*
+(    |   |-- app.js) Tj T*
+(    |   |-- router.js) Tj T*
+(    |   |-- api/) Tj T*
+(    |   |-- components/) Tj T*
+(    |   |-- pages/) Tj T*
+(    |   \\-- utils/) Tj T*
+(    \\-- assets/) Tj T*
+(        |-- images/) Tj T*
+(        |-- icons/) Tj T*
+(        \\-- fonts/) Tj T*
+(JavaScript responsibilities) Tj T*
+(api/ contains client.js and feature calls such as catalogue.js, orders.js, bills.js and) Tj T*
+(payments.js. components/ holds reusable forms, tables, navigation and dialogs.) Tj T*
+(pages/ contains screens such as dashboard.js, customers.js, rate-editor.js,) Tj T*
+(new-order.js, order-details.js, pending-work.js, storage.js, reports.js and) Tj T*
+(backup-restore.js. utils/ holds shared date and currency formatting.) Tj T*
+(The browser calls the local backend. The backend calculates authoritative totals and) Tj T*
+(stores records in SQLite.) Tj T*
+(Clean Laundry  |  Proposed structure) Tj T*
+(4 / 8) Tj T*
+() Tj T*
+(CLEAN LAUNDRY  /  DEVELOPER GUIDE) Tj T*
+(05 / DELIVERY) Tj T*
+ET
+BT /F1 9 Tf 42 28 Td (Proposed baseline) Tj 450 0 Td (27 / 36) Tj ET
+endstream
+endobj
+59 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 60 0 R >>
+endobj
+60 0 obj
+<< /Length 1957 >>
+stream
+0.08 0.22 0.30 rg
+BT /F1 11 Tf 42 808 Td (CLEAN LAUNDRY  /  DEVELOPER HANDOFF) Tj ET
+0.2 0.55 0.55 RG 42 794 m 553 794 l S
+BT /F1 12 Tf 42 774 Td (B / Developer folder guide) Tj ET
+0.12 0.16 0.2 rg
+BT /F2 9 Tf 12.9 TL 42 751 Td
+(Tests, docs and packaging) Tj T*
+(Location  |  Project root and src/test/) Tj T*
+(src/test/) Tj T*
+(|-- java/com/cleanlaundry/) Tj T*
+(|   |-- customer/) Tj T*
+(|   |-- catalogue/) Tj T*
+(|   |-- order/) Tj T*
+(|   |-- workflow/) Tj T*
+(|   |-- storage/) Tj T*
+(|   |-- billing/) Tj T*
+(|   |-- payment/) Tj T*
+(|   |-- fulfillment/) Tj T*
+(|   \\-- backup/) Tj T*
+(\\-- resources/) Tj T*
+(    |-- application-test.yml) Tj T*
+(    \\-- fixtures/) Tj T*
+(docs/) Tj T*
+(|-- requirements/) Tj T*
+(|-- architecture/) Tj T*
+(|-- database/) Tj T*
+(|-- api/) Tj T*
+(|-- ui-ux/) Tj T*
+(|-- decisions/) Tj T*
+(|-- testing/) Tj T*
+(|-- deployment/) Tj T*
+(\\-- user-guide/) Tj T*
+(packaging/windows/) Tj T*
+(|-- installer/) Tj T*
+(|-- launcher/) Tj T*
+(\\-- icons/) Tj T*
+(scripts/) Tj T*
+(|-- build.ps1) Tj T*
+(|-- run.ps1) Tj T*
+(\\-- test.ps1) Tj T*
+(Tests should cover business rules and API/database integration. Keep test data separate) Tj T*
+(from shop records. Store approved decisions and acceptance checklists in docs/.) Tj T*
+(Clean Laundry  |  Proposed structure) Tj T*
+(5 / 8) Tj T*
+() Tj T*
+(CLEAN LAUNDRY  /  DEVELOPER GUIDE) Tj T*
+(06 / WORKFLOW) Tj T*
+(Finding the right file) Tj T*
+(Examples  |  Follow a feature across the project) Tj T*
+(Owner changes a washing rate) Tj T*
+(1. UI: static/js/pages/rate-editor.js displays the editor. static/js/api/catalogue.js) Tj T*
+(sends the request.) Tj T*
+(2. Backend: catalogue/controller/ receives it. catalogue/service/ checks the effective) Tj T*
+(date and catalogue/repository/ persists the rate history.) Tj T*
+(3. Tests: src/test/java/com/cleanlaundry/catalogue/ verifies the change. Order and) Tj T*
+ET
+BT /F1 9 Tf 42 28 Td (Proposed baseline) Tj 450 0 Td (28 / 36) Tj ET
+endstream
+endobj
+61 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 62 0 R >>
+endobj
+62 0 obj
+<< /Length 2123 >>
+stream
+0.08 0.22 0.30 rg
+BT /F1 11 Tf 42 808 Td (CLEAN LAUNDRY  /  DEVELOPER HANDOFF) Tj ET
+0.2 0.55 0.55 RG 42 794 m 553 794 l S
+BT /F1 12 Tf 42 774 Td (B / Developer folder guide) Tj ET
+0.12 0.16 0.2 rg
+BT /F2 9 Tf 12.9 TL 42 751 Td
+(billing tests verify older bills retain their saved prices.) Tj T*
+(A new order creates a PDF bill) Tj T*
+(1. UI: pages/new-order.js and api/orders.js collect the draft and request a quote.) Tj T*
+(2. Backend: order/ validates the order and calculates totals. billing/ stores the bill) Tj T*
+(snapshot and billing/pdf/ renders the PDF.) Tj T*
+(3. Tests: verify quantities, rounding, totals and the saved bill. Place sample inputs in) Tj T*
+(src/test/resources/fixtures/.) Tj T*
+(Where live data belongs) Tj T*
+(Use a local application-data directory such as %LOCALAPPDATA%\\CleanLaundry\\data\\ for the) Tj T*
+(live SQLite file. Keep backups in a configurable location. Do not put live shop data in) Tj T*
+(source folders.) Tj T*
+(Recommended practice: update the relevant contract, migration and tests when an approved) Tj T*
+(change affects behavior.) Tj T*
+(Clean Laundry  |  Proposed structure) Tj T*
+(6 / 8) Tj T*
+() Tj T*
+(CLEAN LAUNDRY  /  DEVELOPER GUIDE) Tj T*
+(07 / REFERENCE) Tj T*
+(Frontend file map) Tj T*
+(Location  |  src/main/resources/static/js/) Tj T*
+(js/) Tj T*
+(|-- app.js) Tj T*
+(|-- router.js) Tj T*
+(|-- api/) Tj T*
+(|   |-- client.js) Tj T*
+(|   |-- customers.js) Tj T*
+(|   |-- catalogue.js) Tj T*
+(|   |-- orders.js) Tj T*
+(|   |-- workflows.js) Tj T*
+(|   |-- storage.js) Tj T*
+(|   |-- bills.js) Tj T*
+(|   |-- payments.js) Tj T*
+(|   |-- fulfillment.js) Tj T*
+(|   |-- reports.js) Tj T*
+(|   |-- dashboard.js) Tj T*
+(|   |-- backups.js) Tj T*
+(|   \\-- settings.js) Tj T*
+(|-- components/) Tj T*
+(|   |-- sidebar.js) Tj T*
+(|   |-- topbar.js) Tj T*
+(|   |-- modal.js) Tj T*
+(|   |-- table.js) Tj T*
+(|   |-- form.js) Tj T*
+(|   \\-- notification.js) Tj T*
+(|-- pages/) Tj T*
+(|   |-- dashboard.js) Tj T*
+(|   |-- customers.js) Tj T*
+(|   |-- catalogue.js) Tj T*
+(|   |-- rate-editor.js) Tj T*
+ET
+BT /F1 9 Tf 42 28 Td (Proposed baseline) Tj 450 0 Td (29 / 36) Tj ET
+endstream
+endobj
+63 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 64 0 R >>
+endobj
+64 0 obj
+<< /Length 2229 >>
+stream
+0.08 0.22 0.30 rg
+BT /F1 11 Tf 42 808 Td (CLEAN LAUNDRY  /  DEVELOPER HANDOFF) Tj ET
+0.2 0.55 0.55 RG 42 794 m 553 794 l S
+BT /F1 12 Tf 42 774 Td (B / Developer folder guide) Tj ET
+0.12 0.16 0.2 rg
+BT /F2 9 Tf 12.9 TL 42 751 Td
+(|   |-- new-order.js) Tj T*
+(|   |-- orders.js) Tj T*
+(|   |-- order-details.js) Tj T*
+(|   |-- pending-work.js) Tj T*
+(|   |-- storage.js) Tj T*
+(|   |-- billing.js) Tj T*
+(|   |-- payments.js) Tj T*
+(|   |-- pickup-delivery.js) Tj T*
+(|   |-- reports.js) Tj T*
+(|   |-- backup-restore.js) Tj T*
+(|   \\-- settings.js) Tj T*
+(\\-- utils/) Tj T*
+(    |-- currency.js) Tj T*
+(    |-- dates.js) Tj T*
+(    \\-- validation.js) Tj T*
+(Clean Laundry  |  Proposed structure) Tj T*
+(7 / 8) Tj T*
+() Tj T*
+(CLEAN LAUNDRY  /  DEVELOPER GUIDE) Tj T*
+(08 / REFERENCE) Tj T*
+(Documentation map) Tj T*
+(Location  |  docs/  |  Suggested home for the supplied PDFs) Tj T*
+(requirements/) Tj T*
+(Clean_Laundry_Main.pdf and Clean_Laundry_SRS_v1.0\(1\).pdf define project scope and) Tj T*
+(requirements.) Tj T*
+(architecture/) Tj T*
+(CLEAN_LAUNDRY_Architecture.pdf describes the proposed system design.) Tj T*
+(database/) Tj T*
+(Clean_Laundry_Database_Documentation.pdf describes the schema and migration baseline.) Tj T*
+(api/) Tj T*
+(Clean_Laundry_Standalone_API_v2.pdf and Clean_Laundry_Backend_Handover.pdf describe) Tj T*
+(backend contracts. Keep one agreed contract authoritative.) Tj T*
+(ui-ux/) Tj T*
+(Clean_Laundry_UI_UX_Integration_Specification_v2.0.pdf describes screens and) Tj T*
+(interactions.) Tj T*
+(decisions/ and testing/) Tj T*
+(Record owner approvals and acceptance scenarios. Use deployment/ for installation) Tj T*
+(instructions and user-guide/ for shop operations.) Tj T*
+(Working agreement) Tj T*
+(All feature modules can use the controller/, service/, repository/, model/ and dto/) Tj T*
+(pattern shown on page 3 where useful. Keep tests under the matching package in) Tj T*
+(src/test/java/.) Tj T*
+(Update this map when the team agrees to a structural change. Filenames in this guide are) Tj T*
+(examples and can evolve with the implementation.) Tj T*
+(Clean Laundry  |  Proposed structure) Tj T*
+(8 / 8) Tj T*
+() Tj T*
+ET
+BT /F1 9 Tf 42 28 Td (Proposed baseline) Tj 450 0 Td (30 / 36) Tj ET
+endstream
+endobj
+65 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 66 0 R >>
+endobj
+66 0 obj
+<< /Length 4779 >>
+stream
+0.08 0.22 0.30 rg
+BT /F1 11 Tf 42 808 Td (CLEAN LAUNDRY  /  DEVELOPER HANDOFF) Tj ET
+0.2 0.55 0.55 RG 42 794 m 553 794 l S
+BT /F1 12 Tf 42 774 Td (C / Architecture proposal) Tj ET
+0.12 0.16 0.2 rg
+BT /F2 9 Tf 12.9 TL 42 751 Td
+(CleanLaundry-AIBuildSpecificationVersion 1.0 | Architecture proposal for client) Tj T*
+(review1.PurposeandsourceoftruthBuild a real laundry operations application for Clean) Tj T*
+(Laundry, Nanded City, Pune. Replace paper registersand manual billing on one Windows 10/11) Tj T*
+(computer. Staff need to create orders, track each service'swork, locate packages, issue PDF) Tj T*
+(bills, record payments and handovers, and review business reports.Sources) Tj T*
+(reviewedClean_Laundry_Main.pdf, AI-Ready Project Brief & Build Specification v1.0, sections) Tj T*
+(1-23.Clean_Laundry_SRS_v1.0\(1\).pdf, SRS v1.0, sections 1-17, draft for client review.The) Tj T*
+(SRS describes requirements and the brief adds implementation context. The architecture and) Tj T*
+(schemabelow are proposed design choices. Resolve conflicting rates or policies with the) Tj T*
+(owner before enablingaffected behavior. Record decisions and update this file when) Tj T*
+(approved. No client sign-off is implied.2.ScopeVersion 1 includes local launch, customers,) Tj T*
+(configurable services and rate history, multi-line orders,service-specific tasks and) Tj T*
+(queues, due alerts, 24 fixed storage slots and custom overflow, PDF bills, manualcash/UPI) Tj T*
+(payments, pickup/delivery, handover, search, reports, history, local backup/restore and) Tj T*
+(settings.Outside v1 are cloud hosting, mobile apps, multiple computers or branches, online) Tj T*
+(booking, paymentgateways, automatic UPI reconciliation, SMS/WhatsApp, barcode/RFID, payroll) Tj T*
+(and advanced accounting.Physical printer integration is optional future work. No printer or) Tj T*
+(internet is required for ordinary use.3.ArchitectureUse a modular monolith. The suggested) Tj T*
+(UI is a local browser opening the Spring Boot application. ServeHTML, CSS and plain) Tj T*
+(JavaScript from the same application. Use Java 21, Spring Boot, Gradle and SQLite.Package a) Tj T*
+(compatible Java runtime with a Windows launcher/installer. Bind the server to 127.0.0.1) Tj T*
+(bydefault. Choose the port through configuration and display a clear startup error if it is) Tj T*
+(unavailable.flowchartTD A[Windowsshortcut/launcher]-->B[LocalSpringBootprocess]) Tj T*
+(B-->C[BrowserUIservedlocally] C-->|LocalRESTrequests|D[ControllersandDTOvalidation]) Tj T*
+(D-->E[Businessservicesandtransactions] E-->F[Repositories/SQL] F-->G[\(SQLitedatabase\)]) Tj T*
+(E-->H[PDFrendering] E-->I[Backup/restorecoordinator]) Tj T*
+(I-->J[Localorexternalbackupfolder]LayersUI handles navigation, forms, tables, previews and) Tj T*
+(visible errors. The backend owns totals, transitionsand validation.) Tj T*
+(Controllers map local HTTP requests to DTOs and return consistent responses.Services) Tj T*
+(implement order, billing, task, storage, payment, delivery and reporting rules.) Tj T*
+(Usetransactions for related writes.Repositories use bound SQL parameters. Use versioned) Tj T*
+(migrations and enable SQLite foreign keys onevery connection.PDF generation reads a saved) Tj T*
+(bill snapshot. Select a Java PDF library after checking its license for theintended) Tj T*
+(distribution.Backup coordination uses a consistent SQLite backup mechanism or controlled) Tj T*
+(shutdown andcheckpoint. Restoration validates the backup and preserves the current database) Tj T*
+(first.Suggested project layoutclean-laundry/ build.gradle settings.gradle gradlew.bat) Tj T*
+(src/main/java/com/cleanlaundry/  LaundryApplication.java ) Tj T*
+(customer/servicecatalog/order/workflow/storage/ ) Tj T*
+(billing/payment/fulfillment/reporting/backup/settings/history/  common/ src/main/resources/) Tj T*
+(static/        #index.html,CSS,JavaScriptmodules  db/migration/    ) Tj T*
+(#versionedSQLitemigrations  application.yml src/test/java/     ) Tj T*
+(#unitandSQLiteintegrationtests packaging/        #Windowslauncherandinstallerconfiguration) Tj T*
+(docs/          #decisions,setup,tests,staffguideKeep modules in one process. Split each) Tj T*
+(module into controller, service, repository and DTO classes asneeded. Use a local) Tj T*
+(application-data directory for the database, logs and generated files. Make the) Tj T*
+(backupdestination configurable. Do not store mutable data inside the installed application) Tj T*
+(directory.4.WorkflowflowchartTD A[Findorcreatecustomer]-->B[Enterorderandservicelines]) Tj T*
+(B-->C[Validateandcalculatequote] C-->D[Saveorder,billsnapshotandtasks]) Tj T*
+(D-->E[Workqueuesbytasktype] E-->F[Completerequiredtasksinsequence]) Tj T*
+ET
+BT /F1 9 Tf 42 28 Td (Proposed baseline) Tj 450 0 Td (31 / 36) Tj ET
+endstream
+endobj
+67 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 68 0 R >>
+endobj
+68 0 obj
+<< /Length 4884 >>
+stream
+0.08 0.22 0.30 rg
+BT /F1 11 Tf 42 808 Td (CLEAN LAUNDRY  /  DEVELOPER HANDOFF) Tj ET
+0.2 0.55 0.55 RG 42 794 m 553 794 l S
+BT /F1 12 Tf 42 774 Td (C / Architecture proposal) Tj ET
+0.12 0.16 0.2 rg
+BT /F2 9 Tf 12.9 TL 42 751 Td
+(F-->G{Allrequiredtasksdone?} G-->|No|E G-->|Yes|H[Readyforhandover]) Tj T*
+(D-->I[Assignormovepackagestorage] D-->J[Recordpaymentwhenreceived]) Tj T*
+(H-->K[Recordcollectionordelivery] K-->L[Releaseonlyhanded-overpackages]Orders and) Tj T*
+(processingAn order has one customer and one or more order items. Each item represents an) Tj T*
+(agreed garment orgroup of similar garments and a selected service. Confirm the tracking) Tj T*
+(granularity with the owner. Apackage is a physical unit for storage and handover, and may) Tj T*
+(contain multiple items. Use explicit packagerecords when tracking multiple packages.) Tj T*
+(Generate tasks from the selected service's workflow template and copy the sequence and) Tj T*
+(timing into theorder. Ironing-only creates pressing tasks without washing or drying.) Tj T*
+(Wash-and-iron uses the configuredsequence. Shoes support configurable 36-48 hour natural) Tj T*
+(drying, with scheduling early enough to meethandover time. Dry cleaning, starching, folding) Tj T*
+(and inspection sequences require owner confirmation.Proposed task states are PENDING,) Tj T*
+(IN_PROGRESS, COMPLETED. Only enable a task when its requiredpredecessors are complete.) Tj T*
+(Record completion time and optional notes. Use history events for changes.An order is ready) Tj T*
+(when all required item tasks are complete. Storage and payment status remainindependent of) Tj T*
+(processing. Calculate due-soon and overdue indicators from the expected handover timeand a) Tj T*
+(configurable warning window.Storage and handoverSeed A1-A4, B1-B4, C1-C4, D1-D4, E1-E4 and) Tj T*
+(F1-F4. A fixed slot can hold only one active package at atime. A package may have multiple) Tj T*
+(active assignments if it spans locations. When slots are full, allow adescriptive custom) Tj T*
+(location such as BackRoom-Rack2-Shelf3. Assign, move and release usingtransactions and) Tj T*
+(preserve prior assignments. Search by order, customer or location.Record shop drop-off,) Tj T*
+(pickup, delivery or both. Track planned and actual pickup/delivery times andcontact/address) Tj T*
+(snapshots where needed. Proposed states include PICKUP_PENDING, PICKED_UP,) Tj T*
+(READY,OUT_FOR_DELIVERY, DELIVERED and COLLECTED. Keep fulfillment state separate from item) Tj T*
+(tasks. Releasestorage only for packages actually handed over. Define partial handover) Tj T*
+(policy with the owner.Billing and paymentsEvery saved order has a unique bill record and a) Tj T*
+(PDF preview/download. Snapshot business details,customer details, item descriptions, units,) Tj T*
+(quantities, rates and totals so later edits to the catalogue do notchange old bills. Reopen) Tj T*
+(and regenerate the historical bill from that snapshot. Printer availability neverblocks) Tj T*
+(billing.Use decimal arithmetic in Java. Store currency amounts as integer paise and) Tj T*
+(quantities as scaled integerswith an explicit scale. Calculate each line from the applied) Tj T*
+(rate and quantity, then round to paise using anowner-approved rounding rule. Sum rounded) Tj T*
+(lines and apply only approved adjustments. Store theapplied values. Confirm tax/GST,) Tj T*
+(discount, extra charge and rounding rules before enabling them.Record cash or UPI manually) Tj T*
+(with amount, received time and optional reference. Support partial/advanceand later balance) Tj T*
+(payments as described in the SRS. Paid amount is the sum of valid recorded payments,and) Tj T*
+(outstanding is billed total minus paid amount. Confirm overpayment, refund, credit and) Tj T*
+(correctionpolicy. Corrections must retain the original event and a reason; never silently) Tj T*
+(overwrite financial history.5.InitialservicecatalogueThese are draft values from the) Tj T*
+(documents. Confirm the complete printed rate card and all exceptionsbefore production) Tj T*
+(use.ServiceInitial rate \(INR\)Unit or qualificationNormal cleaning / washing70kgDry) Tj T*
+(cleaning70pieceIroning / pressing15piece) Tj T*
+(ServiceInitial rate \(INR\)Unit or qualificationBedsheets100kg, confirmSaree250+saree,) Tj T*
+(depends on sareeSweater150pieceShoes200pair, confirm types and) Tj T*
+(basisBlanketVariablesize/customSupport fixed, starting and manually entered rates and units) Tj T*
+(including kg, piece, pair, set and custom. Astarting rate is a minimum or reference only) Tj T*
+(after the owner confirms the rule. Store rate effective datesand historical versions. Never) Tj T*
+(invent missing rates. Require an explicit applied rate for variable-price) Tj T*
+(items.6.ProposeddatabasedesignAll tables have a primary key. Use foreign keys and) Tj T*
+ET
+BT /F1 9 Tf 42 28 Td (Proposed baseline) Tj 450 0 Td (32 / 36) Tj ET
+endstream
+endobj
+69 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 70 0 R >>
+endobj
+70 0 obj
+<< /Length 4617 >>
+stream
+0.08 0.22 0.30 rg
+BT /F1 11 Tf 42 808 Td (CLEAN LAUNDRY  /  DEVELOPER HANDOFF) Tj ET
+0.2 0.55 0.55 RG 42 794 m 553 794 l S
+BT /F1 12 Tf 42 774 Td (C / Architecture proposal) Tj ET
+0.12 0.16 0.2 rg
+BT /F2 9 Tf 12.9 TL 42 751 Td
+(timestamps. Store timestamps consistently in UTC anddisplay shop local time using) Tj T*
+(Asia/Kolkata as the proposed setting. Use unique constraints for publicorder and bill) Tj T*
+(numbers. Public numbers are allocated transactionally using a sequence table. Numberformat) Tj T*
+(and yearly reset remain open.TableKey fields and purposecustomersid, customer_code unique,) Tj T*
+(name required, mobile nullable, address nullable, notes, created_at,updated_atservicesid,) Tj T*
+(name, default_unit, pricing_mode, active, notesservice_ratesid, service_id FK, rate_paise,) Tj T*
+(effective_from, effective_to nullable, notesworkflow_templatesid, service_id FK, version,) Tj T*
+(activeworkflow_stepsid, template_id FK, sequence_no, task_type, required, duration_minutes) Tj T*
+(nullableordersid, order_number unique, customer_id FK, created_at, due_at,) Tj T*
+(fulfillment_type, notes, billed_total_paise,versionorder_itemsid, order_id FK, service_id) Tj T*
+(FK, description_snapshot, unit_snapshot, quantity_scaled, quantity_scale,rate_paise,) Tj T*
+(line_total_paise, instructions, template_versionorder_tasksid, order_item_id FK,) Tj T*
+(sequence_no, task_type, required, status, planned_start, due_at,) Tj T*
+(completed_at,notespackagesid, order_id FK, package_label, handed_over_at) Tj T*
+(nullablepackage_itemspackage_id FK, order_item_id FK, optional quantity if split tracking) Tj T*
+(approvedstorage_locationsid, kind FIXED/CUSTOM, code unique for fixed slots, description) Tj T*
+(TableKey fields and purposestorage_assignmentsid, package_id FK, location_id FK,) Tj T*
+(assigned_at, released_at nullable, previous_assignment_id nullablebillsid, bill_number) Tj T*
+(unique, order_id unique FK, issued_at, business/customer snapshot,) Tj T*
+(subtotal_paise,adjustment_paise, total_paise, snapshot_versionbill_linesid, bill_id FK,) Tj T*
+(description, unit, quantity and scale, rate_paise, line_total_paisepaymentsid, order_id FK,) Tj T*
+(amount_paise, method, received_at, reference, note, correction_of) Tj T*
+(nullablefulfillment_jobsid, order_id FK, kind PICKUP/DELIVERY, address_snapshot,) Tj T*
+(contact_snapshot, planned_at, completed_at,status, charge_paise nullablehistory_eventsid,) Tj T*
+(order_id nullable FK, entity_type, entity_id, event_type, occurred_at,) Tj T*
+(detailsapp_settingskey, value, updated_at for business details and configured) Tj T*
+(preferencesnumber_sequencesname, period_key, next_value for transactional) Tj T*
+(numberingbackup_runsid, started_at, finished_at, destination, result, messageerDiagram) Tj T*
+(CUSTOMERS||--o{ORDERS:places ORDERS||--|{ORDER_ITEMS:contains) Tj T*
+(SERVICES||--o{SERVICE_RATES:has SERVICES||--o{WORKFLOW_TEMPLATES:defines) Tj T*
+(WORKFLOW_TEMPLATES||--|{WORKFLOW_STEPS:contains SERVICES||--o{ORDER_ITEMS:selected_for) Tj T*
+(ORDER_ITEMS||--o{ORDER_TASKS:requires ORDERS||--o{PACKAGES:has) Tj T*
+(PACKAGES||--o{PACKAGE_ITEMS:contains ORDER_ITEMS||--o{PACKAGE_ITEMS:packed_in) Tj T*
+(PACKAGES||--o{STORAGE_ASSIGNMENTS:assigned) Tj T*
+(STORAGE_LOCATIONS||--o{STORAGE_ASSIGNMENTS:records ORDERS||--||BILLS:has) Tj T*
+(BILLS||--|{BILL_LINES:contains ORDERS||--o{PAYMENTS:receives) Tj T*
+(ORDERS||--o{FULFILLMENT_JOBS:schedules ORDERS||--o{HISTORY_EVENTS:recordsIndexes should) Tj T*
+(cover customer name/mobile, order number/customer/due time, task status/type/duetime,) Tj T*
+(payment order/time, and active storage assignments. Enforce at most one active assignment) Tj T*
+(perfixed location with a database constraint or transactional allocation design. Custom) Tj T*
+(locations may beshared unless the owner specifies otherwise. Validate that linked packages) Tj T*
+(and items belong to the sameorder. Decide order editing and bill revision rules before) Tj T*
+(enabling edits after issue.7.LocalAPIcontractPaths below are proposed. Return JSON for data) Tj T*
+(and application/pdf for bills. Use consistent error fieldssuch as code, message and) Tj T*
+(fieldErrors. Return 400 for invalid input, 404 for missing records and 409 forconflicting) Tj T*
+(state. Avoid trusting client-calculated totals.) Tj T*
+(Method and pathPurposeGET/api/dashboardToday, pending, ready, overdue and financial) Tj T*
+(summariesGET/api/customers?q=Search customers and suggest likely) Tj T*
+(duplicatesPOST/api/customersCreate customerPUT/api/customers/{id}Update) Tj T*
+ET
+BT /F1 9 Tf 42 28 Td (Proposed baseline) Tj 450 0 Td (33 / 36) Tj ET
+endstream
+endobj
+71 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 72 0 R >>
+endobj
+72 0 obj
+<< /Length 4632 >>
+stream
+0.08 0.22 0.30 rg
+BT /F1 11 Tf 42 808 Td (CLEAN LAUNDRY  /  DEVELOPER HANDOFF) Tj ET
+0.2 0.55 0.55 RG 42 794 m 553 794 l S
+BT /F1 12 Tf 42 774 Td (C / Architecture proposal) Tj ET
+0.12 0.16 0.2 rg
+BT /F2 9 Tf 12.9 TL 42 751 Td
+(customerGET/api/customers/{id}/historyOrders and balance summaryGET/api/servicesCatalogue,) Tj T*
+(units and current ratesPOST/api/servicesCreate servicePUT/api/services/{id}Update service) Tj T*
+(or active statePOST/api/services/{id}/ratesAdd effective-dated) Tj T*
+(ratePUT/api/services/{id}/workflowSave a new template versionPOST/api/orders/quoteCalculate) Tj T*
+(proposed totals without savingPOST/api/ordersSave order, tasks and bill) Tj T*
+(atomicallyGET/api/ordersSearch by number, customer, date and status with) Tj T*
+(paginationGET/api/orders/{id}Full order, bill, tasks, storage and) Tj T*
+(balanceGET/api/orders/{id}/bill.pdfRender historical bill PDFGET/api/tasksFilter pending) Tj T*
+(work by task type and due timePOST/api/tasks/{id}/completeComplete eligible task and update) Tj T*
+(readinessGET/api/storageFixed slot occupancy and custom) Tj T*
+(locationsPOST/api/storage/assignmentsAssign package to) Tj T*
+(locationPOST/api/storage/assignments/{id}/moveRelease old assignment and create new) Tj T*
+(onePOST/api/storage/assignments/{id}/releaseRelease assignment with) Tj T*
+(historyPOST/api/orders/{id}/paymentsRecord payment and return updated) Tj T*
+(balancePOST/api/orders/{id}/fulfillmentSchedule pickup or) Tj T*
+(deliveryPOST/api/fulfillment/{id}/transitionRecord fulfillment) Tj T*
+(progressPOST/api/packages/{id}/handoverRecord handover and release its) Tj T*
+(storageGET/api/reportsDate-range billed sales, collections and) Tj T*
+(balancesGET/api/reports/export.csvExport selected reportGET/api/settings and) Tj T*
+(PUT/api/settingsBusiness settings and preferencesPOST/api/backupsCreate local) Tj T*
+(backupPOST/api/backups/restoreBegin confirmed, validated restore procedure) Tj T*
+(Example order input shape, with illustrative values only{ "customerId":12,) Tj T*
+("dueAt":"2026-12-28T12:00:00+05:30", "fulfillmentType":"SHOP", "items":[ ) Tj T*
+({"serviceId":1,"description":"Clothes","quantity":"2.5","unit":"KG","instructions":""}, ) Tj T*
+({"serviceId":3,"description":"Shirts","quantity":"3","unit":"PIECE","instructions":""}) Tj T*
+(]}Resolve rates on the backend. A manual rate field is allowed only for a service) Tj T*
+(configured for manualpricing. Return the saved applied rates and computed totals. Reject) Tj T*
+(invalid quantities and incompatibleunits. Handle repeated submissions without creating) Tj T*
+(duplicate orders.8.ScreensScreenMain elementsDashboardToday's orders, pending/ready/overdue) Tj T*
+(counts, billed/collected/outstanding, quick new orderNew OrderCustomer search/create,) Tj T*
+(repeating service rows, unit/quantity/rate, due time, instructions, fulfillment,totals,) Tj T*
+(save and PDFAll OrdersSearch, date and status filters, open detailsOrder DetailsItems, task) Tj T*
+(timeline, packages/locations, bill preview, payment and handover actions, historyPending) Tj T*
+(WorkQueues for washing, dry cleaning, pressing, folding, shoe drying and other configured) Tj T*
+(tasksReady forHandoverReady orders, balance, location, collection/delivery actionStorageA-F) Tj T*
+(by 1-4 grid, text labels for occupancy, custom location and movement) Tj T*
+(historyCustomersSearch, edit, order and balance historyPaymentsRecord cash/UPI and view) Tj T*
+(payment history and balancePickup / DeliveryPlanned jobs, status and contact) Tj T*
+(detailsReportsDay/week/month/year/custom range, billed versus collected, service totals,) Tj T*
+(CSVServices /SettingsCatalogue, rate history, workflow timing, business details and) Tj T*
+(backup/restoreUse readable desktop forms, keyboard navigation, clear text status labels and) Tj T*
+(confirmation forconsequential actions. Show actionable errors and preserve entered form) Tj T*
+(data when validation fails.9.ReportingandintegrityReport billed sales by bill issue date) Tj T*
+(and collections by payment receipt date. Show outstanding balanceas of the selected end) Tj T*
+(date using bills and payments recorded by then, subject to the agreed correction) Tj T*
+(policy. Define week start and report timezone with the owner. Customer-wise and) Tj T*
+(service-wise totalsshould reconcile to underlying records. Expense entry is optional and) Tj T*
+(requires scope approval.Save an order, its items, tasks and bill in one transaction.) Tj T*
+(Protect concurrent slot allocation and paymentbalance updates with transactions. Use) Tj T*
+ET
+BT /F1 9 Tf 42 28 Td (Proposed baseline) Tj 450 0 Td (34 / 36) Tj ET
+endstream
+endobj
+73 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 74 0 R >>
+endobj
+74 0 obj
+<< /Length 4902 >>
+stream
+0.08 0.22 0.30 rg
+BT /F1 11 Tf 42 808 Td (CLEAN LAUNDRY  /  DEVELOPER HANDOFF) Tj ET
+0.2 0.55 0.55 RG 42 794 m 553 794 l S
+BT /F1 12 Tf 42 774 Td (C / Architecture proposal) Tj ET
+0.12 0.16 0.2 rg
+BT /F2 9 Tf 12.9 TL 42 751 Td
+(database constraints for required relationships and uniquenumbers. Keep completed financial) Tj T*
+(records and history. Use versioned migrations, create a backup beforeupgrades and test) Tj T*
+(upgrades on a copy. Keep customer data local.10.Backup,restoreanddeploymentProvide manual) Tj T*
+(backup and configurable scheduled backup while the app is running. Confirm) Tj T*
+(frequency,retention and destination. Use a consistent SQLite backup API or stop writes and) Tj T*
+(checkpoint beforecopying the database. Record success or failure. Include any bill) Tj T*
+(snapshots or other data needed forrecovery.For restore, validate the selected backup, show) Tj T*
+(its timestamp and ask for confirmation. Stop writes,preserve the current database, restore) Tj T*
+(the validated copy and restart or reopen connections. Verify therestored data and report) Tj T*
+(the result. Test on a separate directory before using the shop database.Package the) Tj T*
+(runtime, application and launcher for the target Windows edition. Startup opens the local) Tj T*
+(UIafter the backend is ready. Provide installation, update, backup and staff guides. Test) Tj T*
+(offline launch andoperation on the actual shop) Tj T*
+(computer.11.DecisionsrequiringownerconfirmationIDDecisionD01Shared computer usage,) Tj T*
+(individual logins and permissionsD02Guest customer policy and individual garments versus) Tj T*
+(grouped items/packagesD03Complete rate card, Marathi names, units, variable rates and extra) Tj T*
+(chargesD04Exact task sequences, durations, shoe drying and due-date calculationD05Payment) Tj T*
+(timing, overpayments, credit, refunds, corrections and cancellationsD06Discounts, tax/GST) Tj T*
+(display, rounding and invoice legal detailsD07Business address, phone, footer and) Tj T*
+(order/bill numbering format or yearly resetD08Pickup/delivery charges, address requirements) Tj T*
+(and partial handoverD09Editing completed orders and bill revisionsD10Report week boundary) Tj T*
+(and billed/collected definitionsD11Backup schedule, retention, external destination and) Tj T*
+(target PC specificationsInitial design can proceed with these listed as open. Do not enable) Tj T*
+(unresolved consequential policies asfinal behavior. Record approved decisions with date and) Tj T*
+(owner before implementing the affected feature.) Tj T*
+(12.Implementationmilestones1. Confirm and design - Review decisions, approve scope, schema) Tj T*
+(and screen flows. Produce anagreed decision log.2. Foundation - Gradle/Java 21 project,) Tj T*
+(Spring Boot, static UI, SQLite migrations, local launcher andbasic tests. Verify restart) Tj T*
+(persistence.3. Customers and catalogue - Search, duplicate warnings, service units,) Tj T*
+(effective-dated rates andworkflow versions.4. Orders and billing - Multi-line order,) Tj T*
+(backend calculation, atomic save, unique numbering, PDFpreview and historical reprint.5.) Tj T*
+(Processing - Generate service-specific tasks, enforce sequence, show queues and due alerts.) Tj T*
+(Verifyironing-only and shoes.6. Storage - Seed 24 slots, implement exclusive allocation,) Tj T*
+(overflow, moves, search and history.7. Payments and fulfillment - Record payments,) Tj T*
+(balances, pickup/delivery and package handover withselective release.8. Reports - Date) Tj T*
+(ranges, billed versus collected figures, customer/service views and CSV export.9. Recovery) Tj T*
+(and release - Backup/restore, installer, offline tests, user guide and owner acceptance) Tj T*
+(ontarget hardware.For each milestone, describe files changed, run tests and record results) Tj T*
+(before continuing. Preserveworking behavior and document database migration and backup) Tj T*
+(implications.13.AcceptancetestsandtraceabilitySRSrequirementVerificationFR-01Launch from) Tj T*
+(Windows shortcut with internet disconnected; show startup failure clearlyFR-02Create/search) Tj T*
+(customer, warn on likely duplicates, reopen historyFR-03Change rate and verify old bill) Tj T*
+(remains unchangedFR-04Save mixed-unit order and verify line and total) Tj T*
+(calculationsFR-05Ironing-only skips washing; wash/press follows template; ready requires) Tj T*
+(all required tasksFR-06Configure shoe drying for 36-48 hours and identify due/overdue) Tj T*
+(workFR-07Fill all 24 slots, use overflow, assign multiple locations and retain move) Tj T*
+(historyFR-08Generate, save and reopen PDF without a printerFR-09Record partial then balance) Tj T*
+(payment and verify amounts and historyFR-10/11Track pickup/delivery and release only) Tj T*
+(handed-over packagesFR-12Compare daily, weekly, monthly, yearly and custom) Tj T*
+ET
+BT /F1 9 Tf 42 28 Td (Proposed baseline) Tj 450 0 Td (35 / 36) Tj ET
+endstream
+endobj
+75 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 76 0 R >>
+endobj
+76 0 obj
+<< /Length 2538 >>
+stream
+0.08 0.22 0.30 rg
+BT /F1 11 Tf 42 808 Td (CLEAN LAUNDRY  /  DEVELOPER HANDOFF) Tj ET
+0.2 0.55 0.55 RG 42 794 m 553 794 l S
+BT /F1 12 Tf 42 774 Td (C / Architecture proposal) Tj ET
+0.12 0.16 0.2 rg
+BT /F2 9 Tf 12.9 TL 42 751 Td
+(billed/collection reports with source recordsFR-13Verify task, storage and payment changes) Tj T*
+(remain in historyFR-14Restore backup into a test location and compare records) Tj T*
+(SRSrequirementVerificationFR-15Edit business settings and verify PDF output; printer) Tj T*
+(remains optionalNFR-01-08Test offline use, responsiveness on target PC, transaction) Tj T*
+(rollback, usability, local data, maintainability,Windows compatibility and recoveryAlso) Tj T*
+(test invalid quantities, repeated save submissions, full fixed slots, failed backup) Tj T*
+(destinations,interrupted multi-step writes and application restart. Record actual results) Tj T*
+(and outstanding defects. Clientacceptance remains pending until verified on the target) Tj T*
+(computer.14.InstructionsforthenextAIcodingassistantRead this entire file before making) Tj T*
+(changes. Inspect the existing repository first. Treat the two source PDFsand recorded) Tj T*
+(client decisions as the requirements baseline. Separate proposals from approved rules.) Tj T*
+(Donot invent prices, tax treatment, timing or payment policies.Start with the next) Tj T*
+(incomplete milestone. State the objective, files to change, tests and any) Tj T*
+(blockingdecisions. Implement a small working increment using the agreed stack. Run) Tj T*
+(available tests and reportactual results. Explain migrations and backup implications before) Tj T*
+(changing existing data. Update thisspecification and the decision log when the owner) Tj T*
+(approves a change.When a policy is unresolved, continue independent work and leave the) Tj T*
+(dependent behavior clearlydisabled or marked for review. Avoid introducing cloud services,) Tj T*
+(microservices, multi-devicesynchronization or printer dependencies. Provide exact commands) Tj T*
+(for building and running once theproject exists.Starter promptRead) Tj T*
+(CLEAN_LAUNDRY_AI_BUILD_SPEC.md completely. Inspect the repository and identify the) Tj T*
+(nextincomplete milestone. Implement that milestone using Java 21, Spring Boot, Gradle,) Tj T*
+(SQLite and alocal HTML/CSS/JavaScript UI. Follow the documented data model and workflows.) Tj T*
+(Flag unresolvedclient decisions, run tests and summarize the files changed and results.) Tj T*
+ET
+BT /F1 9 Tf 42 28 Td (Proposed baseline) Tj 450 0 Td (36 / 36) Tj ET
+endstream
+endobj
+xref
+0 77
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000359 00000 n 
+0000000429 00000 n 
+0000000497 00000 n 
+0000000633 00000 n 
+0000004158 00000 n 
+0000004294 00000 n 
+0000004960 00000 n 
+0000005097 00000 n 
+0000008802 00000 n 
+0000008940 00000 n 
+0000012117 00000 n 
+0000012255 00000 n 
+0000015648 00000 n 
+0000015786 00000 n 
+0000019351 00000 n 
+0000019489 00000 n 
+0000022391 00000 n 
+0000022529 00000 n 
+0000025989 00000 n 
+0000026127 00000 n 
+0000030402 00000 n 
+0000030540 00000 n 
+0000033231 00000 n 
+0000033369 00000 n 
+0000036665 00000 n 
+0000036803 00000 n 
+0000040230 00000 n 
+0000040368 00000 n 
+0000043539 00000 n 
+0000043677 00000 n 
+0000046153 00000 n 
+0000046291 00000 n 
+0000048229 00000 n 
+0000048367 00000 n 
+0000052006 00000 n 
+0000052144 00000 n 
+0000055011 00000 n 
+0000055149 00000 n 
+0000057502 00000 n 
+0000057640 00000 n 
+0000061008 00000 n 
+0000061146 00000 n 
+0000064277 00000 n 
+0000064415 00000 n 
+0000067649 00000 n 
+0000067787 00000 n 
+0000070753 00000 n 
+0000070891 00000 n 
+0000074030 00000 n 
+0000074168 00000 n 
+0000075652 00000 n 
+0000075790 00000 n 
+0000078001 00000 n 
+0000078139 00000 n 
+0000080292 00000 n 
+0000080430 00000 n 
+0000082736 00000 n 
+0000082874 00000 n 
+0000084884 00000 n 
+0000085022 00000 n 
+0000087198 00000 n 
+0000087336 00000 n 
+0000089618 00000 n 
+0000089756 00000 n 
+0000094588 00000 n 
+0000094726 00000 n 
+0000099663 00000 n 
+0000099801 00000 n 
+0000104471 00000 n 
+0000104609 00000 n 
+0000109294 00000 n 
+0000109432 00000 n 
+0000114387 00000 n 
+0000114525 00000 n 
+trailer
+<< /Size 77 /Root 1 0 R >>
+startxref
+117116
+%%EOF

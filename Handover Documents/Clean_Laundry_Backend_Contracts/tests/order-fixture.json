@@ -1,0 +1,29 @@
+{
+  "customer": {"name": "Anita Patil", "mobile": "9876543210"},
+  "services": [
+    {"code": "WASH", "name": "Normal washing", "defaultUnit": "KG", "pricingMode": "FIXED", "active": true},
+    {"code": "PRESS", "name": "Ironing", "defaultUnit": "PIECE", "pricingMode": "FIXED", "active": true}
+  ],
+  "ratePaise": [7000, 1500],
+  "workflow": [
+    {"steps": [{"sequenceNo": 1, "taskType": "WASHING", "required": true}]},
+    {"steps": [{"sequenceNo": 1, "taskType": "PRESSING", "required": true}]}
+  ],
+  "draft": {
+    "customerId": 12,
+    "dueAt": "2026-12-28T12:00:00+05:30",
+    "fulfillmentType": "SHOP",
+    "notes": "Separate white garments",
+    "items": [
+      {"serviceId": 1, "description": "Clothes", "quantity": "2.5", "unit": "KG"},
+      {"serviceId": 3, "description": "Shirts", "quantity": "4", "unit": "PIECE"}
+    ],
+    "fulfillment": []
+  },
+  "expected": {"lineTotalPaise": [17500, 6000], "subtotalPaise": 23500, "totalPaise": 23500},
+  "receipts": [
+    {"amountPaise": 10000, "method": "CASH"},
+    {"amountPaise": 13500, "method": "UPI"}
+  ]
+}
+

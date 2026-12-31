@@ -1,0 +1,391 @@
+--- Page 1 ---
+CLEAN LAUNDRY  AI-READY PROJECT BRIEF  v1.0
+Page 1
+CLEAN LAUNDRY
+AI-Ready Project Brief & Build
+Specification
+Offline laundry order, billing and operations management application
+Document detail
+Value
+Version
+1.0
+Prepared
+26 December 2026
+Project type
+Real client business application  not a college demonstration
+Initial platform
+Windows 10 / Windows 11
+Operating mode
+Offline, local, single computer
+Intended readers
+AI coding assistants, developers, project owner and client
+IMPORTANT: Any AI assistant working on this project must read this entire document before proposing architecture,
+designing the database, generating code or changing requirements.
+Requirements and design baseline. Confirm open decisions with the client before treating them as final.
+--- Page 2 ---
+CLEAN LAUNDRY  AI-READY PROJECT BRIEF  v1.0
+Page 2
+1. Purpose
+This document explains what Clean Laundry needs, who will use the application, how the business process works, the
+expected features, technical direction, constraints and unresolved decisions. It gives an AI assistant project context so it can
+help build the correct product without inventing requirements.
+2. Instructions for any AI assistant
+ Read this entire document before giving implementation advice or writing code.
+ Treat this as a real business application used for daily laundry operations, not a toy or college project.
+ Do not invent business rules, prices, turnaround times, taxes, delivery charges, payment policies or client details.
+ If a decision is unspecified, label it as an open question and ask for confirmation before implementing consequential
+behaviour.
+ Keep v1 offline and single-computer. Do not introduce cloud hosting, mandatory internet, multi-tenant SaaS or multi-device
+synchronization.
+ Use the preferred technology direction unless there is a clear reason to propose a change; explain trade-offs and seek
+approval.
+ Build incrementally in small, testable stages. Explain modules, files, classes, tables and important design choices. Do not
+dump a huge codebase.
+ Preserve working features. Before database changes, explain migration and backup implications.
+ Include validation, error handling, data integrity, backup/restore and meaningful testing. Do not claim completion without
+testing.
+3. Project overview
+Business: Clean Laundry, Nanded City, Pune, Maharashtra, India.
+Product: A local laundry management application for recording customers and orders, calculating bills, tracking processing
+stages, managing storage locations, recording payments and delivery, and viewing revenue reports.
+The current business process uses manual/paper-based work. The application should reduce manual bill writing, help staff find
+orders and packages, show remaining work and provide useful business records.
+4. Version 1 goals
+ Create customer records and searchable order history.
+ Enter multiple laundry services per order, calculate totals and generate a bill for every order.
+ Track service-specific processing tasks rather than forcing every order through one identical workflow.
+ Show pending work by stage and identify due or delayed work.
+ Track physical storage locations, including overflow locations.
+ Record payment status and home pickup/delivery progress.
+ Show revenue summaries by day, week, month and year.
+ Work reliably on one Windows computer without internet.
+ Support local backup and restore. Generate PDF bills without a printer.
+5. Scope and boundaries
+Included in v1
+ Offline local application on one Windows 10/11 computer.
+ Customer management, order entry, service catalogue and order history.
+ Order/item processing status, pending queues and due-time visibility.
+--- Page 3 ---
+CLEAN LAUNDRY  AI-READY PROJECT BRIEF  v1.0
+Page 3
+ Storage slot allocation, custom overflow descriptions and location history.
+ Manual payment recording (cash/UPI methods are contemplated; exact policy needs confirmation).
+ Pickup/delivery tracking, PDF bills, revenue reports, backup and restore.
+ Printer-ready design as a future option; no printer is required for v1.
+Out of scope for v1
+ Online booking website or mobile app; cloud hosting and remote access.
+ Multi-computer synchronization or mandatory internet.
+ Payment gateway integration, automatic UPI collection or bank reconciliation.
+ Payroll, advanced inventory or accounting integrations unless separately approved.
+Future possibilities, not v1 commitments
+Mobile/multi-device access, online customer booking, payment gateway integration, printer integration and other business
+integrations.
+6. Users and permissions
+The owner and staff will use the same computer. Whether separate staff logins, roles or permissions are required has not been
+confirmed. Do not assume an authentication system is required until the client decides.
+7. Technology direction
+Layer
+Preferred direction
+Notes
+Operating system
+Windows 10 / 11
+One local computer for v1.
+Frontend
+HTML, CSS, JavaScript
+Local application interface.
+Backend
+Java 21 + Spring Boot
+Local backend; loopback binding (127.0.0.1) if using local web UI.
+Database
+SQLite
+Local database file; safe transactions and backups.
+Build
+Gradle
+Reproducible build and setup guide.
+Billing
+PDF generation
+Must work without printer.
+Printer
+Optional future support
+Not mandatory for v1.
+This is the preferred direction, not permission to add unnecessary complexity. Explain and obtain approval before
+changing the baseline.
+--- Page 4 ---
+CLEAN LAUNDRY  AI-READY PROJECT BRIEF  v1.0
+Page 4
+8. Main business workflow
+Step
+Expected operation
+1. Customer
+Select existing customer or create one. Name is required; mobile and address are optional unless policy
+changes.
+2. Order
+Create order with date/time, due date/time if used, service lines, quantities/weights, rates and notes.
+3. Price
+Calculate line totals and order total from confirmed catalogue and approved adjustments.
+4. Bill
+Save order and generate a PDF bill. A bill should be generated for every order.
+5. Processing
+Create tasks required by selected services; update progress as work is completed.
+6. Storage
+Assign one or more physical locations; record moves and releases.
+7. Payment
+Record amount received, method and balance according to confirmed policy.
+8. Handover
+Record customer collection or home delivery completion and retain searchable history.
+9. Service-specific processing
+Not every order follows the same sequence. Washing-only work should not be forced through pressing; pressing tasks should
+exist when pressing is ordered. Shoes require natural air-drying time. Model processing as service-specific tasks/stages
+associated with the relevant order line or item, rather than one hard-coded status for the entire order.
+Example service
+Known process implication
+Normal washing
+May involve washing and drying; exact completion stages need confirmation.
+Ironing / pressing
+Pressing task is required when this service is ordered.
+Wash + press
+Requires relevant washing/drying stages and pressing.
+Shoes
+Allow approximately 1.52 days for natural air drying; confirm due-date calculation.
+Dry cleaning
+Internal workflow/vendor handling is not yet specified.
+Folding
+Apply where the selected service requires it.
+10. Pending-work queues
+ Washing / dry-cleaning work.
+ Ironing / pressing work.
+ Folding work.
+ Shoes and their longer natural air-drying period.
+ Orders grouped or sorted by due time, with overdue/delayed work identifiable.
+Confirm whether dry cleaning is an internal stage or a separate service queue.
+11. Storage location management
+There are 24 fixed storage slots arranged vertically AF and horizontally 14:
+A1A4, B1B4, C1C4, D1D4, E1E4, F1F4.
+ Show which fixed slots are available and occupied.
+ Allow an order/package to have more than one storage location.
+ When fixed slots are full, allow a free-text overflow location, e.g. Back Room  Rack 2  Shelf 3.
+ Retain storage assignment history when an order/package is moved.
+ Storage location is independent of processing status.
+--- Page 5 ---
+CLEAN LAUNDRY  AI-READY PROJECT BRIEF  v1.0
+Page 5
+12. Initial service catalogue and rates
+These initial prices were supplied in project discussion. Confirm against the owner's complete current rate card before
+production use. Do not guess missing prices.
+Service
+Initial rate
+Unit / qualification
+Normal cleaning / washing
+n70
+Per kg
+Dry cleaning
+n70
+Per piece
+Ironing / pressing
+n15
+Per piece
+Bedsheets
+n100
+Per kg
+Saree
+n250+
+Per saree; depends on saree
+Sweater
+n150
+Per piece
+Shoes
+n200
+Confirm pair/service basis
+Blanket
+Varies
+According to size
+The complete rate card contains additional services not fully listed here. Transcribe and confirm it with the owner. Ideally, the
+service catalogue is editable: name, pricing unit (kg/piece/pair/size/custom), current rate, active state and special pricing note.
+Historical bills should retain the rate used at order time (recommended).
+13. Customer and order data
+Record
+Conceptual fields / requirements
+Customer
+Customer ID, required name, optional mobile/address, notes and order history.
+Order
+Unique order number, customer reference, created/due time, summary/status, notes, totals and
+balance.
+Order line
+Service, description, quantity/weight, unit, applied rate, line total and instructions.
+Processing task
+Order line/item, task/stage, status, timestamps and optional note.
+Storage assignment
+Order/package, fixed slot or overflow description, assigned/moved/released times and history.
+Payment
+Order, amount, method, received time, reference/note; recorded-by if accounts are added.
+Pickup/delivery
+Order, required service, address/contact snapshot if needed, status, planned/completed time and notes.
+These are conceptual data requirements, not a finalized schema. Complete the ER diagram and detailed table design before
+production SQL.
+--- Page 6 ---
+CLEAN LAUNDRY  AI-READY PROJECT BRIEF  v1.0
+Page 6
+14. Billing and payment
+ Generate a bill for every order and allow it to be reopened from order history.
+ Calculate totals from saved order-line rates and quantities, not from a later changed service price.
+ Support payment records and outstanding balance. Confirm partial payments, advances, credit, discounts, refunds and
+cancellations.
+ Payment gateway integration is outside v1. Manual cash/UPI recording is the current direction, subject to owner confirmation.
+ PDF generation must work without a printer. Printer support is a future optional enhancement.
+Tax/GST display, legal invoice format, business address/phone/footer and bill numbering rules have not been confirmed. Do
+not invent them.
+15. Reports and search
+ Revenue summaries for day, week, month and year.
+ Search by order number and customer; date, status and payment filters are useful.
+ View customer order history.
+ Confirm whether revenue means billed order value, money received, or both. Prefer separate billed-sales and collections
+figures to avoid ambiguity.
+16. Expected application screens
+Screen
+Purpose
+Dashboard
+Today's orders, due/overdue work, pending queues, collection/delivery reminders and summary
+figures.
+New Order
+Find/create customer, add services, quantities/weights, rates, due date and notes.
+Order Details
+Order, bill, task progress, payment balance, storage and handover status.
+Pending Work
+Queues for washing/dry cleaning, pressing, folding and shoes.
+Storage
+A1F4 slot view, occupancy, overflow and movement history.
+Customers
+Search, edit and view order history.
+Payments
+Record payment and view balances.
+Pickup / Delivery
+Track required and completed pickup/delivery jobs.
+Reports
+Daily/weekly/monthly/yearly measures and filters.
+Settings
+Service catalogue, rates, backup/restore and app settings.
+17. Non-functional requirements
+ Offline: core features work without internet.
+ Data integrity: prevent duplicate order numbers, broken relationships, lost payments and invalid totals.
+ Reliability: handle unexpected shutdowns safely; use transactions for important operations.
+ Usability: simple screens for busy staff; minimize unnecessary typing and clicks.
+ Performance: search and normal operations should feel responsive on target PC.
+ Maintainability: separate UI, business logic and data access; document setup.
+ Backup: create and restore local backups; test restoration.
+ Privacy: keep customer information local and avoid unnecessary exposure.
+ History: retain meaningful status, storage-movement and payment history.
+--- Page 7 ---
+CLEAN LAUNDRY  AI-READY PROJECT BRIEF  v1.0
+Page 7
+18. Version 1 acceptance criteria
+ Staff can create/search a customer and place an order with multiple service lines.
+ Totals are correct and use the rates saved at order time.
+ A PDF bill can be generated/opened without printer or internet.
+ Each selected service creates only the processing tasks it requires.
+ Staff can update progress and view pending work by stage and due time.
+ Staff can assign fixed slots, use overflow locations and find stored packages.
+ Payment and balance records are correct according to the agreed policy.
+ Pickup/delivery progress can be recorded where applicable.
+ Agreed reports are available for day, week, month and year.
+ Backup and restore work on the target Windows computer.
+ Application can be installed/launched and used with internet disconnected.
+--- Page 8 ---
+CLEAN LAUNDRY  AI-READY PROJECT BRIEF  v1.0
+Page 8
+19. Quality and security expectations
+ Validate user input on the backend, not only in the browser.
+ Use parameterized database operations; never concatenate raw user input into SQL.
+ Use transactions for order creation, bill totals, payments and multi-step data changes.
+ Do not store secrets or unnecessary personal information.
+ Do not silently delete business records; prefer cancellation/voiding with history, subject to client policy.
+ Version database schema changes and provide a safe migration approach.
+20. Open questions requiring client confirmation
+Do not assume answers to these questions. Record decisions and update this brief/SRS before implementing the related
+feature.
+No.
+Question
+1
+Do multiple staff use the computer? Are separate logins or permissions required?
+2
+Track garments individually, as groups/packages, or both depending on service?
+3
+Exact processing stages for each service, including dry cleaning, starch, folding and pressing?
+4
+How are due dates and turnaround times calculated? Confirm shoes' 1.52 day air-drying rule.
+5
+When is payment collected: at order, pickup, delivery, advance plus balance, or another arrangement?
+6
+Are partial payments, credit, discounts, refunds and cancellations required?
+7
+Confirm complete current rate card, units, variable rates and extra charges.
+8
+Are there pickup/delivery charges? What statuses and details are needed?
+9
+What business address, phone, tax details and bill footer should appear?
+10
+Does bill numbering follow a format or reset by year?
+11
+Should reports show billed value, collected money, or both?
+12
+Computer specifications and preferred backup destination (USB, external disk or local folder)?
+13
+Can completed orders be edited? Who can modify finalized bills/payments?
+14
+Any additional services, special handling instructions or storage rules?
+21. Recommended implementation sequence
+Stage
+Work
+Checkpoint
+1. Confirm
+Review brief/SRS and resolve client questions.
+Approved requirements.
+2. Design
+Architecture, modules, workflows, ERD, schema and
+wireframes.
+Reviewed design pack.
+3. Foundation
+Project setup, local startup, DB, migrations and logging.
+Offline app stores data.
+4. Core records
+Customers, service catalogue and order creation.
+Create/search customers and orders.
+5. Billing
+Calculations, numbering, PDF and reprint.
+Correct PDF bills.
+6. Operations
+Service-specific tasks, queues, due times and history.
+Daily processing works.
+7. Storage
+Fixed slots, overflow, multiple assignments and history.
+Find stored packages.
+8. Payments/del
+ivery
+Payment records, balances and handover tracking.
+Complete handover.
+9. Reports
+Agreed time-based reports and search filters.
+Owner can review figures.
+10. Release
+Tests, UAT, backup/restore, installation and staff training.
+Client-approved v1.
+--- Page 9 ---
+CLEAN LAUNDRY  AI-READY PROJECT BRIEF  v1.0
+Page 9
+22. Project documentation to maintain
+ Requirements: proposal, SRS, scope, business rules and requirement traceability matrix.
+ Design: architecture, module breakdown, use-case/workflow/DFD diagrams, ERD, database design and UI/UX wireframes.
+ Development: technology decisions, SQL schema/migrations, API documentation (if used), coding conventions and setup
+guide.
+ Testing: test plan, test cases, bug log, test report and client UAT approval.
+ Release: installation guide, user manual, backup/restore guide, maintenance notes and release changelog.
+23. How an AI assistant should work on this project
+ First summarize requirements and uncertainties; do not start coding immediately.
+ Propose a milestone plan and seek approval before major architecture or scope changes.
+ For each milestone, state objective, terminology, files to create/change, implementation steps, tests and completion criteria.
+ When writing code, provide exact file paths, explain where files belong and how to run/test them.
+ Prefer simple, maintainable solutions for one offline Windows computer; avoid microservices, cloud dependencies and
+overengineering.
+ Keep documentation synchronized with code and decisions. Explain deviations and update documents after approval.
+END OF PROJECT BRIEF
+This document is a project-context baseline, not a substitute for client approval, detailed SRS sign-off, technical design
+or testing. Requirements may change only through explicit, recorded decisions.
