@@ -1,0 +1,417 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [6 0 R 8 0 R 10 0 R 12 0 R 14 0 R 16 0 R 18 0 R 20 0 R] /Count 8 >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Courier >>
+endobj
+6 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 7 0 R >>
+endobj
+7 0 obj
+<< /Length 3361 >>
+stream
+0.05 0.40 0.43 rg 0 833 595 9 re f
+BT /F2 9 Tf 0.05 0.40 0.43 rg 1 0 0 1 42 808 Tm (CLEAN LAUNDRY  /  DEVELOPER GUIDE) Tj ET
+BT /F1 9 Tf 0.13 0.20 0.26 rg 1 0 0 1 42 787 Tm (01 / OVERVIEW) Tj ET
+BT /F2 24 Tf 0.13 0.20 0.26 rg 1 0 0 1 42 751 Tm (Project folder guide) Tj ET
+BT /F1 10 Tf 0.13 0.20 0.26 rg 1 0 0 1 42 729 Tm (Proposed layout  |  Version 1.0  |  Windows offline application) Tj ET
+0.73 0.82 0.83 rg 42 716 511 1 re f
+BT /F1 10 Tf 0.13 0.20 0.26 rg 1 0 0 1 42 695 Tm (This guide explains where developers should put code, resources, tests and documentation) Tj ET
+BT /F1 10 Tf 0.13 0.20 0.26 rg 1 0 0 1 42 680 Tm (for Clean Laundry. It expands the suggested architecture into a practical directory) Tj ET
+BT /F1 10 Tf 0.13 0.20 0.26 rg 1 0 0 1 42 665 Tm (layout.) Tj ET
+BT /F2 14 Tf 0.05 0.40 0.43 rg 1 0 0 1 42 643 Tm (Project at a glance) Tj ET
+BT /F1 10 Tf 0.13 0.20 0.26 rg 1 0 0 1 42 621 Tm (One Gradle project contains a Java 21 / Spring Boot backend and an HTML, CSS and) Tj ET
+BT /F1 10 Tf 0.13 0.20 0.26 rg 1 0 0 1 42 606 Tm (JavaScript interface. SQLite stores local records. The application generates PDF bills) Tj ET
+BT /F1 10 Tf 0.13 0.20 0.26 rg 1 0 0 1 42 591 Tm (and supports local backups.) Tj ET
+BT /F3 9 Tf 0.13 0.20 0.26 rg 1 0 0 1 48 569 Tm (clean-laundry/) Tj ET
+BT /F3 9 Tf 0.13 0.20 0.26 rg 1 0 0 1 48 556 Tm (|-- build.gradle) Tj ET
+BT /F3 9 Tf 0.13 0.20 0.26 rg 1 0 0 1 48 543 Tm (|-- settings.gradle) Tj ET
+BT /F3 9 Tf 0.13 0.20 0.26 rg 1 0 0 1 48 530 Tm (|-- gradlew) Tj ET
+BT /F3 9 Tf 0.13 0.20 0.26 rg 1 0 0 1 48 517 Tm (|-- gradlew.bat) Tj ET
+BT /F3 9 Tf 0.13 0.20 0.26 rg 1 0 0 1 48 504 Tm (|-- gradle/wrapper/) Tj ET
+BT /F3 9 Tf 0.13 0.20 0.26 rg 1 0 0 1 48 491 Tm (|-- .gitignore) Tj ET
+BT /F3 9 Tf 0.13 0.20 0.26 rg 1 0 0 1 48 478 Tm (|-- README.md) Tj ET
+BT /F3 9 Tf 0.13 0.20 0.26 rg 1 0 0 1 48 465 Tm (|-- src/) Tj ET
+BT /F3 9 Tf 0.13 0.20 0.26 rg 1 0 0 1 48 452 Tm (|   |-- main/) Tj ET
+BT /F3 9 Tf 0.13 0.20 0.26 rg 1 0 0 1 48 439 Tm (|   |   |-- java/com/cleanlaundry/) Tj ET
+BT /F3 9 Tf 0.13 0.20 0.26 rg 1 0 0 1 48 426 Tm (|   |   \\-- resources/) Tj ET
+BT /F3 9 Tf 0.13 0.20 0.26 rg 1 0 0 1 48 413 Tm (|   \\-- test/) Tj ET
+BT /F3 9 Tf 0.13 0.20 0.26 rg 1 0 0 1 48 400 Tm (|-- docs/) Tj ET
+BT /F3 9 Tf 0.13 0.20 0.26 rg 1 0 0 1 48 387 Tm (|-- packaging/windows/) Tj ET
+BT /F3 9 Tf 0.13 0.20 0.26 rg 1 0 0 1 48 374 Tm (\\-- scripts/) Tj ET
+BT /F2 14 Tf 0.05 0.40 0.43 rg 1 0 0 1 42 352 Tm (How to use this guide) Tj ET
+BT /F1 10 Tf 0.13 0.20 0.26 rg 1 0 0 1 42 330 Tm (Start with the module that owns the feature. Keep controllers, business rules,) Tj ET
+BT /F1 10 Tf 0.13 0.20 0.26 rg 1 0 0 1 42 315 Tm (persistence and request/response objects close together. Create directories when they) Tj ET
+BT /F1 10 Tf 0.13 0.20 0.26 rg 1 0 0 1 42 300 Tm (are needed.) Tj ET
+BT /F1 10 Tf 0.13 0.20 0.26 rg 1 0 0 1 42 278 Tm (The exact filenames and package boundaries are recommendations. The source documents) Tj ET
+BT /F1 10 Tf 0.13 0.20 0.26 rg 1 0 0 1 42 263 Tm (remain the basis for approved business rules. Confirm unresolved policies with the shop) Tj ET
+BT /F1 10 Tf 0.13 0.20 0.26 rg 1 0 0 1 42 248 Tm (owner.) Tj ET
+0.73 0.82 0.83 rg 42 40 511 1 re f
+BT /F1 9 Tf 0.13 0.20 0.26 rg 1 0 0 1 42 23 Tm (Clean Laundry  |  Proposed structure) Tj ET
+BT /F1 9 Tf 0.13 0.20 0.26 rg 1 0 0 1 520 23 Tm (1 / 8) Tj ET
+endstream
+endobj
+8 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 9 0 R >>
+endobj
+9 0 obj
+<< /Length 3187 >>
+stream
+0.05 0.40 0.43 rg 0 833 595 9 re f
+BT /F2 9 Tf 0.05 0.40 0.43 rg 1 0 0 1 42 808 Tm (CLEAN LAUNDRY  /  DEVELOPER GUIDE) Tj ET
+BT /F1 9 Tf 0.13 0.20 0.26 rg 1 0 0 1 42 787 Tm (02 / BACKEND) Tj ET
+BT /F2 24 Tf 0.13 0.20 0.26 rg 1 0 0 1 42 751 Tm (Java modules) Tj ET
+BT /F1 10 Tf 0.13 0.20 0.26 rg 1 0 0 1 42 729 Tm (Location  |  src/main/java/com/cleanlaundry/) Tj ET
+0.73 0.82 0.83 rg 42 716 511 1 re f
+BT /F3 9 Tf 0.13 0.20 0.26 rg 1 0 0 1 48 695 Tm (com/cleanlaundry/) Tj ET
+BT /F3 9 Tf 0.13 0.20 0.26 rg 1 0 0 1 48 682 Tm (|-- CleanLaundryApplication.java) Tj ET
+BT /F3 9 Tf 0.13 0.20 0.26 rg 1 0 0 1 48 669 Tm (|-- config/) Tj ET
+BT /F3 9 Tf 0.13 0.20 0.26 rg 1 0 0 1 48 656 Tm (|-- common/) Tj ET
+BT /F3 9 Tf 0.13 0.20 0.26 rg 1 0 0 1 48 643 Tm (|   |-- dto/) Tj ET
+BT /F3 9 Tf 0.13 0.20 0.26 rg 1 0 0 1 48 630 Tm (|   |-- exception/) Tj ET
+BT /F3 9 Tf 0.13 0.20 0.26 rg 1 0 0 1 48 617 Tm (|   \\-- util/) Tj ET
+BT /F3 9 Tf 0.13 0.20 0.26 rg 1 0 0 1 48 604 Tm (|-- customer/) Tj ET
+BT /F3 9 Tf 0.13 0.20 0.26 rg 1 0 0 1 48 591 Tm (|-- catalogue/) Tj ET
+BT /F3 9 Tf 0.13 0.20 0.26 rg 1 0 0 1 48 578 Tm (|-- order/) Tj ET
+BT /F3 9 Tf 0.13 0.20 0.26 rg 1 0 0 1 48 565 Tm (|-- workflow/) Tj ET
+BT /F3 9 Tf 0.13 0.20 0.26 rg 1 0 0 1 48 552 Tm (|-- storage/) Tj ET
+BT /F3 9 Tf 0.13 0.20 0.26 rg 1 0 0 1 48 539 Tm (|-- billing/) Tj ET
+BT /F3 9 Tf 0.13 0.20 0.26 rg 1 0 0 1 48 526 Tm (|   \\-- pdf/) Tj ET
+BT /F3 9 Tf 0.13 0.20 0.26 rg 1 0 0 1 48 513 Tm (|-- payment/) Tj ET
+BT /F3 9 Tf 0.13 0.20 0.26 rg 1 0 0 1 48 500 Tm (|-- fulfillment/) Tj ET
+BT /F3 9 Tf 0.13 0.20 0.26 rg 1 0 0 1 48 487 Tm (|-- reporting/) Tj ET
+BT /F3 9 Tf 0.13 0.20 0.26 rg 1 0 0 1 48 474 Tm (|-- dashboard/) Tj ET
+BT /F3 9 Tf 0.13 0.20 0.26 rg 1 0 0 1 48 461 Tm (|-- backup/) Tj ET
+BT /F3 9 Tf 0.13 0.20 0.26 rg 1 0 0 1 48 448 Tm (|-- settings/) Tj ET
+BT /F3 9 Tf 0.13 0.20 0.26 rg 1 0 0 1 48 435 Tm (\\-- history/) Tj ET
+BT /F2 14 Tf 0.05 0.40 0.43 rg 1 0 0 1 42 413 Tm (Responsibilities) Tj ET
+BT /F1 10 Tf 0.13 0.20 0.26 rg 1 0 0 1 42 391 Tm (customer - profiles and search. catalogue - services, rate history and templates. order) Tj ET
+BT /F1 10 Tf 0.13 0.20 0.26 rg 1 0 0 1 42 376 Tm (- order entry, quotes and totals. workflow - item tasks and pending queues. storage -) Tj ET
+BT /F1 10 Tf 0.13 0.20 0.26 rg 1 0 0 1 42 361 Tm (packages, slots and moves.) Tj ET
+BT /F1 10 Tf 0.13 0.20 0.26 rg 1 0 0 1 42 339 Tm (billing - bill snapshots and PDFs. payment - receipts and balances. fulfillment -) Tj ET
+BT /F1 10 Tf 0.13 0.20 0.26 rg 1 0 0 1 42 324 Tm (pickup, delivery and handover. reporting and dashboard - summaries. backup - backup and) Tj ET
+BT /F1 10 Tf 0.13 0.20 0.26 rg 1 0 0 1 42 309 Tm (restore. settings - shop preferences. history - recorded events.) Tj ET
+BT /F1 10 Tf 0.13 0.20 0.26 rg 1 0 0 1 42 287 Tm (config contains application wiring. common holds genuinely shared types and error) Tj ET
+BT /F1 10 Tf 0.13 0.20 0.26 rg 1 0 0 1 42 272 Tm (handling. Keep feature-specific logic inside its module.) Tj ET
+0.73 0.82 0.83 rg 42 40 511 1 re f
+BT /F1 9 Tf 0.13 0.20 0.26 rg 1 0 0 1 42 23 Tm (Clean Laundry  |  Proposed structure) Tj ET
+BT /F1 9 Tf 0.13 0.20 0.26 rg 1 0 0 1 520 23 Tm (2 / 8) Tj ET
+endstream
+endobj
+10 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 11 0 R >>
+endobj
+11 0 obj
+<< /Length 2969 >>
+stream
+0.05 0.40 0.43 rg 0 833 595 9 re f
+BT /F2 9 Tf 0.05 0.40 0.43 rg 1 0 0 1 42 808 Tm (CLEAN LAUNDRY  /  DEVELOPER GUIDE) Tj ET
+BT /F1 9 Tf 0.13 0.20 0.26 rg 1 0 0 1 42 787 Tm (03 / BACKEND) Tj ET
+BT /F2 24 Tf 0.13 0.20 0.26 rg 1 0 0 1 42 751 Tm (Inside a module) Tj ET
+BT /F1 10 Tf 0.13 0.20 0.26 rg 1 0 0 1 42 729 Tm (Example  |  catalogue/  |  Names are illustrative) Tj ET
+0.73 0.82 0.83 rg 42 716 511 1 re f
+BT /F3 9 Tf 0.13 0.20 0.26 rg 1 0 0 1 48 695 Tm (catalogue/) Tj ET
+BT /F3 9 Tf 0.13 0.20 0.26 rg 1 0 0 1 48 682 Tm (|-- controller/) Tj ET
+BT /F3 9 Tf 0.13 0.20 0.26 rg 1 0 0 1 48 669 Tm (|   |-- ServiceController.java) Tj ET
+BT /F3 9 Tf 0.13 0.20 0.26 rg 1 0 0 1 48 656 Tm (|   \\-- RateController.java) Tj ET
+BT /F3 9 Tf 0.13 0.20 0.26 rg 1 0 0 1 48 643 Tm (|-- service/) Tj ET
+BT /F3 9 Tf 0.13 0.20 0.26 rg 1 0 0 1 48 630 Tm (|   |-- CatalogueService.java) Tj ET
+BT /F3 9 Tf 0.13 0.20 0.26 rg 1 0 0 1 48 617 Tm (|   \\-- RateService.java) Tj ET
+BT /F3 9 Tf 0.13 0.20 0.26 rg 1 0 0 1 48 604 Tm (|-- repository/) Tj ET
+BT /F3 9 Tf 0.13 0.20 0.26 rg 1 0 0 1 48 591 Tm (|   |-- ServiceRepository.java) Tj ET
+BT /F3 9 Tf 0.13 0.20 0.26 rg 1 0 0 1 48 578 Tm (|   \\-- RateRepository.java) Tj ET
+BT /F3 9 Tf 0.13 0.20 0.26 rg 1 0 0 1 48 565 Tm (|-- model/) Tj ET
+BT /F3 9 Tf 0.13 0.20 0.26 rg 1 0 0 1 48 552 Tm (|   |-- LaundryService.java) Tj ET
+BT /F3 9 Tf 0.13 0.20 0.26 rg 1 0 0 1 48 539 Tm (|   \\-- ServiceRate.java) Tj ET
+BT /F3 9 Tf 0.13 0.20 0.26 rg 1 0 0 1 48 526 Tm (\\-- dto/) Tj ET
+BT /F3 9 Tf 0.13 0.20 0.26 rg 1 0 0 1 48 513 Tm (    |-- ServiceRequest.java) Tj ET
+BT /F3 9 Tf 0.13 0.20 0.26 rg 1 0 0 1 48 500 Tm (    \\-- RateRequest.java) Tj ET
+BT /F2 14 Tf 0.05 0.40 0.43 rg 1 0 0 1 42 478 Tm (Where each layer fits) Tj ET
+BT /F2 11 Tf 0.13 0.20 0.26 rg 1 0 0 1 42 456 Tm (controller/) Tj ET
+BT /F1 10 Tf 0.13 0.20 0.26 rg 1 0 0 1 42 440 Tm (Receives HTTP requests and returns responses using the agreed API contract.) Tj ET
+BT /F2 11 Tf 0.13 0.20 0.26 rg 1 0 0 1 42 418 Tm (service/) Tj ET
+BT /F1 10 Tf 0.13 0.20 0.26 rg 1 0 0 1 42 402 Tm (Implements business rules, such as effective rate dates and preserving historical) Tj ET
+BT /F1 10 Tf 0.13 0.20 0.26 rg 1 0 0 1 42 387 Tm (prices.) Tj ET
+BT /F2 11 Tf 0.13 0.20 0.26 rg 1 0 0 1 42 365 Tm (repository/) Tj ET
+BT /F1 10 Tf 0.13 0.20 0.26 rg 1 0 0 1 42 349 Tm (Reads and writes database records. Use versioned migrations for schema changes.) Tj ET
+BT /F2 11 Tf 0.13 0.20 0.26 rg 1 0 0 1 42 327 Tm (model/ and dto/) Tj ET
+BT /F1 10 Tf 0.13 0.20 0.26 rg 1 0 0 1 42 311 Tm (Models represent domain or stored data. DTOs define the data sent to and from the UI.) Tj ET
+BT /F1 10 Tf 0.13 0.20 0.26 rg 1 0 0 1 42 289 Tm (Small modules may use fewer subdirectories. Add structure when it improves clarity.) Tj ET
+0.73 0.82 0.83 rg 42 40 511 1 re f
+BT /F1 9 Tf 0.13 0.20 0.26 rg 1 0 0 1 42 23 Tm (Clean Laundry  |  Proposed structure) Tj ET
+BT /F1 9 Tf 0.13 0.20 0.26 rg 1 0 0 1 520 23 Tm (3 / 8) Tj ET
+endstream
+endobj
+12 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 13 0 R >>
+endobj
+13 0 obj
+<< /Length 3231 >>
+stream
+0.05 0.40 0.43 rg 0 833 595 9 re f
+BT /F2 9 Tf 0.05 0.40 0.43 rg 1 0 0 1 42 808 Tm (CLEAN LAUNDRY  /  DEVELOPER GUIDE) Tj ET
+BT /F1 9 Tf 0.13 0.20 0.26 rg 1 0 0 1 42 787 Tm (04 / FRONTEND) Tj ET
+BT /F2 24 Tf 0.13 0.20 0.26 rg 1 0 0 1 42 751 Tm (Resources and screens) Tj ET
+BT /F1 10 Tf 0.13 0.20 0.26 rg 1 0 0 1 42 729 Tm (Location  |  src/main/resources/) Tj ET
+0.73 0.82 0.83 rg 42 716 511 1 re f
+BT /F3 9 Tf 0.13 0.20 0.26 rg 1 0 0 1 48 695 Tm (resources/) Tj ET
+BT /F3 9 Tf 0.13 0.20 0.26 rg 1 0 0 1 48 682 Tm (|-- application.yml) Tj ET
+BT /F3 9 Tf 0.13 0.20 0.26 rg 1 0 0 1 48 669 Tm (|-- db/migration/) Tj ET
+BT /F3 9 Tf 0.13 0.20 0.26 rg 1 0 0 1 48 656 Tm (|   \\-- V1__initial_schema.sql) Tj ET
+BT /F3 9 Tf 0.13 0.20 0.26 rg 1 0 0 1 48 643 Tm (|-- templates/bills/) Tj ET
+BT /F3 9 Tf 0.13 0.20 0.26 rg 1 0 0 1 48 630 Tm (\\-- static/) Tj ET
+BT /F3 9 Tf 0.13 0.20 0.26 rg 1 0 0 1 48 617 Tm (    |-- index.html) Tj ET
+BT /F3 9 Tf 0.13 0.20 0.26 rg 1 0 0 1 48 604 Tm (    |-- css/) Tj ET
+BT /F3 9 Tf 0.13 0.20 0.26 rg 1 0 0 1 48 591 Tm (    |   |-- main.css) Tj ET
+BT /F3 9 Tf 0.13 0.20 0.26 rg 1 0 0 1 48 578 Tm (    |   |-- layout.css) Tj ET
+BT /F3 9 Tf 0.13 0.20 0.26 rg 1 0 0 1 48 565 Tm (    |   \\-- components.css) Tj ET
+BT /F3 9 Tf 0.13 0.20 0.26 rg 1 0 0 1 48 552 Tm (    |-- js/) Tj ET
+BT /F3 9 Tf 0.13 0.20 0.26 rg 1 0 0 1 48 539 Tm (    |   |-- app.js) Tj ET
+BT /F3 9 Tf 0.13 0.20 0.26 rg 1 0 0 1 48 526 Tm (    |   |-- router.js) Tj ET
+BT /F3 9 Tf 0.13 0.20 0.26 rg 1 0 0 1 48 513 Tm (    |   |-- api/) Tj ET
+BT /F3 9 Tf 0.13 0.20 0.26 rg 1 0 0 1 48 500 Tm (    |   |-- components/) Tj ET
+BT /F3 9 Tf 0.13 0.20 0.26 rg 1 0 0 1 48 487 Tm (    |   |-- pages/) Tj ET
+BT /F3 9 Tf 0.13 0.20 0.26 rg 1 0 0 1 48 474 Tm (    |   \\-- utils/) Tj ET
+BT /F3 9 Tf 0.13 0.20 0.26 rg 1 0 0 1 48 461 Tm (    \\-- assets/) Tj ET
+BT /F3 9 Tf 0.13 0.20 0.26 rg 1 0 0 1 48 448 Tm (        |-- images/) Tj ET
+BT /F3 9 Tf 0.13 0.20 0.26 rg 1 0 0 1 48 435 Tm (        |-- icons/) Tj ET
+BT /F3 9 Tf 0.13 0.20 0.26 rg 1 0 0 1 48 422 Tm (        \\-- fonts/) Tj ET
+BT /F2 14 Tf 0.05 0.40 0.43 rg 1 0 0 1 42 400 Tm (JavaScript responsibilities) Tj ET
+BT /F1 10 Tf 0.13 0.20 0.26 rg 1 0 0 1 42 378 Tm (api/ contains client.js and feature calls such as catalogue.js, orders.js, bills.js and) Tj ET
+BT /F1 10 Tf 0.13 0.20 0.26 rg 1 0 0 1 42 363 Tm (payments.js. components/ holds reusable forms, tables, navigation and dialogs.) Tj ET
+BT /F1 10 Tf 0.13 0.20 0.26 rg 1 0 0 1 42 341 Tm (pages/ contains screens such as dashboard.js, customers.js, rate-editor.js,) Tj ET
+BT /F1 10 Tf 0.13 0.20 0.26 rg 1 0 0 1 42 326 Tm (new-order.js, order-details.js, pending-work.js, storage.js, reports.js and) Tj ET
+BT /F1 10 Tf 0.13 0.20 0.26 rg 1 0 0 1 42 311 Tm (backup-restore.js. utils/ holds shared date and currency formatting.) Tj ET
+BT /F1 10 Tf 0.13 0.20 0.26 rg 1 0 0 1 42 289 Tm (The browser calls the local backend. The backend calculates authoritative totals and) Tj ET
+BT /F1 10 Tf 0.13 0.20 0.26 rg 1 0 0 1 42 274 Tm (stores records in SQLite.) Tj ET
+0.73 0.82 0.83 rg 42 40 511 1 re f
+BT /F1 9 Tf 0.13 0.20 0.26 rg 1 0 0 1 42 23 Tm (Clean Laundry  |  Proposed structure) Tj ET
+BT /F1 9 Tf 0.13 0.20 0.26 rg 1 0 0 1 520 23 Tm (4 / 8) Tj ET
+endstream
+endobj
+14 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 15 0 R >>
+endobj
+15 0 obj
+<< /Length 3179 >>
+stream
+0.05 0.40 0.43 rg 0 833 595 9 re f
+BT /F2 9 Tf 0.05 0.40 0.43 rg 1 0 0 1 42 808 Tm (CLEAN LAUNDRY  /  DEVELOPER GUIDE) Tj ET
+BT /F1 9 Tf 0.13 0.20 0.26 rg 1 0 0 1 42 787 Tm (05 / DELIVERY) Tj ET
+BT /F2 24 Tf 0.13 0.20 0.26 rg 1 0 0 1 42 751 Tm (Tests, docs and packaging) Tj ET
+BT /F1 10 Tf 0.13 0.20 0.26 rg 1 0 0 1 42 729 Tm (Location  |  Project root and src/test/) Tj ET
+0.73 0.82 0.83 rg 42 716 511 1 re f
+BT /F3 9 Tf 0.13 0.20 0.26 rg 1 0 0 1 48 695 Tm (src/test/) Tj ET
+BT /F3 9 Tf 0.13 0.20 0.26 rg 1 0 0 1 48 682 Tm (|-- java/com/cleanlaundry/) Tj ET
+BT /F3 9 Tf 0.13 0.20 0.26 rg 1 0 0 1 48 669 Tm (|   |-- customer/) Tj ET
+BT /F3 9 Tf 0.13 0.20 0.26 rg 1 0 0 1 48 656 Tm (|   |-- catalogue/) Tj ET
+BT /F3 9 Tf 0.13 0.20 0.26 rg 1 0 0 1 48 643 Tm (|   |-- order/) Tj ET
+BT /F3 9 Tf 0.13 0.20 0.26 rg 1 0 0 1 48 630 Tm (|   |-- workflow/) Tj ET
+BT /F3 9 Tf 0.13 0.20 0.26 rg 1 0 0 1 48 617 Tm (|   |-- storage/) Tj ET
+BT /F3 9 Tf 0.13 0.20 0.26 rg 1 0 0 1 48 604 Tm (|   |-- billing/) Tj ET
+BT /F3 9 Tf 0.13 0.20 0.26 rg 1 0 0 1 48 591 Tm (|   |-- payment/) Tj ET
+BT /F3 9 Tf 0.13 0.20 0.26 rg 1 0 0 1 48 578 Tm (|   |-- fulfillment/) Tj ET
+BT /F3 9 Tf 0.13 0.20 0.26 rg 1 0 0 1 48 565 Tm (|   \\-- backup/) Tj ET
+BT /F3 9 Tf 0.13 0.20 0.26 rg 1 0 0 1 48 552 Tm (\\-- resources/) Tj ET
+BT /F3 9 Tf 0.13 0.20 0.26 rg 1 0 0 1 48 539 Tm (    |-- application-test.yml) Tj ET
+BT /F3 9 Tf 0.13 0.20 0.26 rg 1 0 0 1 48 526 Tm (    \\-- fixtures/) Tj ET
+BT /F3 9 Tf 0.13 0.20 0.26 rg 1 0 0 1 48 513 Tm (docs/) Tj ET
+BT /F3 9 Tf 0.13 0.20 0.26 rg 1 0 0 1 48 500 Tm (|-- requirements/) Tj ET
+BT /F3 9 Tf 0.13 0.20 0.26 rg 1 0 0 1 48 487 Tm (|-- architecture/) Tj ET
+BT /F3 9 Tf 0.13 0.20 0.26 rg 1 0 0 1 48 474 Tm (|-- database/) Tj ET
+BT /F3 9 Tf 0.13 0.20 0.26 rg 1 0 0 1 48 461 Tm (|-- api/) Tj ET
+BT /F3 9 Tf 0.13 0.20 0.26 rg 1 0 0 1 48 448 Tm (|-- ui-ux/) Tj ET
+BT /F3 9 Tf 0.13 0.20 0.26 rg 1 0 0 1 48 435 Tm (|-- decisions/) Tj ET
+BT /F3 9 Tf 0.13 0.20 0.26 rg 1 0 0 1 48 422 Tm (|-- testing/) Tj ET
+BT /F3 9 Tf 0.13 0.20 0.26 rg 1 0 0 1 48 409 Tm (|-- deployment/) Tj ET
+BT /F3 9 Tf 0.13 0.20 0.26 rg 1 0 0 1 48 396 Tm (\\-- user-guide/) Tj ET
+BT /F3 9 Tf 0.13 0.20 0.26 rg 1 0 0 1 48 383 Tm (packaging/windows/) Tj ET
+BT /F3 9 Tf 0.13 0.20 0.26 rg 1 0 0 1 48 370 Tm (|-- installer/) Tj ET
+BT /F3 9 Tf 0.13 0.20 0.26 rg 1 0 0 1 48 357 Tm (|-- launcher/) Tj ET
+BT /F3 9 Tf 0.13 0.20 0.26 rg 1 0 0 1 48 344 Tm (\\-- icons/) Tj ET
+BT /F3 9 Tf 0.13 0.20 0.26 rg 1 0 0 1 48 331 Tm (scripts/) Tj ET
+BT /F3 9 Tf 0.13 0.20 0.26 rg 1 0 0 1 48 318 Tm (|-- build.ps1) Tj ET
+BT /F3 9 Tf 0.13 0.20 0.26 rg 1 0 0 1 48 305 Tm (|-- run.ps1) Tj ET
+BT /F3 9 Tf 0.13 0.20 0.26 rg 1 0 0 1 48 292 Tm (\\-- test.ps1) Tj ET
+BT /F1 10 Tf 0.13 0.20 0.26 rg 1 0 0 1 42 270 Tm (Tests should cover business rules and API/database integration. Keep test data separate) Tj ET
+BT /F1 10 Tf 0.13 0.20 0.26 rg 1 0 0 1 42 255 Tm (from shop records. Store approved decisions and acceptance checklists in docs/.) Tj ET
+0.73 0.82 0.83 rg 42 40 511 1 re f
+BT /F1 9 Tf 0.13 0.20 0.26 rg 1 0 0 1 42 23 Tm (Clean Laundry  |  Proposed structure) Tj ET
+BT /F1 9 Tf 0.13 0.20 0.26 rg 1 0 0 1 520 23 Tm (5 / 8) Tj ET
+endstream
+endobj
+16 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 17 0 R >>
+endobj
+17 0 obj
+<< /Length 2807 >>
+stream
+0.05 0.40 0.43 rg 0 833 595 9 re f
+BT /F2 9 Tf 0.05 0.40 0.43 rg 1 0 0 1 42 808 Tm (CLEAN LAUNDRY  /  DEVELOPER GUIDE) Tj ET
+BT /F1 9 Tf 0.13 0.20 0.26 rg 1 0 0 1 42 787 Tm (06 / WORKFLOW) Tj ET
+BT /F2 24 Tf 0.13 0.20 0.26 rg 1 0 0 1 42 751 Tm (Finding the right file) Tj ET
+BT /F1 10 Tf 0.13 0.20 0.26 rg 1 0 0 1 42 729 Tm (Examples  |  Follow a feature across the project) Tj ET
+0.73 0.82 0.83 rg 42 716 511 1 re f
+BT /F2 14 Tf 0.05 0.40 0.43 rg 1 0 0 1 42 695 Tm (Owner changes a washing rate) Tj ET
+BT /F1 10 Tf 0.13 0.20 0.26 rg 1 0 0 1 42 673 Tm (1. UI: static/js/pages/rate-editor.js displays the editor. static/js/api/catalogue.js) Tj ET
+BT /F1 10 Tf 0.13 0.20 0.26 rg 1 0 0 1 42 658 Tm (sends the request.) Tj ET
+BT /F1 10 Tf 0.13 0.20 0.26 rg 1 0 0 1 42 636 Tm (2. Backend: catalogue/controller/ receives it. catalogue/service/ checks the effective) Tj ET
+BT /F1 10 Tf 0.13 0.20 0.26 rg 1 0 0 1 42 621 Tm (date and catalogue/repository/ persists the rate history.) Tj ET
+BT /F1 10 Tf 0.13 0.20 0.26 rg 1 0 0 1 42 599 Tm (3. Tests: src/test/java/com/cleanlaundry/catalogue/ verifies the change. Order and) Tj ET
+BT /F1 10 Tf 0.13 0.20 0.26 rg 1 0 0 1 42 584 Tm (billing tests verify older bills retain their saved prices.) Tj ET
+BT /F2 14 Tf 0.05 0.40 0.43 rg 1 0 0 1 42 562 Tm (A new order creates a PDF bill) Tj ET
+BT /F1 10 Tf 0.13 0.20 0.26 rg 1 0 0 1 42 540 Tm (1. UI: pages/new-order.js and api/orders.js collect the draft and request a quote.) Tj ET
+BT /F1 10 Tf 0.13 0.20 0.26 rg 1 0 0 1 42 518 Tm (2. Backend: order/ validates the order and calculates totals. billing/ stores the bill) Tj ET
+BT /F1 10 Tf 0.13 0.20 0.26 rg 1 0 0 1 42 503 Tm (snapshot and billing/pdf/ renders the PDF.) Tj ET
+BT /F1 10 Tf 0.13 0.20 0.26 rg 1 0 0 1 42 481 Tm (3. Tests: verify quantities, rounding, totals and the saved bill. Place sample inputs in) Tj ET
+BT /F1 10 Tf 0.13 0.20 0.26 rg 1 0 0 1 42 466 Tm (src/test/resources/fixtures/.) Tj ET
+BT /F2 14 Tf 0.05 0.40 0.43 rg 1 0 0 1 42 444 Tm (Where live data belongs) Tj ET
+BT /F1 10 Tf 0.13 0.20 0.26 rg 1 0 0 1 42 422 Tm (Use a local application-data directory such as %LOCALAPPDATA%\\CleanLaundry\\data\\ for the) Tj ET
+BT /F1 10 Tf 0.13 0.20 0.26 rg 1 0 0 1 42 407 Tm (live SQLite file. Keep backups in a configurable location. Do not put live shop data in) Tj ET
+BT /F1 10 Tf 0.13 0.20 0.26 rg 1 0 0 1 42 392 Tm (source folders.) Tj ET
+BT /F1 10 Tf 0.13 0.20 0.26 rg 1 0 0 1 42 370 Tm (Recommended practice: update the relevant contract, migration and tests when an approved) Tj ET
+BT /F1 10 Tf 0.13 0.20 0.26 rg 1 0 0 1 42 355 Tm (change affects behavior.) Tj ET
+0.73 0.82 0.83 rg 42 40 511 1 re f
+BT /F1 9 Tf 0.13 0.20 0.26 rg 1 0 0 1 42 23 Tm (Clean Laundry  |  Proposed structure) Tj ET
+BT /F1 9 Tf 0.13 0.20 0.26 rg 1 0 0 1 520 23 Tm (6 / 8) Tj ET
+endstream
+endobj
+18 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 19 0 R >>
+endobj
+19 0 obj
+<< /Length 3891 >>
+stream
+0.05 0.40 0.43 rg 0 833 595 9 re f
+BT /F2 9 Tf 0.05 0.40 0.43 rg 1 0 0 1 42 808 Tm (CLEAN LAUNDRY  /  DEVELOPER GUIDE) Tj ET
+BT /F1 9 Tf 0.13 0.20 0.26 rg 1 0 0 1 42 787 Tm (07 / REFERENCE) Tj ET
+BT /F2 24 Tf 0.13 0.20 0.26 rg 1 0 0 1 42 751 Tm (Frontend file map) Tj ET
+BT /F1 10 Tf 0.13 0.20 0.26 rg 1 0 0 1 42 729 Tm (Location  |  src/main/resources/static/js/) Tj ET
+0.73 0.82 0.83 rg 42 716 511 1 re f
+BT /F3 9 Tf 0.13 0.20 0.26 rg 1 0 0 1 48 695 Tm (js/) Tj ET
+BT /F3 9 Tf 0.13 0.20 0.26 rg 1 0 0 1 48 682 Tm (|-- app.js) Tj ET
+BT /F3 9 Tf 0.13 0.20 0.26 rg 1 0 0 1 48 669 Tm (|-- router.js) Tj ET
+BT /F3 9 Tf 0.13 0.20 0.26 rg 1 0 0 1 48 656 Tm (|-- api/) Tj ET
+BT /F3 9 Tf 0.13 0.20 0.26 rg 1 0 0 1 48 643 Tm (|   |-- client.js) Tj ET
+BT /F3 9 Tf 0.13 0.20 0.26 rg 1 0 0 1 48 630 Tm (|   |-- customers.js) Tj ET
+BT /F3 9 Tf 0.13 0.20 0.26 rg 1 0 0 1 48 617 Tm (|   |-- catalogue.js) Tj ET
+BT /F3 9 Tf 0.13 0.20 0.26 rg 1 0 0 1 48 604 Tm (|   |-- orders.js) Tj ET
+BT /F3 9 Tf 0.13 0.20 0.26 rg 1 0 0 1 48 591 Tm (|   |-- workflows.js) Tj ET
+BT /F3 9 Tf 0.13 0.20 0.26 rg 1 0 0 1 48 578 Tm (|   |-- storage.js) Tj ET
+BT /F3 9 Tf 0.13 0.20 0.26 rg 1 0 0 1 48 565 Tm (|   |-- bills.js) Tj ET
+BT /F3 9 Tf 0.13 0.20 0.26 rg 1 0 0 1 48 552 Tm (|   |-- payments.js) Tj ET
+BT /F3 9 Tf 0.13 0.20 0.26 rg 1 0 0 1 48 539 Tm (|   |-- fulfillment.js) Tj ET
+BT /F3 9 Tf 0.13 0.20 0.26 rg 1 0 0 1 48 526 Tm (|   |-- reports.js) Tj ET
+BT /F3 9 Tf 0.13 0.20 0.26 rg 1 0 0 1 48 513 Tm (|   |-- dashboard.js) Tj ET
+BT /F3 9 Tf 0.13 0.20 0.26 rg 1 0 0 1 48 500 Tm (|   |-- backups.js) Tj ET
+BT /F3 9 Tf 0.13 0.20 0.26 rg 1 0 0 1 48 487 Tm (|   \\-- settings.js) Tj ET
+BT /F3 9 Tf 0.13 0.20 0.26 rg 1 0 0 1 48 474 Tm (|-- components/) Tj ET
+BT /F3 9 Tf 0.13 0.20 0.26 rg 1 0 0 1 48 461 Tm (|   |-- sidebar.js) Tj ET
+BT /F3 9 Tf 0.13 0.20 0.26 rg 1 0 0 1 48 448 Tm (|   |-- topbar.js) Tj ET
+BT /F3 9 Tf 0.13 0.20 0.26 rg 1 0 0 1 48 435 Tm (|   |-- modal.js) Tj ET
+BT /F3 9 Tf 0.13 0.20 0.26 rg 1 0 0 1 48 422 Tm (|   |-- table.js) Tj ET
+BT /F3 9 Tf 0.13 0.20 0.26 rg 1 0 0 1 48 409 Tm (|   |-- form.js) Tj ET
+BT /F3 9 Tf 0.13 0.20 0.26 rg 1 0 0 1 48 396 Tm (|   \\-- notification.js) Tj ET
+BT /F3 9 Tf 0.13 0.20 0.26 rg 1 0 0 1 48 383 Tm (|-- pages/) Tj ET
+BT /F3 9 Tf 0.13 0.20 0.26 rg 1 0 0 1 48 370 Tm (|   |-- dashboard.js) Tj ET
+BT /F3 9 Tf 0.13 0.20 0.26 rg 1 0 0 1 48 357 Tm (|   |-- customers.js) Tj ET
+BT /F3 9 Tf 0.13 0.20 0.26 rg 1 0 0 1 48 344 Tm (|   |-- catalogue.js) Tj ET
+BT /F3 9 Tf 0.13 0.20 0.26 rg 1 0 0 1 48 331 Tm (|   |-- rate-editor.js) Tj ET
+BT /F3 9 Tf 0.13 0.20 0.26 rg 1 0 0 1 48 318 Tm (|   |-- new-order.js) Tj ET
+BT /F3 9 Tf 0.13 0.20 0.26 rg 1 0 0 1 48 305 Tm (|   |-- orders.js) Tj ET
+BT /F3 9 Tf 0.13 0.20 0.26 rg 1 0 0 1 48 292 Tm (|   |-- order-details.js) Tj ET
+BT /F3 9 Tf 0.13 0.20 0.26 rg 1 0 0 1 48 279 Tm (|   |-- pending-work.js) Tj ET
+BT /F3 9 Tf 0.13 0.20 0.26 rg 1 0 0 1 48 266 Tm (|   |-- storage.js) Tj ET
+BT /F3 9 Tf 0.13 0.20 0.26 rg 1 0 0 1 48 253 Tm (|   |-- billing.js) Tj ET
+BT /F3 9 Tf 0.13 0.20 0.26 rg 1 0 0 1 48 240 Tm (|   |-- payments.js) Tj ET
+BT /F3 9 Tf 0.13 0.20 0.26 rg 1 0 0 1 48 227 Tm (|   |-- pickup-delivery.js) Tj ET
+BT /F3 9 Tf 0.13 0.20 0.26 rg 1 0 0 1 48 214 Tm (|   |-- reports.js) Tj ET
+BT /F3 9 Tf 0.13 0.20 0.26 rg 1 0 0 1 48 201 Tm (|   |-- backup-restore.js) Tj ET
+BT /F3 9 Tf 0.13 0.20 0.26 rg 1 0 0 1 48 188 Tm (|   \\-- settings.js) Tj ET
+BT /F3 9 Tf 0.13 0.20 0.26 rg 1 0 0 1 48 175 Tm (\\-- utils/) Tj ET
+BT /F3 9 Tf 0.13 0.20 0.26 rg 1 0 0 1 48 162 Tm (    |-- currency.js) Tj ET
+BT /F3 9 Tf 0.13 0.20 0.26 rg 1 0 0 1 48 149 Tm (    |-- dates.js) Tj ET
+BT /F3 9 Tf 0.13 0.20 0.26 rg 1 0 0 1 48 136 Tm (    \\-- validation.js) Tj ET
+0.73 0.82 0.83 rg 42 40 511 1 re f
+BT /F1 9 Tf 0.13 0.20 0.26 rg 1 0 0 1 42 23 Tm (Clean Laundry  |  Proposed structure) Tj ET
+BT /F1 9 Tf 0.13 0.20 0.26 rg 1 0 0 1 520 23 Tm (7 / 8) Tj ET
+endstream
+endobj
+20 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 21 0 R >>
+endobj
+21 0 obj
+<< /Length 2894 >>
+stream
+0.05 0.40 0.43 rg 0 833 595 9 re f
+BT /F2 9 Tf 0.05 0.40 0.43 rg 1 0 0 1 42 808 Tm (CLEAN LAUNDRY  /  DEVELOPER GUIDE) Tj ET
+BT /F1 9 Tf 0.13 0.20 0.26 rg 1 0 0 1 42 787 Tm (08 / REFERENCE) Tj ET
+BT /F2 24 Tf 0.13 0.20 0.26 rg 1 0 0 1 42 751 Tm (Documentation map) Tj ET
+BT /F1 10 Tf 0.13 0.20 0.26 rg 1 0 0 1 42 729 Tm (Location  |  docs/  |  Suggested home for the supplied PDFs) Tj ET
+0.73 0.82 0.83 rg 42 716 511 1 re f
+BT /F2 11 Tf 0.13 0.20 0.26 rg 1 0 0 1 42 695 Tm (requirements/) Tj ET
+BT /F1 10 Tf 0.13 0.20 0.26 rg 1 0 0 1 42 679 Tm (Clean_Laundry_Main.pdf and Clean_Laundry_SRS_v1.0\(1\).pdf define project scope and) Tj ET
+BT /F1 10 Tf 0.13 0.20 0.26 rg 1 0 0 1 42 664 Tm (requirements.) Tj ET
+BT /F2 11 Tf 0.13 0.20 0.26 rg 1 0 0 1 42 642 Tm (architecture/) Tj ET
+BT /F1 10 Tf 0.13 0.20 0.26 rg 1 0 0 1 42 626 Tm (CLEAN_LAUNDRY_Architecture.pdf describes the proposed system design.) Tj ET
+BT /F2 11 Tf 0.13 0.20 0.26 rg 1 0 0 1 42 604 Tm (database/) Tj ET
+BT /F1 10 Tf 0.13 0.20 0.26 rg 1 0 0 1 42 588 Tm (Clean_Laundry_Database_Documentation.pdf describes the schema and migration baseline.) Tj ET
+BT /F2 11 Tf 0.13 0.20 0.26 rg 1 0 0 1 42 566 Tm (api/) Tj ET
+BT /F1 10 Tf 0.13 0.20 0.26 rg 1 0 0 1 42 550 Tm (Clean_Laundry_Standalone_API_v2.pdf and Clean_Laundry_Backend_Handover.pdf describe) Tj ET
+BT /F1 10 Tf 0.13 0.20 0.26 rg 1 0 0 1 42 535 Tm (backend contracts. Keep one agreed contract authoritative.) Tj ET
+BT /F2 11 Tf 0.13 0.20 0.26 rg 1 0 0 1 42 513 Tm (ui-ux/) Tj ET
+BT /F1 10 Tf 0.13 0.20 0.26 rg 1 0 0 1 42 497 Tm (Clean_Laundry_UI_UX_Integration_Specification_v2.0.pdf describes screens and) Tj ET
+BT /F1 10 Tf 0.13 0.20 0.26 rg 1 0 0 1 42 482 Tm (interactions.) Tj ET
+BT /F2 11 Tf 0.13 0.20 0.26 rg 1 0 0 1 42 460 Tm (decisions/ and testing/) Tj ET
+BT /F1 10 Tf 0.13 0.20 0.26 rg 1 0 0 1 42 444 Tm (Record owner approvals and acceptance scenarios. Use deployment/ for installation) Tj ET
+BT /F1 10 Tf 0.13 0.20 0.26 rg 1 0 0 1 42 429 Tm (instructions and user-guide/ for shop operations.) Tj ET
+BT /F2 14 Tf 0.05 0.40 0.43 rg 1 0 0 1 42 407 Tm (Working agreement) Tj ET
+BT /F1 10 Tf 0.13 0.20 0.26 rg 1 0 0 1 42 385 Tm (All feature modules can use the controller/, service/, repository/, model/ and dto/) Tj ET
+BT /F1 10 Tf 0.13 0.20 0.26 rg 1 0 0 1 42 370 Tm (pattern shown on page 3 where useful. Keep tests under the matching package in) Tj ET
+BT /F1 10 Tf 0.13 0.20 0.26 rg 1 0 0 1 42 355 Tm (src/test/java/.) Tj ET
+BT /F1 10 Tf 0.13 0.20 0.26 rg 1 0 0 1 42 333 Tm (Update this map when the team agrees to a structural change. Filenames in this guide are) Tj ET
+BT /F1 10 Tf 0.13 0.20 0.26 rg 1 0 0 1 42 318 Tm (examples and can evolve with the implementation.) Tj ET
+0.73 0.82 0.83 rg 42 40 511 1 re f
+BT /F1 9 Tf 0.13 0.20 0.26 rg 1 0 0 1 42 23 Tm (Clean Laundry  |  Proposed structure) Tj ET
+BT /F1 9 Tf 0.13 0.20 0.26 rg 1 0 0 1 520 23 Tm (8 / 8) Tj ET
+endstream
+endobj
+xref
+0 22
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000163 00000 n 
+0000000233 00000 n 
+0000000308 00000 n 
+0000000376 00000 n 
+0000000522 00000 n 
+0000003935 00000 n 
+0000004081 00000 n 
+0000007320 00000 n 
+0000007468 00000 n 
+0000010490 00000 n 
+0000010638 00000 n 
+0000013922 00000 n 
+0000014070 00000 n 
+0000017302 00000 n 
+0000017450 00000 n 
+0000020310 00000 n 
+0000020458 00000 n 
+0000024402 00000 n 
+0000024550 00000 n 
+trailer
+<< /Size 22 /Root 1 0 R >>
+startxref
+27497
+%%EOF

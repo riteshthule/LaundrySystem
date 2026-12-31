@@ -1,0 +1,292 @@
+--- Page 1 ---
+CLEAN LAUNDRY  /  DEVELOPER GUIDE
+01 / OVERVIEW
+Project folder guide
+Proposed layout  |  Version 1.0  |  Windows offline application
+This guide explains where developers should put code, resources, tests and documentation
+for Clean Laundry. It expands the suggested architecture into a practical directory
+layout.
+Project at a glance
+One Gradle project contains a Java 21 / Spring Boot backend and an HTML, CSS and
+JavaScript interface. SQLite stores local records. The application generates PDF bills
+and supports local backups.
+clean-laundry/
+|-- build.gradle
+|-- settings.gradle
+|-- gradlew
+|-- gradlew.bat
+|-- gradle/wrapper/
+|-- .gitignore
+|-- README.md
+|-- src/
+|   |-- main/
+|   |   |-- java/com/cleanlaundry/
+|   |   \-- resources/
+|   \-- test/
+|-- docs/
+|-- packaging/windows/
+\-- scripts/
+How to use this guide
+Start with the module that owns the feature. Keep controllers, business rules,
+persistence and request/response objects close together. Create directories when they
+are needed.
+The exact filenames and package boundaries are recommendations. The source documents
+remain the basis for approved business rules. Confirm unresolved policies with the shop
+owner.
+Clean Laundry  |  Proposed structure
+1 / 8
+--- Page 2 ---
+CLEAN LAUNDRY  /  DEVELOPER GUIDE
+02 / BACKEND
+Java modules
+Location  |  src/main/java/com/cleanlaundry/
+com/cleanlaundry/
+|-- CleanLaundryApplication.java
+|-- config/
+|-- common/
+|   |-- dto/
+|   |-- exception/
+|   \-- util/
+|-- customer/
+|-- catalogue/
+|-- order/
+|-- workflow/
+|-- storage/
+|-- billing/
+|   \-- pdf/
+|-- payment/
+|-- fulfillment/
+|-- reporting/
+|-- dashboard/
+|-- backup/
+|-- settings/
+\-- history/
+Responsibilities
+customer - profiles and search. catalogue - services, rate history and templates. order
+- order entry, quotes and totals. workflow - item tasks and pending queues. storage -
+packages, slots and moves.
+billing - bill snapshots and PDFs. payment - receipts and balances. fulfillment -
+pickup, delivery and handover. reporting and dashboard - summaries. backup - backup and
+restore. settings - shop preferences. history - recorded events.
+config contains application wiring. common holds genuinely shared types and error
+handling. Keep feature-specific logic inside its module.
+Clean Laundry  |  Proposed structure
+2 / 8
+--- Page 3 ---
+CLEAN LAUNDRY  /  DEVELOPER GUIDE
+03 / BACKEND
+Inside a module
+Example  |  catalogue/  |  Names are illustrative
+catalogue/
+|-- controller/
+|   |-- ServiceController.java
+|   \-- RateController.java
+|-- service/
+|   |-- CatalogueService.java
+|   \-- RateService.java
+|-- repository/
+|   |-- ServiceRepository.java
+|   \-- RateRepository.java
+|-- model/
+|   |-- LaundryService.java
+|   \-- ServiceRate.java
+\-- dto/
+|-- ServiceRequest.java
+\-- RateRequest.java
+Where each layer fits
+controller/
+Receives HTTP requests and returns responses using the agreed API contract.
+service/
+Implements business rules, such as effective rate dates and preserving historical
+prices.
+repository/
+Reads and writes database records. Use versioned migrations for schema changes.
+model/ and dto/
+Models represent domain or stored data. DTOs define the data sent to and from the UI.
+Small modules may use fewer subdirectories. Add structure when it improves clarity.
+Clean Laundry  |  Proposed structure
+3 / 8
+--- Page 4 ---
+CLEAN LAUNDRY  /  DEVELOPER GUIDE
+04 / FRONTEND
+Resources and screens
+Location  |  src/main/resources/
+resources/
+|-- application.yml
+|-- db/migration/
+|   \-- V1__initial_schema.sql
+|-- templates/bills/
+\-- static/
+|-- index.html
+|-- css/
+|   |-- main.css
+|   |-- layout.css
+|   \-- components.css
+|-- js/
+|   |-- app.js
+|   |-- router.js
+|   |-- api/
+|   |-- components/
+|   |-- pages/
+|   \-- utils/
+\-- assets/
+|-- images/
+|-- icons/
+\-- fonts/
+JavaScript responsibilities
+api/ contains client.js and feature calls such as catalogue.js, orders.js, bills.js and
+payments.js. components/ holds reusable forms, tables, navigation and dialogs.
+pages/ contains screens such as dashboard.js, customers.js, rate-editor.js,
+new-order.js, order-details.js, pending-work.js, storage.js, reports.js and
+backup-restore.js. utils/ holds shared date and currency formatting.
+The browser calls the local backend. The backend calculates authoritative totals and
+stores records in SQLite.
+Clean Laundry  |  Proposed structure
+4 / 8
+--- Page 5 ---
+CLEAN LAUNDRY  /  DEVELOPER GUIDE
+05 / DELIVERY
+Tests, docs and packaging
+Location  |  Project root and src/test/
+src/test/
+|-- java/com/cleanlaundry/
+|   |-- customer/
+|   |-- catalogue/
+|   |-- order/
+|   |-- workflow/
+|   |-- storage/
+|   |-- billing/
+|   |-- payment/
+|   |-- fulfillment/
+|   \-- backup/
+\-- resources/
+|-- application-test.yml
+\-- fixtures/
+docs/
+|-- requirements/
+|-- architecture/
+|-- database/
+|-- api/
+|-- ui-ux/
+|-- decisions/
+|-- testing/
+|-- deployment/
+\-- user-guide/
+packaging/windows/
+|-- installer/
+|-- launcher/
+\-- icons/
+scripts/
+|-- build.ps1
+|-- run.ps1
+\-- test.ps1
+Tests should cover business rules and API/database integration. Keep test data separate
+from shop records. Store approved decisions and acceptance checklists in docs/.
+Clean Laundry  |  Proposed structure
+5 / 8
+--- Page 6 ---
+CLEAN LAUNDRY  /  DEVELOPER GUIDE
+06 / WORKFLOW
+Finding the right file
+Examples  |  Follow a feature across the project
+Owner changes a washing rate
+1. UI: static/js/pages/rate-editor.js displays the editor. static/js/api/catalogue.js
+sends the request.
+2. Backend: catalogue/controller/ receives it. catalogue/service/ checks the effective
+date and catalogue/repository/ persists the rate history.
+3. Tests: src/test/java/com/cleanlaundry/catalogue/ verifies the change. Order and
+billing tests verify older bills retain their saved prices.
+A new order creates a PDF bill
+1. UI: pages/new-order.js and api/orders.js collect the draft and request a quote.
+2. Backend: order/ validates the order and calculates totals. billing/ stores the bill
+snapshot and billing/pdf/ renders the PDF.
+3. Tests: verify quantities, rounding, totals and the saved bill. Place sample inputs in
+src/test/resources/fixtures/.
+Where live data belongs
+Use a local application-data directory such as %LOCALAPPDATA%\CleanLaundry\data\ for the
+live SQLite file. Keep backups in a configurable location. Do not put live shop data in
+source folders.
+Recommended practice: update the relevant contract, migration and tests when an approved
+change affects behavior.
+Clean Laundry  |  Proposed structure
+6 / 8
+--- Page 7 ---
+CLEAN LAUNDRY  /  DEVELOPER GUIDE
+07 / REFERENCE
+Frontend file map
+Location  |  src/main/resources/static/js/
+js/
+|-- app.js
+|-- router.js
+|-- api/
+|   |-- client.js
+|   |-- customers.js
+|   |-- catalogue.js
+|   |-- orders.js
+|   |-- workflows.js
+|   |-- storage.js
+|   |-- bills.js
+|   |-- payments.js
+|   |-- fulfillment.js
+|   |-- reports.js
+|   |-- dashboard.js
+|   |-- backups.js
+|   \-- settings.js
+|-- components/
+|   |-- sidebar.js
+|   |-- topbar.js
+|   |-- modal.js
+|   |-- table.js
+|   |-- form.js
+|   \-- notification.js
+|-- pages/
+|   |-- dashboard.js
+|   |-- customers.js
+|   |-- catalogue.js
+|   |-- rate-editor.js
+|   |-- new-order.js
+|   |-- orders.js
+|   |-- order-details.js
+|   |-- pending-work.js
+|   |-- storage.js
+|   |-- billing.js
+|   |-- payments.js
+|   |-- pickup-delivery.js
+|   |-- reports.js
+|   |-- backup-restore.js
+|   \-- settings.js
+\-- utils/
+|-- currency.js
+|-- dates.js
+\-- validation.js
+Clean Laundry  |  Proposed structure
+7 / 8
+--- Page 8 ---
+CLEAN LAUNDRY  /  DEVELOPER GUIDE
+08 / REFERENCE
+Documentation map
+Location  |  docs/  |  Suggested home for the supplied PDFs
+requirements/
+Clean_Laundry_Main.pdf and Clean_Laundry_SRS_v1.0(1).pdf define project scope and
+requirements.
+architecture/
+CLEAN_LAUNDRY_Architecture.pdf describes the proposed system design.
+database/
+Clean_Laundry_Database_Documentation.pdf describes the schema and migration baseline.
+api/
+Clean_Laundry_Standalone_API_v2.pdf and Clean_Laundry_Backend_Handover.pdf describe
+backend contracts. Keep one agreed contract authoritative.
+ui-ux/
+Clean_Laundry_UI_UX_Integration_Specification_v2.0.pdf describes screens and
+interactions.
+decisions/ and testing/
+Record owner approvals and acceptance scenarios. Use deployment/ for installation
+instructions and user-guide/ for shop operations.
+Working agreement
+All feature modules can use the controller/, service/, repository/, model/ and dto/
+pattern shown on page 3 where useful. Keep tests under the matching package in
+src/test/java/.
+Update this map when the team agrees to a structural change. Filenames in this guide are
+examples and can evolve with the implementation.
+Clean Laundry  |  Proposed structure
+8 / 8

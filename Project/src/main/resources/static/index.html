@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Clean Laundry | Management System</title>
+
+    <link rel="stylesheet" href="./css/main.css">
+    <link rel="stylesheet" href="./css/layout.css">
+    <link rel="stylesheet" href="./css/components.css">
+    <link rel="stylesheet" href="./css/screens.css">
+</head>
+<body>
+
+    <div id="app" class="app-shell">
+
+        <!-- Sidebar -->
+        <aside id="sidebar" class="sidebar">
+
+            <div class="sidebar-brand">
+                <h1 class="brand-title">Clean Laundry</h1>
+                <p class="brand-subtitle">Local Workspace</p>
+            </div>
+
+            <button
+                type="button"
+                id="menu-toggle"
+                class="menu-toggle"
+                aria-controls="sidebar-navigation"
+                aria-expanded="false"
+                hidden
+            >
+                Open menu
+            </button>
+
+            <nav
+                id="sidebar-navigation"
+                class="sidebar-navigation"
+                aria-label="Main navigation"
+            >
+
+                <a href="/" data-route="/" class="nav-link active"
+                   aria-current="page">
+                    Dashboard
+                </a>
+
+                <a href="/orders/new" data-route="/orders/new"
+                   class="nav-link">
+                    New Order
+                </a>
+
+                <a href="/orders" data-route="/orders"
+                   class="nav-link">
+                    All Orders
+                </a>
+
+                <a href="/work" data-route="/work"
+                   class="nav-link">
+                    Pending Work
+                </a>
+
+                <a href="/ready" data-route="/ready"
+                   class="nav-link">
+                    Ready for Handover
+                </a>
+
+                <a href="/customers" data-route="/customers"
+                   class="nav-link">
+                    Customers
+                </a>
+
+                <a href="/storage" data-route="/storage"
+                   class="nav-link">
+                    Storage
+                </a>
+
+                <a href="/payments" data-route="/payments"
+                   class="nav-link">
+                    Payments
+                </a>
+
+                <a href="/fulfillment" data-route="/fulfillment"
+                   class="nav-link">
+                    Pickup / Delivery
+                </a>
+
+                <a href="/reports" data-route="/reports"
+                   class="nav-link">
+                    Reports
+                </a>
+
+                <a href="/services" data-route="/services"
+                   class="nav-link">
+                    Services &amp; Rates
+                </a>
+
+                <a href="/settings" data-route="/settings"
+                   class="nav-link">
+                    Settings
+                </a>
+
+                <a href="/settings/backup" data-route="/settings/backup"
+                   class="nav-link">
+                    Backup / Restore
+                </a>
+
+            </nav>
+
+        </aside>
+
+        <!-- Main workspace -->
+        <div class="workspace">
+
+            <!-- Top navigation bar -->
+            <header class="topbar">
+
+                <form id="order-search-form" class="search-form"
+                      role="search">
+
+                    <label for="order-search">
+                        Search orders
+                    </label>
+
+                    <input
+                        type="search"
+                        id="order-search"
+                        name="q"
+                        placeholder="Enter order number or customer"
+                        autocomplete="off"
+                    >
+
+                    <button type="submit">
+                        Search
+                    </button>
+
+                </form>
+
+            </header>
+
+            <!-- Connection messages -->
+            <div
+                id="connection-message"
+                class="connection-message"
+                role="status"
+                hidden
+            ></div>
+
+            <!-- Page content -->
+            <main id="main-content" class="main-content">
+
+                <div class="page-heading">
+
+                    <div>
+                        <h2>Dashboard</h2>
+                        <p>Clean Laundry operations overview</p>
+                    </div>
+
+                    <a
+                        href="/orders/new"
+                        data-route="/orders/new"
+                        class="button button-primary"
+                    >
+                        New Order
+                    </a>
+
+                </div>
+
+                <section
+                    id="dashboard-content"
+                    aria-label="Dashboard overview"
+                >
+                    <p>Dashboard data will appear here.</p>
+                </section>
+
+            </main>
+
+        </div>
+
+    </div>
+
+    <!-- Notifications -->
+    <div
+    id="toast-container"
+    class="toast-container"
+    aria-live="polite"
+    aria-atomic="false"
+    ></div>
+
+    <!-- Shared dialog -->
+    <dialog id="app-dialog" class="app-dialog"></dialog>
+
+    <noscript>
+        <p>Clean Laundry requires JavaScript to run.</p>
+    </noscript>
+
+    <script type="module" src="./js/app.js"></script>
+
+</body>
+</html>

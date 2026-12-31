@@ -1,0 +1,2872 @@
+--- Page 1 ---
+DESIGN SPECIFICATION
+Clean Laundry
+UI/UX Design Specification
+Version 2.0 / 26 December 2026 / Proposed implementation baseline
+Purpose A screen-by-screen blueprint for designers, frontend developers, backend developers
+and testers. Covers the offline Windows application and local API handoff.
+Reading guide
+Use the foundation pages for layout and components. Screen IDs identify layouts, interactions
+and data bindings. The contract appendix defines shared values and error behavior. Owner
+decisions appear at the end.
+CLEAN LAUNDRY
+UI / UX SPECIFICATION
+Proposed baseline / v2.0
+1 / 70
+--- Page 2 ---
+01 / FOUNDATION
+Scope and principles
+The owner and shop staff use one Windows 10/11 computer in Nanded City, Pune. The local
+HTML/CSS/JavaScript interface communicates with Spring Boot and SQLite. Core operations
+work without internet.
+Goal
+Design direction
+Fast counter work
+Keep New Order and Search visible. Preserve draft
+input on recoverable errors.
+Readable operations
+Show units, local dates, text status badges and due
+times.
+Physical work
+Track tasks per service line and storage per
+package. Keep payment, processing and storage
+independent.
+Reliable records
+Show server-calculated totals. Confirm
+consequential actions and retain history. Generate
+PDF bills without a printer.
+Scope boundary
+Included: customers, orders, billing, work queues, storage, payments, fulfillment, reports, settings
+and local backup/restore. Online booking, mobile apps, multi-computer sync, automatic UPI,
+notifications and printer integration are outside v1.
+Decision status The SRS is a draft and the database contract is proposed. Confirm unresolved
+owner decisions before enabling affected behavior.
+CLEAN LAUNDRY
+UI / UX SPECIFICATION
+Proposed baseline / v2.0
+2 / 70
+--- Page 3 ---
+02 / FOUNDATION
+Navigation and application shell
+CLEAN LAUNDRY / Local workspace
+Dashboard
+New Order
+Search orders
+Orders
+Pending Work
+Ready for Handover
+Customers
+Storage
+Payments
+Pickup / Delivery
+Reports
+Services & Rates
+Settings / Backup
+Main content
+Context actions
+Information architecture
+Area
+Destinations
+Home
+Dashboard > filtered orders, tasks or fulfillment
+Orders
+New Order / All Orders / Order Details / Ready for
+Handover
+Operations
+Pending Work / Storage / Pickup / Delivery /
+Payments
+Records
+Customers / Services & Rates / Reports
+Administration
+Settings / Backup / Restore
+Use a persistent left rail, top bar with global order search and a page heading with primary action.
+Highlight the active destination. Detail pages include a back link preserving list filters. Search
+opens All Orders with q populated. No account menu is assumed until staff access decisions are
+approved.
+CLEAN LAUNDRY
+UI / UX SPECIFICATION
+Proposed baseline / v2.0
+3 / 70
+--- Page 4 ---
+03 / FOUNDATION
+Visual system and accessibility
+Token
+Proposed value / usage
+Canvas / surface
+#F4F7F8 / #FFFFFF / background and panels
+Ink / secondary
+#173247 / #496273 / headings and supporting
+text
+Primary
+#126C78 / primary buttons and active navigation
+Border / focus
+#C6D6DD / #146EA0 / dividers and 2 px focus
+outline
+Status
+Green #176B43 ready/paid; amber #805400 due
+soon; red #A52834 overdue/error; blue #245E8A
+in progress
+Typography
+Segoe UI, Arial, sans-serif / 16 px body, 24 px
+page title, 18 px section title, 14 px table labels
+Spacing
+4 / 8 / 12 / 16 / 24 / 32 px scale / 8 px radius /
+40 px controls
+Use text and icons with color. Maintain at least 4.5:1 text contrast. Use semantic headings, table
+headers, explicit form labels and accessible names for icon buttons.
+Layout rules
+Target 1366 x 768 and test at 100% and 125% Windows scaling. Use a 224 px rail and flexible
+content with 24 px padding. At narrow widths collapse the rail to a labeled menu, stack forms and
+allow table scrolling. Tab follows visual order. Escape closes noncritical dialogs. Restore focus to
+the trigger and announce errors and saves.
+CLEAN LAUNDRY
+UI / UX SPECIFICATION
+Proposed baseline / v2.0
+4 / 70
+--- Page 5 ---
+04 / FOUNDATION
+Components and shared states
+Component
+Specification
+Buttons
+Filled primary, outlined secondary, red destructive
+with confirmation. Disable while saving and show
+progress text.
+Inputs
+Label above field, required marker and help below.
+Link inline errors to fields. Preserve values.
+Tables
+Sticky headers where useful, labeled row actions,
+pagination for long lists. Show units and currency.
+Status badge
+Text plus color. Place due indicators beside due
+dates.
+Dialog
+Title, consequence, Cancel and specific action.
+Restore focus on close.
+Feedback
+Inline field errors, page banner for failed loads,
+brief success notice after confirmed writes.
+Every data view
+Loading shows a progress indicator. Empty states offer a next action. Failed loads show Retry
+and retain filters. Stale edits show current state after reload. Offline operation is normal.
+Display conventions
+Show INR with two decimals, such as Rs 235.00. Format timestamps in configured shop timezone,
+proposed Asia/Kolkata. Show explicit date and time for deadlines. Use a dash for missing optional
+values. Validate on blur and submit. Backend validation is authoritative.
+CLEAN LAUNDRY
+UI / UX SPECIFICATION
+Proposed baseline / v2.0
+5 / 70
+--- Page 6 ---
+05 / D01
+Dashboard
+Dashboard
+Today / shop date
+New Order
+Today's orders
+Pending
+Ready
+Overdue
+Billed today
+Collected today
+Outstanding as of now
+Due soon / overdue
+Open order
+Work queues
+Pickup / delivery reminders
+Show shop-local today and last refresh time. Each count opens a matching filtered list. Show
+order number, customer, due time and progress in the alert list. Sort overdue first, then earliest
+due.
+Read
+Interaction
+GET /api/dashboard
+Counts and financial summaries. Separate billed,
+collected and outstanding.
+GET /api/tasks
+Open the selected work queue.
+GET /api/fulfillment
+Open the matching job or order.
+States Keep zero counts visible. Retry failed secondary panels independently. Navigation and New
+Order remain available.
+CLEAN LAUNDRY
+UI / UX SPECIFICATION
+Proposed baseline / v2.0
+6 / 70
+--- Page 7 ---
+06 / C01-C02
+Customers
+Customers
+Search name / mobile / code
+Add Customer
+Code
+Name
+Mobile
+Open
+Results / paginated
+Customer detail
+Create and edit
+Use a labeled form with Name required and Mobile, Address and Notes optional. Keep mobile as text.
+Warn about likely duplicates and offer Open existing or Continue creating. Shared phones are
+allowed.
+Field
+Binding
+name, mobile, address, notes
+CustomerWrite / optional values may be null
+id, customerCode, createdAt, updatedAt
+Read-only from CustomerDetail
+History
+Order rows plus billedPaise, paidPaise and
+outstandingPaise
+GET /api/customers?q=&page=0&size=25 / POST /api/customers / PUT /api/customers/{id}.
+Read detail with GET /api/customers/{id} and history with GET /api/customers/{id}/history.
+Return path Create Customer from a new-order draft returns to the draft with the new customer
+ID selected.
+CLEAN LAUNDRY
+UI / UX SPECIFICATION
+Proposed baseline / v2.0
+7 / 70
+--- Page 8 ---
+07 / O01
+New Order / entry
+New Order
+1 / Customer search
+Create Customer
+Selected customer / code / name
+2 / Service
+Description
+Qty
+Unit
+Rate
+Amount
+Add service row
+Remove row
+3 / Handover date/time
+Fulfillment type
+Notes / instructions
+Review
+Select a customer by ID. Require at least one service line and a due time. Pick active services.
+Each row shows description, positive quantity, unit, applied rate and optional instructions. Use
+KG, PIECE, PAIR, SET or CUSTOM. Piece, pair and set use whole quantities under the proposed
+policy.
+Pricing and fulfillment
+FIXED uses the effective catalogue rate. STARTING and MANUAL require an explicit applied rate
+under approved rules. Flag missing prices. Select SHOP, PICKUP, DELIVERY or BOTH and collect
+matching job details.
+Binding GET /api/services?active=true and customer search populate selectors. POST
+/api/orders/quote with customerId, dueAt, fulfillmentType, notes, items and fulfillment.
+CLEAN LAUNDRY
+UI / UX SPECIFICATION
+Proposed baseline / v2.0
+8 / 70
+--- Page 9 ---
+08 / O02
+New Order / review and save
+Review order
+Customer / due / fulfillment
+Edit details
+Service lines
+Quantity x rate
+Line total
+Subtotal
+Approved adjustments
+Total INR
+Back to Edit
+Save & Generate Bill
+Interaction sequence
+Draft > Quote > Review > Save > Order Details / PDF
+Quote returns line totals, subtotalPaise, adjustments, totalPaise and quoteFingerprint. Display
+server values. Any draft change invalidates the quote. Save sends the unchanged draft plus
+requestKey and quoteFingerprint to POST /api/orders. Disable duplicate clicks while pending.
+On a changed price or stale quote, show the refreshed quote and require review before saving.
+Reuse the same requestKey for a retry whose outcome is unknown. A genuinely new order gets a
+new key. The backend assigns bill numbers.
+Success Open the saved order with orderNumber and billNumber. Offer Preview PDF and Save PDF
+through the local viewer. Printer availability never blocks the flow.
+Cancel returns to editing. Confirm before discarding a populated draft.
+CLEAN LAUNDRY
+UI / UX SPECIFICATION
+Proposed baseline / v2.0
+9 / 70
+--- Page 10 ---
+09 / O03-O04
+All Orders and Order Details
+All Orders
+Search
+Date from / to
+Progress
+Payment
+Order no.
+Customer
+Due
+Progress
+Balance
+Open order
+Pagination
+Order Details
+Header shows orderNumber, customer, createdAt, dueAt, progress and dueIndicator. Actions
+include Preview Bill and Record Payment. Sections show Services & Tasks, Packages & Storage,
+Payments, Fulfillment and History.
+Binding
+Behavior
+GET /api/orders
+q, from, to, progress, paymentStatus, page, size.
+Newest first. Date range filters created time.
+GET /api/orders/{id}
+OrderDetail with version, items, tasks, packages,
+bill, payments, fulfillmentJobs and history.
+GET /api/orders/{id}/bill.pdf
+Open application/pdf from saved snapshot. Save
+locally through viewer.
+Ready for Handover uses progress=READY. Show tasks, locations and payment independently.
+Refresh detail after writes. On conflict, reload and show changed values.
+Progress PENDING, IN_PROGRESS, READY, HANDED_OVER are derived. READY requires all
+required tasks complete. HANDED_OVER requires all quantities accounted for and packages handed
+over.
+CLEAN LAUNDRY
+UI / UX SPECIFICATION
+Proposed baseline / v2.0
+10 / 70
+--- Page 11 ---
+10 / W01
+Pending Work
+Pending Work
+Task type
+Status
+Due before
+Washing / Dry cleaning
+Pressing
+Folding
+Shoes / drying
+Order / item
+Task
+Due
+Status
+Action
+Open order
+Start / Complete
+GET /api/tasks returns eligible tasks sorted by due time. Filter by taskType, status, dueBefore,
+page and size. Label blocked tasks clearly if shown. Open the parent order for instructions and
+preceding steps.
+Action
+Binding and rule
+Start
+POST /api/tasks/{id}/start with expectedVersion.
+Earlier required steps must be completed.
+Complete
+POST /api/tasks/{id}/complete with
+expectedVersion and optional notes. Refresh queue
+and order summary.
+Skip
+POST /api/tasks/{id}/skip with expectedVersion
+and reason. Optional tasks only.
+Task codes are WASHING, DRY_CLEANING, NATURAL_DRYING, PRESSING, STARCHING, FOLDING,
+INSPECTION, READY_CHECK. Pressing-only has no washing or drying task.
+Timing Show plannedStart, dueAt and startedAt when available. Shoes use a configurable 36-48
+hour natural drying guideline. Block early completion unless an exception policy is approved. Flag
+infeasible schedules.
+CLEAN LAUNDRY
+UI / UX SPECIFICATION
+Proposed baseline / v2.0
+11 / 70
+--- Page 12 ---
+11 / S01
+Storage and packages
+Storage / fixed slots
+A1
+A2
+A3
+A4
+B1
+B2
+B3
+B4
+C1
+C2
+C3
+C4
+D1
+D2
+D3
+D4
+E1
+E2
+E3
+E4
+F1
+F2
+F3
+F4
+Search order / customer / location
+Add custom location
+Render 6 rows x 4 columns. Each slot shows its code and Available or Occupied. Select an occupied
+slot to view order and package. Show custom locations in a separate list. A package may occupy
+multiple locations.
+Assign, move and release
+Create a labeled package on the order and allocate item quantities using their original units. Do
+not allocate more than ordered. Select an available fixed slot or a descriptive custom location.
+Move shows old and new locations. Release requires a reason. Keep assignment history.
+Action
+Binding
+Read / custom
+GET /api/storage?q= / POST
+/api/storage/locations {description}
+Assign
+POST /api/storage/assignments {packageId,
+locationId, expectedVersion}
+Move / release
+POST /api/storage/assignments/{id}/move
+{locationId, expectedVersion} or /release {reason,
+expectedVersion}
+History
+GET /api/packages/{id}/storage-history
+Conflict If a slot is occupied on save, refresh availability and keep the selection context. Fixed
+slots are exclusive. Custom locations may be shared.
+CLEAN LAUNDRY
+UI / UX SPECIFICATION
+Proposed baseline / v2.0
+12 / 70
+--- Page 13 ---
+12 / H01
+Ready for Handover
+Ready for Handover
+Search ready orders
+Due date
+Order
+Customer
+Packages
+Balance
+Open handover
+View bill
+GET /api/orders?progress=READY. Open the order to inspect required tasks, package contents,
+active locations and payment balance. A package must be ready before handover. Payment
+restrictions are an owner decision.
+Handover confirmation
+Show order number, package label, items, current locations and handover time. Confirm the actual
+handover. POST /api/packages/{id}/handover with handedOverAt and expectedVersion. Refresh
+the order and storage after success.
+Release only assignments belonging to the handed-over package. Keep history and other packages
+intact. Full order closure requires all ordered quantities to be accounted for. Partial handover is
+disabled until approved.
+Blocked action Explain missing tasks, unallocated items or unapproved partial handover. Offer Open
+order. Do not mark payment received automatically.
+CLEAN LAUNDRY
+UI / UX SPECIFICATION
+Proposed baseline / v2.0
+13 / 70
+--- Page 14 ---
+13 / P01
+Payments
+Payments
+Find order number / customer
+Open order
+Bill total
+Paid
+Outstanding
+Amount INR
+Method / Cash / UPI
+Received date/time
+Reference / note
+Cancel
+Record Payment
+Find an order through /api/orders and open its balance. GET /api/orders/{id}/payments returns
+entries and current balance. Show amount, method, received time and reference. Payment status is
+UNPAID, PARTIAL or PAID.
+Record a receipt
+Enter positive amount in INR, CASH or UPI, receivedAt and optional reference/note. Convert the
+exact decimal amount to integer paise. Show the outstanding balance before and after the
+proposed receipt. Under the proposed policy reject overpayment. Partial and advance collection
+require owner approval.
+POST /api/orders/{id}/payments with amountPaise, method, receivedAt, reference?, note?,
+requestKey and expectedVersion. Reuse requestKey after an uncertain result. Refresh balance
+and history after success.
+Corrections Never edit a receipt silently. POST /api/payments/{id}/reverse with reason,
+requestKey and expectedVersion only after approval. Full reversal is a separate audited entry.
+CLEAN LAUNDRY
+UI / UX SPECIFICATION
+Proposed baseline / v2.0
+14 / 70
+--- Page 15 ---
+14 / F01
+Pickup and Delivery
+Pickup / Delivery
+Kind / Pickup / Delivery
+Status
+Date range
+Order
+Contact
+Planned time
+Status
+Open order
+Update job
+GET /api/fulfillment with kind, status, from and to. Show planned time, address/contact snapshot
+and order link. Keep jobs separate from processing readiness.
+Job detail
+Show kind, address, contact, plannedAt, completedAt, status and notes. Normal transitions are
+PENDING > IN_PROGRESS > COMPLETED. The UI can label completed pickup as Picked Up and
+completed delivery as Delivered. Completion requires actual time.
+Create matching jobs in the New Order fulfillment list. POST /api/orders/{id}/fulfillment adds a
+job with kind, address, contact, plannedAt and notes. POST /api/fulfillment/{id}/transition
+sends status, completedAt?, notes? and expectedVersion.
+Policy Only one job of each kind per order is proposed. Cancellation and delivery charges require
+approval. Completing a delivery does not automatically hand over packages.
+CLEAN LAUNDRY
+UI / UX SPECIFICATION
+Proposed baseline / v2.0
+15 / 70
+--- Page 16 ---
+15 / R01
+Reports
+Reports
+Day / Week / Month / Year / Custom
+From
+To
+Group by
+Apply
+Export CSV
+Order count
+Billed sales
+Collections
+Outstanding as of period end
+Period / group
+Measures
+Detail
+GET /api/reports with from, to and groupBy. Use local ISO dates with exclusive to. Convert an
+inclusive date picker end to the next local day. Group by DAY, WEEK, MONTH, YEAR, SERVICE or
+CUSTOMER. Confirm week start with the owner.
+Measure
+Definition
+Billed sales
+Sum bill totals by issued_at in the selected range.
+Collections
+Sum signed payment entries by received_at in the
+range.
+Outstanding as of
+Bills issued before cutoff less payments received
+before cutoff for those orders.
+Service totals
+Sum bill lines by service. Show adjustments
+separately. Collections and outstanding are
+unavailable per service without an allocation rule.
+Show the applied date range, INR and cutoff. Empty results show zero totals or an explicit
+no-data state. GET /api/reports/export.csv with identical filters exports matching values.
+Customer rows link to customer history.
+CLEAN LAUNDRY
+UI / UX SPECIFICATION
+Proposed baseline / v2.0
+16 / 70
+--- Page 17 ---
+16 / A01
+Services and Rates
+Services & Rates
+Search / Active filter
+Add Service
+Service
+Unit
+Rate
+Pricing mode
+Active
+Edit service
+Rate history
+Workflow
+GET /api/services?active=&at= returns service details and effective rate. POST /api/services
+creates a service, PUT /api/services/{id} updates metadata. Deactivate used services instead
+of deleting them.
+ServiceWrite uses code, name, nameMr?, defaultUnit, pricingMode, active and notes?. Rate
+changes use POST /api/services/{id}/rates with ratePaise, effectiveFrom, effectiveTo? and
+notes?. Show intervals and reject overlap. Existing bills retain saved rates.
+Workflow editor reads GET /api/services/{id}/workflow. Edit ordered steps with sequenceNo,
+taskType, required and durationMinutes?. Publish via PUT /api/services/{id}/workflow. A new
+version applies to future orders. Require at least one required step.
+Draft rates Normal wash Rs 70/kg / Dry clean Rs 70/piece / Press Rs 15/piece / Bedsheets Rs
+100/kg (confirm) / Saree Rs 250+ (confirm applied rate) / Sweater Rs 150/piece / Shoes Rs
+200/pair (confirm) / Blanket manual by size. Confirm the full rate card and workflows before
+activation.
+CLEAN LAUNDRY
+UI / UX SPECIFICATION
+Proposed baseline / v2.0
+17 / 70
+--- Page 18 ---
+17 / A02
+Settings and Backup
+Settings / Backup
+Business
+Locale
+Numbering
+Workflow
+Business name
+Address
+Phone
+Bill footer
+Tax details (if approved)
+Backup destination
+Create Backup
+Backup history
+Restore selected
+GET /api/settings loads values. PUT /api/settings saves validated changes. Business settings
+include name, address, phone, taxDetails and footer. Locale includes timeZone and currency.
+Numbering stores approved formats and period. Workflow includes dueSoonMinutes. Backup
+includes destination, schedule and retention.
+Backup and restore
+POST /api/backups starts a consistent local backup. GET /api/backups shows kind, start/finish
+times, result and destination. Display RUNNING, SUCCESS or FAILED with retry guidance.
+Scheduled backups run only while the application is running.
+Select a validated backup and display its timestamp. Explain that restore replaces current local
+records and may restart the app. Require explicit confirmation before POST
+/api/backups/restore {backupId, confirmed:true}. Preserve a recoverable previous copy. Show
+the outcome after restart.
+Setup Business name is required before billing. Confirm backup destination, schedule and retention
+on shop hardware. Printer settings remain future scope.
+CLEAN LAUNDRY
+UI / UX SPECIFICATION
+Proposed baseline / v2.0
+18 / 70
+--- Page 19 ---
+18 / CONTRACT
+Shared data conventions
+Type
+Representation
+ID
+Positive JSON integer. Use id for links and actions.
+Public customerCode, orderNumber and billNumber
+are separate strings.
+Money
+Integer paise. Rs 70.00 = 7000. Signed amounts
+only where specified. No floating-point money
+arithmetic.
+Quantity
+Decimal string with up to 3 fractional digits, e.g.
+"2.5". Storage uses quantity_scaled /
+10^quantity_scale.
+Time
+ISO 8601 with offset on input; UTC with
+milliseconds on output. Display in shop timezone.
+Unit
+KG, PIECE, PAIR, SET, CUSTOM
+Page
+{items: [], page: 0, size: 25, totalElements: 0} /
+page starts at 0, size 1-100.
+Error
+{code, message, fieldErrors} / fieldErrors maps
+request paths such as items[0].quantity to
+messages.
+SQL uses snake_case and API properties use camelCase. The backend maps DTOs and owns derived
+values. Never bind a displayed row index to a database ID. Null means unknown or not applicable.
+Example 2.5 kg at 7000 paise gives 17500 paise. Four pieces at 1500 paise gives 6000. Total
+23500 paise = Rs 235.00. Proposed rounding is half-up per line to the nearest paise.
+CLEAN LAUNDRY
+UI / UX SPECIFICATION
+Proposed baseline / v2.0
+19 / 70
+--- Page 20 ---
+19 / CONTRACT
+Order payload and response
+Illustrative values only. IDs and prices come from the local backend.
+{
+"customerId": 12,
+"dueAt": "2026-12-28T12:00:00+05:30",
+"fulfillmentType": "SHOP",
+"notes": "Separate white garments",
+"items": [
+{
+"serviceId": 1,
+"description": "Clothes",
+"quantity": "2.5",
+"unit": "KG"
+},
+{
+"serviceId": 3,
+"description": "Shirts",
+"quantity": "4",
+"unit": "PIECE"
+}
+],
+"fulfillment": []
+}
+POST /api/orders/quote returns items with serviceId, quantity, unit, ratePaise and
+lineTotalPaise, plus subtotalPaise, adjustments, totalPaise and quoteFingerprint. Send the draft
+with requestKey and quoteFingerprint to POST /api/orders.
+Response
+Key fields
+OrderSummary
+id, orderNumber, customerId, customerName,
+createdAt, dueAt, progress, dueIndicator,
+totalPaise, paidPaise, outstandingPaise,
+paymentStatus
+OrderDetail
+Summary plus version, fulfillmentType, notes, items,
+bill, packages, payments, fulfillmentJobs, history
+Item / task
+Item: id, serviceId, description, unit, quantity,
+ratePaise, lineTotalPaise, instructions, tasks.
+Task: id, sequenceNo, taskType, required, status,
+plannedStart, dueAt, startedAt, completedAt.
+CLEAN LAUNDRY
+UI / UX SPECIFICATION
+Proposed baseline / v2.0
+20 / 70
+--- Page 21 ---
+20 / CONTRACT
+State and mutation rules
+Field
+Allowed values / meaning
+progress
+PENDING / IN_PROGRESS / READY /
+HANDED_OVER (derived)
+dueIndicator
+NORMAL / DUE_SOON / OVERDUE (derived;
+exclude handed-over orders from alerts)
+paymentStatus
+UNPAID / PARTIAL / PAID (derived from total and
+signed receipts)
+Task status
+PENDING / IN_PROGRESS / COMPLETED /
+SKIPPED (optional only)
+Fulfillment
+SHOP / PICKUP / DELIVERY / BOTH; job kind
+PICKUP or DELIVERY
+Job status
+PENDING / IN_PROGRESS / COMPLETED /
+CANCELLED (approval required)
+Pricing mode
+FIXED / STARTING / MANUAL
+Storage kind
+FIXED / CUSTOM; occupied derives from active
+assignments
+Send expectedVersion from the latest OrderDetail for each order or child mutation. Resolve
+parent order for task, package and assignment actions. On 409 reload current data and ask
+staff to review before retrying. Customer, catalogue and settings actions have no order version.
+Use 200 for successful reads/actions, 201 for creation, 400 for invalid input, 404 for missing
+records and 409 for conflicts. Map fieldErrors to controls. Show a page banner for errors
+without a field path. Keep user input on failure.
+CLEAN LAUNDRY
+UI / UX SPECIFICATION
+Proposed baseline / v2.0
+21 / 70
+--- Page 22 ---
+21 / CONTRACT
+Entity and binding map
+UI concept
+Database source / API behavior
+Customer
+customers.id > id; customer_code > customerCode.
+Name required, mobile/address optional.
+Service
+services.id, code, name, name_mr, default_unit,
+pricing_mode, active. currentRate from
+service_rates; workflowVersion from active
+template.
+Order and items
+orders.id, order_number, customer_id, due_at,
+fulfillment_type, version. order_items stores
+description/unit/rate snapshots and scaled
+quantity.
+Tasks
+order_tasks linked to order_items. Copy
+workflow_steps from the selected workflow
+template version on creation.
+Package / location
+packages and package_items link physical bundles to
+item quantities. storage_assignments links
+package_id to location_id. Active when released_at
+is null.
+Bill / payment
+bills and bill_lines hold immutable snapshots.
+bill_adjustments holds approved changes. payments
+records signed receipts and correction_of.
+Fulfillment / audit
+fulfillment_jobs stores kind, address/contact
+snapshots and times. history_events stores entity,
+event type, timestamp and details_json.
+Administration
+app_settings holds key/value_json; backup_runs
+records results. number_sequences allocates public
+numbers.
+API names are the UI contract. Use the database document's Appendix A for physical types and
+constraints. No direct database access from the browser.
+CLEAN LAUNDRY
+UI / UX SPECIFICATION
+Proposed baseline / v2.0
+22 / 70
+--- Page 23 ---
+22 / CONTRACT
+Additional payloads and calculations
+Object
+Fields
+Package creation
+POST /api/orders/{id}/packages / packageLabel,
+items [{orderItemId, quantity}], expectedVersion
+Assignment
+packageId, locationId, expectedVersion. Response:
+id, packageId, locationId, assignedAt, releasedAt,
+previousAssignmentId.
+Payment
+amountPaise, method (CASH or UPI), receivedAt,
+reference?, note?, requestKey, expectedVersion.
+Response includes id, recordedAt, correctionOf.
+Fulfillment job
+kind, address, contact, plannedAt, notes?;
+response adds id, orderId, completedAt, status.
+Require kinds matching fulfillmentType.
+Report
+from, to, currency, billedPaise, collectedPaise,
+outstandingAsOfPaise, orderCount, rows. Group
+rows by stable ID or local period.
+Settings
+business, locale, numbering, workflow, backup.
+Validate each value against its setting schema.
+Line total = round(quantity_scaled x rate_paise / 10^quantity_scale). Subtotal is the sum of
+rounded lines. Total = subtotal + approved signed adjustments. Paid = sum of payment entries.
+Outstanding = total paid.
+Snapshots Rate changes affect future orders only. Bill preview uses issued snapshots. If current
+payments are displayed on a preview, label them as current with an as-of time.
+CLEAN LAUNDRY
+UI / UX SPECIFICATION
+Proposed baseline / v2.0
+23 / 70
+--- Page 24 ---
+23 / DELIVERY
+Acceptance and open decisions
+Verification checklist
+Scenario
+Expected result
+Mixed order / retry
+Correct line totals and one bill. Same request key
+and payload return the same order. Changed
+payload conflicts.
+Tasks / shoes
+Pressing-only has no washing task. Required tasks
+block readiness. Timed drying reflects configured
+duration.
+Storage / handover
+24 fixed slots, exclusive occupancy, custom
+overflow, multiple assignments and move history.
+Release only handed-over packages.
+Billing / reports
+Old bills retain rates. Partial receipts update
+balance. Report and CSV totals reconcile at local
+date boundaries.
+Recovery / offline
+PDF works without printer. Restart retains data.
+Test backup/restore on a copy and run without
+internet.
+Usability
+Keyboard-only entry, validation, focus return,
+125% scaling and conflict recovery pass on shop
+hardware.
+Owner decisions before production
+Confirm staff access; guest customers and garment grouping; complete rate card and Marathi
+labels; task routes and turnaround; payment timing, credit, refunds and corrections; discounts,
+tax and rounding; business identity and numbering; delivery charges and partial handover;
+completed-order edits; week start; backup schedule, retention and hardware.
+CLEAN LAUNDRY
+UI / UX SPECIFICATION
+Proposed baseline / v2.0
+24 / 70
+--- Page 25 ---
+24 / REFERENCES
+Traceability and decisions
+Source
+Coverage
+Clean_Laundry_SRS_v2.0(1).pdf
+FR-01-FR-15, BR-01-BR-12, UI requirements and
+acceptance scenarios.
+Clean_Laundry_Main.pdf
+Business workflow, scope, draft catalogue,
+operational constraints and open questions.
+CLEAN_LAUNDRY_Architecture.pdf
+Local application flow, module boundaries, screen
+inventory and proposed API.
+Clean_Laundry_Database_Documentation.pdf
+Proposed schema, DTOs, transactions, API routes,
+worked example and decisions D01-D11.
+Implementation handoff
+Use screen IDs in design frames, frontend routes and test cases. Keep API names aligned with the
+database integration contract. Treat the screen layout, visual tokens and interaction details in
+this specification as design proposals for review.
+Record owner decisions with date and approver. Update the API document, schema and tests when a
+decision changes a field or rule. The API document should resolve remaining response shapes,
+endpoint details and error examples before integration.
+Review status Draft for owner and developer review. No unconfirmed rate, workflow, permission or
+tax policy is approved by this specification.
+CLEAN LAUNDRY
+UI / UX SPECIFICATION
+Proposed baseline / v2.0
+25 / 70
+--- Page 26 ---
+25 / BUILD GUIDE
+Frontend structure and routes
+Proposed client-side routes for the local single-page interface. Routes are UI paths. API paths
+remain as documented in the contract.
+Route
+Screen / state
+/
+D01 Dashboard
+/orders/new
+O01 entry and O02 review; retain draft in memory
+/orders / /orders/:id
+O03 list and O04 detail
+/work / /ready
+W01 queues and H01 ready list
+/customers / /customers/:id
+C01 list, C02 form and history
+/storage / /payments / /fulfillment
+S01, P01, F01
+/reports / /services
+R01, A01
+/settings / /settings/backup
+A02 settings and backup
+Use shared modules for navigation, HTTP requests, formatting, forms, dialogs, tables and
+notifications. Keep page state separate from API responses. On navigation cancel obsolete reads
+and ignore late responses. Preserve list filters in the URL where applicable. Warn before leaving
+a dirty form.
+Startup Show a local connection error with Retry if the backend is unavailable. Keep the
+application shell visible. Do not treat a missing response as a successful write.
+CLEAN LAUNDRY
+UI / UX SPECIFICATION
+Proposed baseline / v2.0
+26 / 70
+--- Page 27 ---
+26 / BUILD GUIDE
+Form and control rules
+Control
+Input and validation
+Customer name
+Required nonblank text. Trim surrounding
+whitespace. Mobile is optional text; preserve
+leading zeros.
+Service selector
+Active services only for new lines. Store serviceId.
+Show unit and pricing mode.
+Quantity
+Positive decimal string, up to 3 fractional digits.
+PIECE, PAIR and SET require whole values under
+proposed policy.
+Applied rate
+Read-only for FIXED. For approved STARTING or
+MANUAL use an INR input, convert exactly to paise
+and reject negative values.
+Due time
+Required shop-local date and time. Convert to
+offset ISO 8601. Show timing warnings returned by
+backend.
+Fulfillment
+SHOP has no jobs. PICKUP or DELIVERY requires
+matching kind and contact/address details as
+agreed. BOTH requires both kinds.
+Payment
+Positive INR amount, method CASH or UPI, received
+time. Reject excess over outstanding under
+proposed policy.
+Custom location
+Nonblank descriptive text. Never substitute a
+fixed slot code for a custom location.
+Show required fields before submission. Place field errors beside the matching control and focus
+the first invalid field. Keep values when the server rejects a request. Maximum lengths and any
+additional constraints must be agreed in the API contract.
+CLEAN LAUNDRY
+UI / UX SPECIFICATION
+Proposed baseline / v2.0
+27 / 70
+--- Page 28 ---
+27 / BUILD GUIDE
+Interaction and failure matrix
+Event
+UI response
+Read in progress
+Show loading state without discarding previous
+results during refresh. Ignore stale responses.
+Empty list
+Show "No results" with Clear filters. For an empty
+catalogue offer Add Service.
+400 validation
+Map fieldErrors to controls. Show a summary for
+unmapped errors. Keep the draft.
+404 missing record
+Show Record not found and a link back to the
+relevant list.
+409 conflict
+Reload current data. Explain the changed rate,
+version or occupied slot. Require review before
+resubmission.
+Timeout on write
+Show outcome unknown. Retry with the same
+requestKey for order/payment creation. Check the
+record before repeating other actions.
+Server unavailable
+Show Retry and retain input. Do not show a success
+toast.
+Successful write
+Use returned data, refresh affected views and
+announce the result. Close the dialog only after
+success.
+For each dialog define initial focus, Cancel behavior, submit label and loading state. Prevent
+duplicate submissions. On close return focus to the trigger. For restore show the selected
+backup timestamp and require explicit confirmation.
+CLEAN LAUNDRY
+UI / UX SPECIFICATION
+Proposed baseline / v2.0
+28 / 70
+--- Page 29 ---
+28 / BUILD GUIDE
+Detail actions and edge cases
+Action
+Availability and outcome
+Start task
+Enable only for eligible PENDING tasks. Earlier
+required steps must be completed. Send
+expectedVersion.
+Complete task
+Enable for eligible work. Show timed drying
+constraints. Refresh order readiness and queue
+after success.
+Skip task
+Optional tasks only. Require reason. Preserve
+history.
+Create package
+Enter unique packageLabel within order and
+allocate item quantities. Reject allocations above
+ordered quantity.
+Assign / move
+Select available fixed slot or custom location. On
+move show old/new location. Refresh occupancy
+after conflict.
+Handover
+Require ready package and approved handover
+policy. Confirm actual time. Release only its active
+assignments.
+Record payment
+Preview balance from current total and proposed
+amount. Refresh after receipt. Reversal stays
+disabled until approved.
+Complete delivery
+Require completedAt. Show separate package
+handover action unless explicitly recorded
+together.
+Use the latest parent order version for every child mutation, including storage actions. Preserve
+audit history. A paid order may still be processing and a ready order may still have an outstanding
+balance.
+CLEAN LAUNDRY
+UI / UX SPECIFICATION
+Proposed baseline / v2.0
+29 / 70
+--- Page 30 ---
+29 / BUILD GUIDE
+Frontend test matrix
+Test
+Expected result
+Customer create from order
+Return to the same draft with the new customer
+selected. Duplicate warning permits a legitimate
+shared phone.
+Mixed order quote
+2.5 kg at Rs 70 and 4 pieces at Rs 15 show Rs 175,
+Rs 60 and Rs 235 total.
+Changed quote
+Editing quantity invalidates review. A changed
+server price requires review before save.
+Retry after timeout
+Same request key produces one order or receipt.
+No duplicate submission.
+Work queues
+Pressing-only has no wash task. Required tasks
+block readiness. Shoe drying respects configured
+duration.
+Storage full
+All 24 slots occupied. Custom location remains
+available. Move preserves prior assignment.
+Report range
+Local dates convert to exclusive end. CSV matches
+displayed totals.
+Accessibility
+Keyboard-only operation, focus return, readable
+badges and 125% scaling.
+Recovery
+PDF opens without printer. Backup restore tested
+on a copy. Core screens work offline.
+Use mocked API responses for loading, empty, error and conflict states. Run integration tests
+against the local backend for write flows and calculations. Confirm behavior on the shop Windows
+computer.
+CLEAN LAUNDRY
+UI / UX SPECIFICATION
+Proposed baseline / v2.0
+30 / 70
+--- Page 31 ---
+30 / BUILD GUIDE
+Implementation readiness
+The specification provides a proposed screen inventory, layout guidance, data bindings and
+interaction rules for the complete v1 frontend. Implement screens incrementally using the shared
+components and contract examples.
+Build sequence
+Stage
+Deliverable
+1
+Shell, navigation, design tokens, common controls
+and API client
+2
+Customers, services and rates, then order entry
+and quote/review
+3
+Order detail, bill preview, task queues and
+readiness
+4
+Packages, storage, payments and fulfillment
+5
+Dashboard, reports, settings and backup/restore
+6
+Keyboard, offline, conflict, scaling and end-to-end
+verification
+Remaining dependencies
+The separate API document should finalize exact response schemas, pagination, field limits, status
+transitions and error payloads. Owner approval is needed for pricing, workflows, payment policies,
+access control, tax, numbering and backup settings. Keep affected actions disabled until
+decisions are recorded.
+Review The wireframes are schematic. Designers can use them to create high-fidelity frames with
+the specified tokens. Validate layouts with shop staff before final visual sign-off.
+CLEAN LAUNDRY
+UI / UX SPECIFICATION
+Proposed baseline / v2.0
+31 / 70
+--- Page 32 ---
+V2 / FILE MAP
+Frontend directory and ownership
+Proposed file layout under src/main/resources/static/. Names are implementation
+recommendations. Keep the UI local and use the existing Spring Boot application to serve these
+files.
+File or directory
+Responsibility
+index.html / app.js
+Application entry, shell mount and route
+registration
+styles/tokens.css / base.css
+Design variables, typography, focus and global
+layout
+styles/components.css / screens.css
+Shared control styles and page-specific layout
+core/router.js / http.js
+Route changes, query filters and API requests
+core/format.js / validation.js
+INR, local date conversion, decimal input and field
+validation
+components/
+navigation.js, data-table.js, dialog.js,
+form-field.js, badge.js, toast.js, pagination.js
+pages/
+dashboard.js, customers.js, order-form.js,
+orders.js, order-detail.js, work.js, ready.js
+pages/ continued
+storage.js, payments.js, fulfillment.js, reports.js,
+services.js, settings.js, backups.js
+api/
+customers.js, services.js, orders.js, tasks.js,
+storage.js, payments.js, fulfillment.js, reports.js,
+settings.js, backups.js
+Each page exports mount(container, params) and returns a cleanup function. API modules export
+named functions returning promises. Use textContent for user-entered text. Render only
+through shared components where practical. Test page modules with controlled API responses.
+CLEAN LAUNDRY
+UI / UX SPECIFICATION
+Proposed baseline / v2.0
+32 / 70
+--- Page 33 ---
+V2 / FILE MAP
+Backend module and file map
+Proposed Java package root src/main/java/com/cleanlaundry/. These filenames describe
+responsibilities. Adapt to the existing project conventions while keeping the API keys stable.
+Package
+Suggested classes
+customer
+CustomerController, CustomerService,
+CustomerRepository, CustomerWrite,
+CustomerDetail, CustomerSummary
+servicecatalog
+ServiceController, CatalogService,
+ServiceRepository, ServiceRateRepository,
+ServiceWrite, RateWrite, ServiceDetail
+order
+OrderController, OrderService, OrderRepository,
+OrderItemRepository, OrderDraft, OrderQuote,
+OrderSummary, OrderDetail
+workflow
+WorkflowService, WorkflowTemplateRepository,
+WorkflowStepRepository, TaskController,
+TaskService, OrderTaskRepository
+storage
+StorageController, StorageService,
+PackageRepository, StorageLocationRepository,
+StorageAssignmentRepository
+billing
+BillService, BillRepository, BillLineRepository,
+BillPdfRenderer
+payment
+PaymentController, PaymentService,
+PaymentRepository, PaymentWrite, Balance
+fulfillment
+FulfillmentController, FulfillmentService,
+FulfillmentRepository, FulfillmentWrite
+reporting
+DashboardController, ReportController,
+ReportService, ReportRepository
+settings / backup / history
+SettingsController, SettingsService,
+BackupController, BackupService, HistoryService,
+HistoryRepository
+common
+PageResponse, ApiError, Money, ShopClock,
+exception mapping
+Keep business rules in services, persistence in repositories and HTTP mapping in controllers.
+DTOs can be Java records. Put tests under src/test/java/com/cleanlaundry/ with corresponding
+module names.
+CLEAN LAUNDRY
+UI / UX SPECIFICATION
+Proposed baseline / v2.0
+33 / 70
+--- Page 34 ---
+V2 / FILE MAP
+Resources and integration boundaries
+Path
+Purpose
+src/main/resources/application.yml
+Local application settings and data directory
+configuration
+src/main/resources/db/migration/
+Versioned SQLite migrations. Start from the
+database document baseline after review.
+src/main/resources/static/
+Frontend files from the preceding map
+src/main/resources/templates/ or PDF resources
+Bill layout resources if the chosen PDF renderer
+uses templates
+src/test/java/
+Service, controller and SQLite integration tests
+src/test/resources/
+Test fixtures and isolated database configuration
+packaging/
+Windows launcher and installer configuration
+docs/
+API contract, setup, decisions, test results and
+staff guide
+Ownership rules
+The frontend owns transient draft state, display formatting and navigation. The backend owns
+IDs, persisted timestamps, calculations, status derivation and transactions. SQLite holds durable
+records. Use local test databases for integration tests.
+Contract precedence The database document defines the proposed physical schema. This
+specification proposes file names and UI interfaces. The API document should settle DTO details
+and any contract gaps before integration.
+CLEAN LAUNDRY
+UI / UX SPECIFICATION
+Proposed baseline / v2.0
+34 / 70
+--- Page 35 ---
+V2 / COMPONENTS
+Reusable component interfaces
+Component
+Inputs and events
+AppShell
+activeRoute, navigationItems, onNavigate(route);
+search emits onSearch(q)
+FormField
+name, label, required, error, help, value,
+onChange(value), disabled
+DataTable
+columns, rows, rowKey, loading, emptyText,
+onRowAction(action,id), sort, pagination
+StatusBadge
+kind, value, label; text always visible
+MoneyInput
+value as decimal string, onChange, error, readOnly;
+convert to paise at submit
+DateTimeInput
+shop-local value, timeZone, onChange, min, error;
+serialize with offset
+ConfirmDialog
+title, description, confirmLabel, busy, onConfirm,
+onCancel
+Pagination
+page, size, totalElements, onPageChange(page),
+onSizeChange(size)
+Toast / ErrorBanner
+message, kind, optional action; announce changes
+SlotGrid
+locations, selectedId, onSelect(id); show code and
+occupancy
+TaskList
+tasks, orderVersion, onAction(action,taskId); show
+eligibility and timing
+These are proposed JavaScript interfaces. Use stable IDs as keys. Components receive state and
+emit events. Pages perform API calls and handle navigation. Every interactive component has a
+keyboard path and visible focus.
+CLEAN LAUNDRY
+UI / UX SPECIFICATION
+Proposed baseline / v2.0
+35 / 70
+--- Page 36 ---
+V2 / COMPONENTS
+State ownership and screen interactions
+State
+Owner and lifecycle
+Order draft
+order-form.js owns customerId, items, dueAt,
+fulfillmentType, notes and fulfillment. Editing
+invalidates quoteFingerprint.
+Quote
+Store response separately from draft. Ignore
+responses for an older draft revision.
+Save request
+Generate requestKey once per save attempt.
+Retain it while outcome is unknown.
+List filters
+Store q, page, size and applicable filters in route
+query. Reset page to 0 when filters change.
+Order detail
+Store latest version from GET detail. After
+mutation replace or reload detail and refresh
+dependent panels.
+Dialogs
+Keep form values until success or explicit cancel.
+On validation error keep dialog open.
+Reports
+Store applied range separately from edited range.
+Export the applied filters.
+Action conventions
+Search submits on Enter or Search. Clear filters restores defaults. Add opens a blank form. Edit
+opens current values. Cancel closes without writing. Save validates, shows busy state and closes
+only after success. Disable controls that cannot currently act and provide a reason.
+Navigation Back returns to the originating list with filters intact. Opening a detail link directly
+loads by ID and handles a missing record.
+CLEAN LAUNDRY
+UI / UX SPECIFICATION
+Proposed baseline / v2.0
+36 / 70
+--- Page 37 ---
+V2 / CONTRACT GUIDE
+Contract notation and enums
+The following dictionary combines source-defined keys with proposed response shapes. A trailing !
+means required in a write. A trailing ? means nullable or optional. Fields without a marker are
+returned by the backend. Arrays use Type[]. Confirm proposed shapes in the API document before
+integration.
+Type
+Values / representation
+id / integer
+Positive JSON integer for IDs. Other integers
+follow the field rule.
+money / signedMoney
+Integer paise, nonnegative unless signed. Reject
+values outside supported integer range.
+timestamp / localDate
+ISO 8601 offset input, UTC milliseconds output /
+YYYY-MM-DD in shop time
+decimalString
+String with up to 3 fractional digits, e.g. "2.5"
+Unit / PricingMode
+KG, PIECE, PAIR, SET, CUSTOM / FIXED,
+STARTING, MANUAL
+FulfillmentType / JobKind
+SHOP, PICKUP, DELIVERY, BOTH / PICKUP,
+DELIVERY
+Progress / DueIndicator
+PENDING, IN_PROGRESS, READY, HANDED_OVER /
+NORMAL, DUE_SOON, OVERDUE
+PaymentStatus
+UNPAID, PARTIAL, PAID
+TaskStatus / JobStatus
+PENDING, IN_PROGRESS, COMPLETED, SKIPPED /
+PENDING, IN_PROGRESS, COMPLETED,
+CANCELLED
+LocationKind / PaymentMethod
+FIXED, CUSTOM / CASH, UPI
+TaskType
+WASHING, DRY_CLEANING, NATURAL_DRYING,
+PRESSING, STARCHING, FOLDING, INSPECTION,
+READY_CHECK
+AdjustmentKind
+DISCOUNT, PICKUP_CHARGE, DELIVERY_CHARGE,
+TAX, OTHER
+CLEAN LAUNDRY
+UI / UX SPECIFICATION
+Proposed baseline / v2.0
+37 / 70
+--- Page 38 ---
+V2 / DATA DICTIONARY
+Customer DTOs
+CustomerWrite
+Property
+Type
+Meaning
+name
+string!
+Display name
+mobile
+string?
+mobile
+address
+string?
+address
+notes
+string?
+Optional staff note
+CustomerSummary
+Property
+Type
+Meaning
+id
+id
+Internal identifier
+customerCode
+string
+customer code
+name
+string
+Display name
+mobile
+string?
+mobile
+CustomerDetail
+Property
+Type
+Meaning
+id
+id
+Internal identifier
+customerCode
+string
+customer code
+name
+string
+Display name
+mobile
+string?
+mobile
+address
+string?
+address
+notes
+string?
+Optional staff note
+createdAt
+timestamp
+Backend creation timestamp
+updatedAt
+timestamp
+Timestamp for this event
+CLEAN LAUNDRY
+UI / UX SPECIFICATION
+Proposed baseline / v2.0
+38 / 70
+--- Page 39 ---
+V2 / DATA DICTIONARY
+Catalogue write DTOs
+ServiceWrite
+Property
+Type
+Meaning
+code
+string!
+code
+name
+string!
+Display name
+nameMr
+string?
+name mr
+defaultUnit
+Unit!
+default unit
+pricingMode
+PricingMode!
+pricing mode
+active
+boolean!
+Whether selectable for new work
+notes
+string?
+Optional staff note
+RateWrite
+Property
+Type
+Meaning
+ratePaise
+money!
+Applied rate in paise
+effectiveFrom
+timestamp!
+effective from
+effectiveTo
+timestamp?
+effective to
+notes
+string?
+Optional staff note
+RateDetail
+Property
+Type
+Meaning
+id
+id
+Internal identifier
+ratePaise
+money
+Applied rate in paise
+effectiveFrom
+timestamp
+effective from
+effectiveTo
+timestamp?
+effective to
+CLEAN LAUNDRY
+UI / UX SPECIFICATION
+Proposed baseline / v2.0
+39 / 70
+--- Page 40 ---
+V2 / DATA DICTIONARY
+Catalogue read and workflow
+ServiceDetail
+Property
+Type
+Meaning
+id
+id
+Internal identifier
+code
+string
+code
+name
+string
+Display name
+nameMr
+string?
+name mr
+defaultUnit
+Unit
+default unit
+pricingMode
+PricingMode
+pricing mode
+active
+boolean
+Whether selectable for new work
+notes
+string?
+Optional staff note
+currentRate
+RateDetail?
+current rate
+workflowVersion
+integer?
+workflow version
+WorkflowWrite
+Property
+Type
+Meaning
+steps
+WorkflowStep[]!
+steps
+WorkflowStep
+Property
+Type
+Meaning
+sequenceNo
+integer!
+sequence no
+taskType
+TaskType!
+task type
+required
+boolean!
+required
+durationMinutes
+integer?
+duration minutes
+CLEAN LAUNDRY
+UI / UX SPECIFICATION
+Proposed baseline / v2.0
+40 / 70
+--- Page 41 ---
+V2 / DATA DICTIONARY
+Order input DTOs
+OrderDraft
+Property
+Type
+Meaning
+customerId
+id!
+Selected customer ID
+dueAt
+timestamp!
+Due time in shop timezone for
+display
+fulfillmentType
+FulfillmentType!
+fulfillment type
+notes
+string?
+Optional staff note
+items
+ItemDraft[]!
+items
+fulfillment
+FulfillmentWrite[]!
+fulfillment
+ItemDraft
+Property
+Type
+Meaning
+serviceId
+id!
+Selected service ID
+description
+string!
+Human-readable description
+quantity
+decimalString!
+Positive decimal quantity
+unit
+Unit!
+Pricing unit
+appliedRatePaise
+money?
+applied rate paise
+instructions
+string?
+instructions
+FulfillmentWrite
+Property
+Type
+Meaning
+kind
+JobKind!
+kind
+address
+string?
+address
+contact
+string?
+contact
+plannedAt
+timestamp?
+Timestamp for this event
+notes
+string?
+Optional staff note
+CLEAN LAUNDRY
+UI / UX SPECIFICATION
+Proposed baseline / v2.0
+41 / 70
+--- Page 42 ---
+V2 / DATA DICTIONARY
+Quote and create DTOs
+OrderQuote
+Property
+Type
+Meaning
+items
+QuotedItem[]
+items
+subtotalPaise
+money
+subtotal paise
+adjustments
+Adjustment[]
+adjustments
+totalPaise
+money
+Billed total
+quoteFingerprint
+string
+Opaque server quote token
+QuotedItem
+Property
+Type
+Meaning
+serviceId
+id
+Selected service ID
+quantity
+decimalString
+Positive decimal quantity
+unit
+Unit
+Pricing unit
+ratePaise
+money
+Applied rate in paise
+lineTotalPaise
+money
+Rounded line amount
+OrderCreate
+Property
+Type
+Meaning
+OrderDraft fields + requestKey
+string!
+order draft fields + request key
+quoteFingerprint
+string!
+Opaque server quote token
+CLEAN LAUNDRY
+UI / UX SPECIFICATION
+Proposed baseline / v2.0
+42 / 70
+--- Page 43 ---
+V2 / DATA DICTIONARY
+Order read DTOs
+OrderSummary
+Property
+Type
+Meaning
+id
+id
+Internal identifier
+orderNumber
+string
+order number
+customerId
+id
+Selected customer ID
+customerName
+string
+customer name
+createdAt
+timestamp
+Backend creation timestamp
+dueAt
+timestamp
+Due time in shop timezone for
+display
+progress
+Progress
+progress
+dueIndicator
+DueIndicator
+due indicator
+totalPaise
+money
+Billed total
+paidPaise
+money
+Sum of receipts and reversals
+outstandingPaise
+money
+Bill total less paid
+paymentStatus
+PaymentStatus
+payment status
+CLEAN LAUNDRY
+UI / UX SPECIFICATION
+Proposed baseline / v2.0
+43 / 70
+--- Page 44 ---
+V2 / DATA DICTIONARY
+Order detail DTOs
+OrderDetail
+Property
+Type
+Meaning
+OrderSummary fields + version
+integer
+order summary fields + version
+fulfillmentType
+FulfillmentType
+fulfillment type
+notes
+string?
+Optional staff note
+items
+OrderItem[]
+items
+bill
+Bill
+bill
+packages
+PackageDetail[]
+packages
+payments
+Payment[]
+payments
+fulfillmentJobs
+Job[]
+fulfillment jobs
+history
+HistoryEvent[]
+history
+OrderItem
+Property
+Type
+Meaning
+id
+id
+Internal identifier
+serviceId
+id
+Selected service ID
+description
+string
+Human-readable description
+unit
+Unit
+Pricing unit
+quantity
+decimalString
+Positive decimal quantity
+ratePaise
+money
+Applied rate in paise
+lineTotalPaise
+money
+Rounded line amount
+instructions
+string?
+instructions
+tasks
+Task[]
+tasks
+CLEAN LAUNDRY
+UI / UX SPECIFICATION
+Proposed baseline / v2.0
+44 / 70
+--- Page 45 ---
+V2 / DATA DICTIONARY
+Task and bill DTOs
+Task
+Property
+Type
+Meaning
+id
+id
+Internal identifier
+sequenceNo
+integer
+sequence no
+taskType
+TaskType
+task type
+required
+boolean
+required
+status
+TaskStatus
+State code
+plannedStart
+timestamp?
+planned start
+dueAt
+timestamp?
+Due time in shop timezone for
+display
+startedAt
+timestamp?
+Timestamp for this event
+completedAt
+timestamp?
+Timestamp for this event
+Bill
+Property
+Type
+Meaning
+id
+id
+Internal identifier
+billNumber
+string
+bill number
+issuedAt
+timestamp
+Timestamp for this event
+subtotalPaise
+money
+subtotal paise
+adjustments
+Adjustment[]
+adjustments
+totalPaise
+money
+Billed total
+Adjustment
+Property
+Type
+Meaning
+kind
+AdjustmentKind
+kind
+amountPaise
+signedMoney
+Amount in paise
+description
+string
+Human-readable description
+CLEAN LAUNDRY
+UI / UX SPECIFICATION
+Proposed baseline / v2.0
+45 / 70
+--- Page 46 ---
+V2 / DATA DICTIONARY
+Package DTOs
+PackageWrite
+Property
+Type
+Meaning
+packageLabel
+string!
+package label
+items
+Allocation[]!
+items
+expectedVersion
+integer!
+Latest parent order version
+Allocation
+Property
+Type
+Meaning
+orderItemId
+id!
+order item id
+quantity
+decimalString!
+Positive decimal quantity
+PackageDetail
+Property
+Type
+Meaning
+id
+id
+Internal identifier
+orderId
+id
+order id
+packageLabel
+string
+package label
+items
+Allocation[]
+items
+handedOverAt
+timestamp?
+Timestamp for this event
+activeAssignments
+Assignment[]
+active assignments
+CLEAN LAUNDRY
+UI / UX SPECIFICATION
+Proposed baseline / v2.0
+46 / 70
+--- Page 47 ---
+V2 / DATA DICTIONARY
+Storage DTOs
+Location
+Property
+Type
+Meaning
+id
+id
+Internal identifier
+kind
+LocationKind
+kind
+code
+string?
+code
+description
+string
+Human-readable description
+occupied
+boolean
+occupied
+activeAssignments
+Assignment[]
+active assignments
+Assignment
+Property
+Type
+Meaning
+id
+id
+Internal identifier
+packageId
+id
+package id
+locationId
+id
+location id
+assignedAt
+timestamp
+Timestamp for this event
+releasedAt
+timestamp?
+Timestamp for this event
+previousAssignmentId
+id?
+previous assignment id
+CLEAN LAUNDRY
+UI / UX SPECIFICATION
+Proposed baseline / v2.0
+47 / 70
+--- Page 48 ---
+V2 / DATA DICTIONARY
+Payment DTOs
+PaymentWrite
+Property
+Type
+Meaning
+amountPaise
+money!
+Amount in paise
+method
+PaymentMethod!
+method
+receivedAt
+timestamp!
+Timestamp for this event
+reference
+string?
+reference
+note
+string?
+note
+requestKey
+string!
+Client-generated unique retry
+key
+expectedVersion
+integer!
+Latest parent order version
+Payment
+Property
+Type
+Meaning
+id
+id
+Internal identifier
+amountPaise
+signedMoney
+Amount in paise
+method
+PaymentMethod
+method
+receivedAt
+timestamp
+Timestamp for this event
+recordedAt
+timestamp
+Timestamp for this event
+reference
+string?
+reference
+note
+string?
+note
+correctionOf
+id?
+correction of
+Balance
+Property
+Type
+Meaning
+totalPaise
+money
+Billed total
+paidPaise
+money
+Sum of receipts and reversals
+outstandingPaise
+money
+Bill total less paid
+paymentStatus
+PaymentStatus
+payment status
+CLEAN LAUNDRY
+UI / UX SPECIFICATION
+Proposed baseline / v2.0
+48 / 70
+--- Page 49 ---
+V2 / DATA DICTIONARY
+Fulfillment and history DTOs
+Job
+Property
+Type
+Meaning
+id
+id
+Internal identifier
+orderId
+id
+order id
+kind
+JobKind
+kind
+address
+string?
+address
+contact
+string?
+contact
+plannedAt
+timestamp?
+Timestamp for this event
+completedAt
+timestamp?
+Timestamp for this event
+status
+JobStatus
+State code
+notes
+string?
+Optional staff note
+HistoryEvent
+Property
+Type
+Meaning
+id
+id
+Internal identifier
+entityType
+string
+entity type
+entityId
+id?
+entity id
+eventType
+string
+event type
+occurredAt
+timestamp
+Timestamp for this event
+details
+object
+details
+CLEAN LAUNDRY
+UI / UX SPECIFICATION
+Proposed baseline / v2.0
+49 / 70
+--- Page 50 ---
+V2 / DATA DICTIONARY
+Report and list DTOs
+Report
+Property
+Type
+Meaning
+from
+localDate
+from
+to
+localDate
+to
+currency
+string
+currency
+billedPaise
+money
+billed paise
+collectedPaise
+signedMoney
+collected paise
+outstandingAsOfPaise
+signedMoney
+outstanding as of paise
+orderCount
+integer
+order count
+rows
+ReportRow[]
+rows
+ReportRow
+Property
+Type
+Meaning
+key
+string
+key
+billedPaise
+money?
+billed paise
+collectedPaise
+signedMoney?
+collected paise
+outstandingAsOfPaise
+signedMoney?
+outstanding as of paise
+orderCount
+integer?
+order count
+Page
+Property
+Type
+Meaning
+items
+array
+items
+page
+integer
+page
+size
+integer
+size
+totalElements
+integer
+total elements
+CLEAN LAUNDRY
+UI / UX SPECIFICATION
+Proposed baseline / v2.0
+50 / 70
+--- Page 51 ---
+V2 / DATA DICTIONARY
+Error DTO
+ApiError
+Property
+Type
+Meaning
+code
+string
+code
+message
+string
+message
+fieldErrors
+object?
+field errors
+Example: {"code":"VALIDATION_ERROR","message":"Check the highlighted
+fields","fieldErrors":{"items[0].quantity":"Must be positive"}}. Map paths to form controls.
+Show unmapped errors in a banner.
+CLEAN LAUNDRY
+UI / UX SPECIFICATION
+Proposed baseline / v2.0
+51 / 70
+--- Page 52 ---
+V2 / API INDEX
+Customers
+Method and path
+Input
+Response
+GET /api/customers
+q, page, size
+Page<CustomerSummary>
+POST /api/customers
+CustomerWrite
+CustomerDetail
+GET /api/customers/{id}
+id
+CustomerDetail
+PUT /api/customers/{id}
+CustomerWrite
+CustomerDetail
+GET
+/api/customers/{id}/history
+id, page, size
+Page<OrderSummary> plus
+customer totals
+Paths and primary keys follow the proposed database integration contract. Additional response
+context and action envelopes shown here are proposed. Finalize them in the API document and
+generate matching fixtures before connecting the UI.
+Failure behavior 400 for invalid input, 404 for missing records, 409 for stale state or conflicting
+requests. Keep the current form and show actionable feedback.
+CLEAN LAUNDRY
+UI / UX SPECIFICATION
+Proposed baseline / v2.0
+52 / 70
+--- Page 53 ---
+V2 / API INDEX
+Catalogue
+Method and path
+Input
+Response
+GET /api/services
+active?, at?
+ServiceDetail[]
+POST /api/services
+ServiceWrite
+ServiceDetail
+PUT /api/services/{id}
+ServiceWrite
+ServiceDetail
+POST /api/services/{id}/rates
+RateWrite
+RateDetail
+GET /api/services/{id}/workflow
+id
+Active template with version and
+steps
+PUT /api/services/{id}/workflow
+WorkflowWrite
+New template version and steps
+Paths and primary keys follow the proposed database integration contract. Additional response
+context and action envelopes shown here are proposed. Finalize them in the API document and
+generate matching fixtures before connecting the UI.
+Failure behavior 400 for invalid input, 404 for missing records, 409 for stale state or conflicting
+requests. Keep the current form and show actionable feedback.
+CLEAN LAUNDRY
+UI / UX SPECIFICATION
+Proposed baseline / v2.0
+53 / 70
+--- Page 54 ---
+V2 / API INDEX
+Orders and bills
+Method and path
+Input
+Response
+POST /api/orders/quote
+OrderDraft
+OrderQuote
+POST /api/orders
+OrderCreate
+OrderDetail
+GET /api/orders
+q, from?, to?, progress?,
+paymentStatus?, page, size
+Page<OrderSummary>
+GET /api/orders/{id}
+id
+OrderDetail
+GET /api/orders/{id}/bill.pdf
+id
+application/pdf bytes
+Paths and primary keys follow the proposed database integration contract. Additional response
+context and action envelopes shown here are proposed. Finalize them in the API document and
+generate matching fixtures before connecting the UI.
+Failure behavior 400 for invalid input, 404 for missing records, 409 for stale state or conflicting
+requests. Keep the current form and show actionable feedback.
+CLEAN LAUNDRY
+UI / UX SPECIFICATION
+Proposed baseline / v2.0
+54 / 70
+--- Page 55 ---
+V2 / API INDEX
+Tasks
+Method and path
+Input
+Response
+GET /api/tasks
+taskType?, status?, dueBefore?,
+page, size
+Page<Task> with order and item
+context
+POST /api/tasks/{id}/start
+expectedVersion
+Updated task and order summary
+POST /api/tasks/{id}/complete
+expectedVersion, notes?
+Updated task and order summary
+POST /api/tasks/{id}/skip
+expectedVersion, reason
+Updated task and order summary
+Paths and primary keys follow the proposed database integration contract. Additional response
+context and action envelopes shown here are proposed. Finalize them in the API document and
+generate matching fixtures before connecting the UI.
+Failure behavior 400 for invalid input, 404 for missing records, 409 for stale state or conflicting
+requests. Keep the current form and show actionable feedback.
+CLEAN LAUNDRY
+UI / UX SPECIFICATION
+Proposed baseline / v2.0
+55 / 70
+--- Page 56 ---
+V2 / API INDEX
+Storage and packages
+Method and path
+Input
+Response
+POST /api/orders/{id}/packages
+PackageWrite
+PackageDetail
+GET /api/storage
+q?
+Location[] with active
+assignment summaries
+POST /api/storage/locations
+description
+Location
+POST /api/storage/assignments
+packageId, locationId,
+expectedVersion
+Assignment
+POST
+/api/storage/assignments/{id}/
+move
+locationId, expectedVersion
+New Assignment
+POST
+/api/storage/assignments/{id}/r
+elease
+reason, expectedVersion
+Released Assignment
+GET
+/api/packages/{id}/storage-his
+tory
+id
+Assignment[] with location
+descriptions
+POST
+/api/packages/{id}/handover
+handedOverAt, expectedVersion
+PackageDetail and order summary
+Paths and primary keys follow the proposed database integration contract. Additional response
+context and action envelopes shown here are proposed. Finalize them in the API document and
+generate matching fixtures before connecting the UI.
+Failure behavior 400 for invalid input, 404 for missing records, 409 for stale state or conflicting
+requests. Keep the current form and show actionable feedback.
+CLEAN LAUNDRY
+UI / UX SPECIFICATION
+Proposed baseline / v2.0
+56 / 70
+--- Page 57 ---
+V2 / API INDEX
+Payments
+Method and path
+Input
+Response
+GET /api/orders/{id}/payments
+id
+Payment[] and Balance
+POST /api/orders/{id}/payments
+PaymentWrite
+Payment and Balance
+POST
+/api/payments/{id}/reverse
+reason, requestKey,
+expectedVersion
+Reversal Payment and Balance
+Paths and primary keys follow the proposed database integration contract. Additional response
+context and action envelopes shown here are proposed. Finalize them in the API document and
+generate matching fixtures before connecting the UI.
+Failure behavior 400 for invalid input, 404 for missing records, 409 for stale state or conflicting
+requests. Keep the current form and show actionable feedback.
+CLEAN LAUNDRY
+UI / UX SPECIFICATION
+Proposed baseline / v2.0
+57 / 70
+--- Page 58 ---
+V2 / API INDEX
+Fulfillment
+Method and path
+Input
+Response
+GET /api/fulfillment
+kind?, status?, from?, to?
+Job[] with order context
+POST
+/api/orders/{id}/fulfillment
+FulfillmentWrite,
+expectedVersion
+Job
+POST
+/api/fulfillment/{id}/transition
+status, completedAt?, notes?,
+expectedVersion
+Job
+Paths and primary keys follow the proposed database integration contract. Additional response
+context and action envelopes shown here are proposed. Finalize them in the API document and
+generate matching fixtures before connecting the UI.
+Failure behavior 400 for invalid input, 404 for missing records, 409 for stale state or conflicting
+requests. Keep the current form and show actionable feedback.
+CLEAN LAUNDRY
+UI / UX SPECIFICATION
+Proposed baseline / v2.0
+58 / 70
+--- Page 59 ---
+V2 / API INDEX
+Reports and dashboard
+Method and path
+Input
+Response
+GET /api/dashboard
+none
+Shop date, counts, financial
+summaries and reminders
+GET /api/reports
+from, to, groupBy
+Report
+GET /api/reports/export.csv
+from, to, groupBy
+text/csv with same applied range
+Paths and primary keys follow the proposed database integration contract. Additional response
+context and action envelopes shown here are proposed. Finalize them in the API document and
+generate matching fixtures before connecting the UI.
+Failure behavior 400 for invalid input, 404 for missing records, 409 for stale state or conflicting
+requests. Keep the current form and show actionable feedback.
+CLEAN LAUNDRY
+UI / UX SPECIFICATION
+Proposed baseline / v2.0
+59 / 70
+--- Page 60 ---
+V2 / API INDEX
+Settings and backup
+Method and path
+Input
+Response
+GET /api/settings
+none
+Settings object
+PUT /api/settings
+Validated settings object
+Saved settings
+GET /api/backups
+none
+Backup run summaries
+POST /api/backups
+none
+Backup run result
+POST /api/backups/restore
+backupId, confirmed:true
+Restore result after controlled
+restart
+Paths and primary keys follow the proposed database integration contract. Additional response
+context and action envelopes shown here are proposed. Finalize them in the API document and
+generate matching fixtures before connecting the UI.
+Failure behavior 400 for invalid input, 404 for missing records, 409 for stale state or conflicting
+requests. Keep the current form and show actionable feedback.
+CLEAN LAUNDRY
+UI / UX SPECIFICATION
+Proposed baseline / v2.0
+60 / 70
+--- Page 61 ---
+V2 / TRANSITIONS
+Order and task transitions
+From / action
+To and conditions
+Order PENDING
+IN_PROGRESS when any required work starts
+Order IN_PROGRESS
+READY when all required tasks are complete
+Order READY
+HANDED_OVER when all ordered quantities are
+accounted for and packages handed over
+Task PENDING / start
+IN_PROGRESS after earlier required steps
+complete
+Task IN_PROGRESS / complete
+COMPLETED with completedAt. Respect timed
+drying duration.
+Optional task / skip
+SKIPPED with reason. Required tasks cannot be
+skipped.
+Completed task
+Read-only until a correction policy is approved.
+Order progress is derived. Payment and storage do not change readiness. Due indicators are
+calculated from shop time and dueAt. Exclude handed-over orders from due alerts. Exact
+transition eligibility must come from the backend or agreed rules.
+CLEAN LAUNDRY
+UI / UX SPECIFICATION
+Proposed baseline / v2.0
+61 / 70
+--- Page 62 ---
+V2 / TRANSITIONS
+Payment, storage and job transitions
+Entity / action
+Result
+Payment / record
+Append positive receipt. Recalculate paid and
+outstanding. UNPAID > PARTIAL > PAID as balance
+changes.
+Payment / reverse
+Approved full reversal appends a negative entry
+referencing the original. No silent edits.
+Slot / assign
+Available > Occupied when an active assignment is
+created. Reject conflicting fixed-slot assignment.
+Assignment / move
+Release old assignment and create new assignment
+linked to previousAssignmentId in one transaction.
+Assignment / release
+Set releasedAt. Preserve history. A custom
+location may be shared.
+Job / start
+PENDING > IN_PROGRESS
+Job / complete
+IN_PROGRESS > COMPLETED with completedAt.
+Cancellation requires approval.
+Package / handover
+Require eligible package and confirmed policy.
+Release its active assignments only.
+Zero-total bills are PAID under the proposed policy. Credit, refunds, partial handover and
+overrides remain disabled until approved. Refresh parent order and affected lists after each
+write.
+CLEAN LAUNDRY
+UI / UX SPECIFICATION
+Proposed baseline / v2.0
+62 / 70
+--- Page 63 ---
+V2 / TRACEABILITY
+Requirements to screens
+SRS requirement
+Screens / entities / verification
+FR-01 launch
+Shell / local startup and retry
+FR-02 customers
+C01-C02 / customers / create/search/history
+FR-03 catalogue
+A01 / services, service_rates, workflow_templates
+/ rate snapshot
+FR-04 orders
+O01-O04 / orders, order_items / multi-line quote
+and save
+FR-05 workflow / FR-06 due
+W01, D01, H01 / order_tasks / eligibility and
+timed drying
+FR-07 storage
+S01, H01 / packages, storage_assignments /
+exclusivity and history
+FR-08 billing
+O02, O04 / bills, bill_lines / PDF without printer
+FR-09 payments
+P01 / payments / partial and final balance
+FR-10 fulfillment / FR-11 handover
+F01, H01 / fulfillment_jobs, packages / completion
+and release
+FR-12 reports
+D01, R01 / bills, payments / reconcile CSV and
+periods
+FR-13 history
+O04 / history_events / append changes
+FR-14 backup / FR-15 settings
+A02 / backup_runs, app_settings / restore test
+and settings persistence
+CLEAN LAUNDRY
+UI / UX SPECIFICATION
+Proposed baseline / v2.0
+63 / 70
+--- Page 64 ---
+V2 / EXAMPLES
+Integration examples
+Illustrative payloads. Use real IDs, version and timestamps returned by the local backend.
+{
+"amountPaise": 10000,
+"method": "CASH",
+"receivedAt": "2026-12-26T14:30:00+05:30",
+"reference": null,
+"note": "Advance",
+"requestKey": "example-receipt-001",
+"expectedVersion": 3
+}
+POST /api/orders/{id}/payments. For a Rs 235 bill with no prior receipts, the new paid value is
+10000 and outstanding is 13500 paise.
+{
+"totalPaise": 23500,
+"paidPaise": 10000,
+"outstandingPaise": 13500,
+"paymentStatus": "PARTIAL"
+}
+A storage move uses the assignment ID and latest parent order version. The response identifies
+the new assignment and its previousAssignmentId.
+{
+"locationId": 8,
+"expectedVersion": 4
+}
+Retry Reuse the same requestKey and unchanged payload for an uncertain receipt result. If the
+payload changes, start a new action.
+CLEAN LAUNDRY
+UI / UX SPECIFICATION
+Proposed baseline / v2.0
+64 / 70
+--- Page 65 ---
+V2 / DELIVERY
+Module completion checklist
+Module
+Acceptance evidence
+Shell and controls
+Keyboard navigation, focus return,
+loading/empty/error states and 125% scaling
+Customers and catalogue
+Search, duplicate warning, editable rate intervals
+and new workflow version
+Orders and billing
+Quote invalidation, exact paise totals, idempotent
+save, historical PDF
+Work and storage
+Service-specific tasks, timing, exclusive slots,
+overflow and move history
+Payments and handover
+Partial balance, approved corrections,
+package-specific release
+Fulfillment
+Matching jobs, valid transitions, completion time
+Reporting
+Local period boundaries, separate
+billed/collected/as-of measures, CSV match
+Settings and recovery
+Business details, local backup result, confirmed
+restore on test copy
+For each module run component tests with mocked responses, controller/service tests and local
+SQLite integration tests. Record actual results and unresolved defects before release.
+CLEAN LAUNDRY
+UI / UX SPECIFICATION
+Proposed baseline / v2.0
+65 / 70
+--- Page 66 ---
+V2 / DECISIONS
+Decisions and sign-off
+Decision
+Until approved
+Staff accounts and permissions
+Shared workstation assumption. No account
+screens in baseline.
+Guest customers and package granularity
+Require named customer. Support grouped service
+lines and packages.
+Rate card, Marathi labels and workflows
+Draft values only. Activate reviewed services and
+templates.
+Payment, refunds, credit, discounts and tax
+Manual cash/UPI and proposed partial receipts.
+Disable unapproved policies.
+Numbering and business identity
+Configure approved formats and business details
+before billing.
+Delivery fees and partial handover
+No automatic fees. Partial handover disabled.
+Completed edits and bill revisions
+Issued snapshots remain unchanged.
+Report week start and backup policy
+Confirm week boundary, destination, schedule and
+retention on shop hardware.
+Record each decision with date, approver and affected screen/API keys. Update the API
+contract, database migration and tests when a decision changes persisted behavior.
+Sign-off Owner review: __________________ Date: __________ Developer review:
+__________________
+CLEAN LAUNDRY
+UI / UX SPECIFICATION
+Proposed baseline / v2.0
+66 / 70
+--- Page 67 ---
+V2 / SETTINGS CONTRACT
+Settings and operational DTOs
+Object
+Proposed keys
+Settings
+business: BusinessSettings, locale: LocaleSettings,
+numbering: NumberingSettings, workflow:
+WorkflowSettings, backup: BackupSettings
+BusinessSettings
+name: string, address?: string, phone?: string,
+taxDetails?: string, footer?: string
+LocaleSettings
+timeZone: string (Asia/Kolkata proposed),
+currency: INR
+NumberingSettings
+Approved customer/order/bill formats and period.
+Exact format keys require API agreement.
+WorkflowSettings
+dueSoonMinutes: integer, nonnegative
+BackupSettings
+destination: string, schedule and retention per
+approved policy. Exact schedule keys require API
+agreement.
+BackupRun
+id: id, kind: BACKUP or RESTORE, startedAt:
+timestamp, finishedAt?: timestamp, destination:
+string, result: RUNNING / SUCCESS / FAILED,
+message?: string
+RestoreRequest
+backupId: id, confirmed: true
+Dashboard
+Shop-local today, order counts, due alerts,
+fulfillment reminders and financial measures. Exact
+field names require API agreement.
+The database document specifies setting groups and backup run fields. Nested numbering,
+schedule and dashboard response shapes are not fully specified there. Agree these before wiring
+their forms. Use local fixtures for visual development.
+CLEAN LAUNDRY
+UI / UX SPECIFICATION
+Proposed baseline / v2.0
+67 / 70
+--- Page 68 ---
+V2 / ACTION CONTRACT
+Action payloads and response context
+Action
+Body / outcome
+Task start
+{expectedVersion} > updated task and order
+summary
+Task complete
+{expectedVersion, notes?} > updated task and
+order summary
+Task skip
+{expectedVersion, reason} > updated task and
+order summary
+Location create
+{description} > custom Location
+Assignment create
+{packageId, locationId, expectedVersion} >
+Assignment
+Assignment move
+{locationId, expectedVersion} > new Assignment
+with previousAssignmentId
+Assignment release
+{reason, expectedVersion} > released Assignment
+Package handover
+{handedOverAt, expectedVersion} > PackageDetail
+and order summary
+Payment reversal
+{reason, requestKey, expectedVersion} > reversal
+and Balance, only when approved
+Job transition
+{status, completedAt?, notes?, expectedVersion} >
+Job
+Version checks apply to the parent order. All keys in braces represent JSON properties. Use the
+returned version for the next action. Exact wrapper names for multi-object responses are
+proposed and must be agreed with the API document.
+CLEAN LAUNDRY
+UI / UX SPECIFICATION
+Proposed baseline / v2.0
+68 / 70
+--- Page 69 ---
+V2 / VISUAL DETAIL
+Desktop layout and focus order
+1366 x 768 reference / order entry
+Navigation rail
+Top bar / Search orders
+Dashboard
+New Order / heading
+Orders
+Customer search > selected customer > Create
+Pending Work
+Service line 1 / service / description / qty / unit / rate
+/ amount
+Storage
+Service line 2 / Remove / Add service
+Customers
+Due date & time / fulfillment type
+Reports
+Notes / instructions
+Settings
+Subtotal / adjustments / total > Review
+Rail width 224 px. Top bar 56 px. Content padding 24 px. Use a 12-column content grid with 16 px
+gutters. The form uses full width for the service table. Keep the primary action at the end of the
+form and visible when scrolling.
+Keyboard sequence
+Search > customer result > Create Customer > first service > description > quantity > unit >
+rate if editable > next line > due time > fulfillment > notes > Review. After quote, focus the review
+heading. After save, focus the order heading.
+Visual review Wireframes show hierarchy and order of controls. Use the shared tokens and control
+sizes for final design frames. At reduced width stack fields and scroll service tables horizontally.
+CLEAN LAUNDRY
+UI / UX SPECIFICATION
+Proposed baseline / v2.0
+69 / 70
+--- Page 70 ---
+V2 / VISUAL DETAIL
+Order details and operations layout
+Order Details / desktop
+Navigation
+Order number / progress / due indicator
+Orders
+Customer / due / created / Preview Bill / Record Payment
+Work
+Services & Tasks | Packages & Storage | Payments |
+Fulfillment | History
+Storage
+Selected item / quantity / rate / amount
+Customers
+Task sequence / status / due / eligible action
+Reports
+Package label / active location / move
+Settings
+Bill total / paid / outstanding
+Use a summary header above tabs. Keep the order number and balance visible. Each tab has its own
+empty state. Task actions update only eligible tasks. Provide an accessible tab list with arrow-key
+navigation.
+Storage selection dialog
+Show package label, current location, 6 x 4 fixed-slot grid and custom location entry. Disable
+occupied fixed slots with text. Select a destination, then confirm Assign or Move. Cancel leaves
+the previous assignment unchanged. A conflict refreshes the grid.
+CLEAN LAUNDRY
+UI / UX SPECIFICATION
+Proposed baseline / v2.0
+70 / 70

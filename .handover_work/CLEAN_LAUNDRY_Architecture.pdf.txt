@@ -1,0 +1,539 @@
+--- Page 1 ---
+Clean Laundry — AI Build Specification
+Version 1.0 | Architecture proposal for client review
+1. Purpose and source of truth
+Build a real laundry operations application for Clean Laundry, Nanded City, Pune. Replace paper registers
+and manual billing on one Windows 10/11 computer. Staff need to create orders, track each service's
+work, locate packages, issue PDF bills, record payments and handovers, and review business reports.
+Sources reviewed
+Clean_Laundry_Main.pdf
+, AI-Ready Project Brief & Build Specification v1.0, sections 1–23.
+Clean_Laundry_SRS_v1.0(1).pdf
+, SRS v1.0, sections 1–17, draft for client review.
+The SRS describes requirements and the brief adds implementation context. The architecture and schema
+below are proposed design choices. Resolve conflicting rates or policies with the owner before enabling
+affected behavior. Record decisions and update this file when approved. No client sign-off is implied.
+2. Scope
+Version 1 includes local launch, customers, configurable services and rate history, multi-line orders,
+service-specific tasks and queues, due alerts, 24 fixed storage slots and custom overflow, PDF bills, manual
+cash/UPI payments, pickup/delivery, handover, search, reports, history, local backup/restore and settings.
+Outside v1 are cloud hosting, mobile apps, multiple computers or branches, online booking, payment
+gateways, automatic UPI reconciliation, SMS/WhatsApp, barcode/RFID, payroll and advanced accounting.
+Physical printer integration is optional future work. No printer or internet is required for ordinary use.
+3. Architecture
+Use a modular monolith. The suggested UI is a local browser opening the Spring Boot application. Serve
+HTML, CSS and plain JavaScript from the same application. Use Java 21, Spring Boot, Gradle and SQLite.
+Package a compatible Java runtime with a Windows launcher/installer. Bind the server to
+127.0.0.1
+by
+default. Choose the port through configuration and display a clear startup error if it is unavailable.
+flowchart TD
+A[Windows shortcut / launcher] --> B[Local Spring Boot process]
+B --> C[Browser UI served locally]
+C -->|Local REST requests| D[Controllers and DTO validation]
+D --> E[Business services and transactions]
+E --> F[Repositories / SQL]
+F --> G[(SQLite database)]
+E --> H[PDF rendering]
+E --> I[Backup / restore coordinator]
+I --> J[Local or external backup folder]
+Layers
+UI handles navigation, forms, tables, previews and visible errors. The backend owns totals, transitions
+and validation.
+--- Page 2 ---
+Controllers map local HTTP requests to DTOs and return consistent responses.
+Services implement order, billing, task, storage, payment, delivery and reporting rules. Use
+transactions for related writes.
+Repositories use bound SQL parameters. Use versioned migrations and enable SQLite foreign keys on
+every connection.
+PDF generation reads a saved bill snapshot. Select a Java PDF library after checking its license for the
+intended distribution.
+Backup coordination uses a consistent SQLite backup mechanism or controlled shutdown and
+checkpoint. Restoration validates the backup and preserves the current database first.
+Suggested project layout
+clean-laundry/
+build.gradle
+settings.gradle
+gradlew.bat
+src/main/java/com/cleanlaundry/
+LaundryApplication.java
+customer/ servicecatalog/ order/ workflow/ storage/
+billing/ payment/ fulfillment/ reporting/ backup/ settings/ history/
+common/
+src/main/resources/
+static/                 # index.html, CSS, JavaScript modules
+db/migration/           # versioned SQLite migrations
+application.yml
+src/test/java/            # unit and SQLite integration tests
+packaging/                # Windows launcher and installer configuration
+docs/                     # decisions, setup, tests, staff guide
+Keep modules in one process. Split each module into controller, service, repository and DTO classes as
+needed. Use a local application-data directory for the database, logs and generated files. Make the backup
+destination configurable. Do not store mutable data inside the installed application directory.
+4. Workflow
+flowchart TD
+A[Find or create customer] --> B[Enter order and service lines]
+B --> C[Validate and calculate quote]
+C --> D[Save order, bill snapshot and tasks]
+D --> E[Work queues by task type]
+E --> F[Complete required tasks in sequence]
+F --> G{All required tasks done?}
+G -->|No| E
+G -->|Yes| H[Ready for handover]
+D --> I[Assign or move package storage]
+D --> J[Record payment when received]
+H --> K[Record collection or delivery]
+K --> L[Release only handed-over packages]
+Orders and processing
+An order has one customer and one or more order items. Each item represents an agreed garment or
+group of similar garments and a selected service. Confirm the tracking granularity with the owner. A
+package is a physical unit for storage and handover, and may contain multiple items. Use explicit package
+records when tracking multiple packages.
+--- Page 3 ---
+Generate tasks from the selected service's workflow template and copy the sequence and timing into the
+order. Ironing-only creates pressing tasks without washing or drying. Wash-and-iron uses the configured
+sequence. Shoes support configurable 36–48 hour natural drying, with scheduling early enough to meet
+handover time. Dry cleaning, starching, folding and inspection sequences require owner confirmation.
+Proposed task states are
+PENDING
+,
+IN_PROGRESS
+,
+COMPLETED
+. Only enable a task when its required
+predecessors are complete. Record completion time and optional notes. Use history events for changes.
+An order is ready when all required item tasks are complete. Storage and payment status remain
+independent of processing. Calculate due-soon and overdue indicators from the expected handover time
+and a configurable warning window.
+Storage and handover
+Seed A1–A4, B1–B4, C1–C4, D1–D4, E1–E4 and F1–F4. A fixed slot can hold only one active package at a
+time. A package may have multiple active assignments if it spans locations. When slots are full, allow a
+descriptive custom location such as
+Back Room - Rack 2 - Shelf 3
+. Assign, move and release using
+transactions and preserve prior assignments. Search by order, customer or location.
+Record shop drop-off, pickup, delivery or both. Track planned and actual pickup/delivery times and
+contact/address snapshots where needed. Proposed states include
+PICKUP_PENDING
+,
+PICKED_UP
+,
+READY
+,
+OUT_FOR_DELIVERY
+,
+DELIVERED
+and
+COLLECTED
+. Keep fulfillment state separate from item tasks. Release
+storage only for packages actually handed over. Define partial handover policy with the owner.
+Billing and payments
+Every saved order has a unique bill record and a PDF preview/download. Snapshot business details,
+customer details, item descriptions, units, quantities, rates and totals so later edits to the catalogue do not
+change old bills. Reopen and regenerate the historical bill from that snapshot. Printer availability never
+blocks billing.
+Use decimal arithmetic in Java. Store currency amounts as integer paise and quantities as scaled integers
+with an explicit scale. Calculate each line from the applied rate and quantity, then round to paise using an
+owner-approved rounding rule. Sum rounded lines and apply only approved adjustments. Store the
+applied values. Confirm tax/GST, discount, extra charge and rounding rules before enabling them.
+Record cash or UPI manually with amount, received time and optional reference. Support partial/advance
+and later balance payments as described in the SRS. Paid amount is the sum of valid recorded payments,
+and outstanding is billed total minus paid amount. Confirm overpayment, refund, credit and correction
+policy. Corrections must retain the original event and a reason; never silently overwrite financial history.
+5. Initial service catalogue
+These are draft values from the documents. Confirm the complete printed rate card and all exceptions
+before production use.
+Service
+Initial rate (INR)
+Unit or qualification
+Normal cleaning / washing
+70
+kg
+Dry cleaning
+70
+piece
+Ironing / pressing
+15
+piece
+--- Page 4 ---
+Service
+Initial rate (INR)
+Unit or qualification
+Bedsheets
+100
+kg, confirm
+Saree
+250+
+saree, depends on saree
+Sweater
+150
+piece
+Shoes
+200
+pair, confirm types and basis
+Blanket
+Variable
+size/custom
+Support fixed, starting and manually entered rates and units including kg, piece, pair, set and custom. A
+starting rate is a minimum or reference only after the owner confirms the rule. Store rate effective dates
+and historical versions. Never invent missing rates. Require an explicit applied rate for variable-price items.
+6. Proposed database design
+All tables have a primary key. Use foreign keys and timestamps. Store timestamps consistently in UTC and
+display shop local time using
+Asia/Kolkata
+as the proposed setting. Use unique constraints for public
+order and bill numbers. Public numbers are allocated transactionally using a sequence table. Number
+format and yearly reset remain open.
+Table
+Key fields and purpose
+customers
+id, customer_code unique, name required, mobile nullable, address nullable, notes, created_at,
+updated_at
+services
+id, name, default_unit, pricing_mode, active, notes
+service_rate
+s
+id, service_id FK, rate_paise, effective_from, effective_to nullable, notes
+workflow_tem
+plates
+id, service_id FK, version, active
+workflow_ste
+ps
+id, template_id FK, sequence_no, task_type, required, duration_minutes nullable
+orders
+id, order_number unique, customer_id FK, created_at, due_at, fulfillment_type, notes, billed_total_paise,
+version
+order_items
+id, order_id FK, service_id FK, description_snapshot, unit_snapshot, quantity_scaled, quantity_scale,
+rate_paise, line_total_paise, instructions, template_version
+order_tasks
+id, order_item_id FK, sequence_no, task_type, required, status, planned_start, due_at, completed_at,
+notes
+packages
+id, order_id FK, package_label, handed_over_at nullable
+package_item
+s
+package_id FK, order_item_id FK, optional quantity if split tracking approved
+storage_loca
+tions
+id, kind FIXED/CUSTOM, code unique for fixed slots, description
+--- Page 5 ---
+Table
+Key fields and purpose
+storage_assi
+gnments
+id, package_id FK, location_id FK, assigned_at, released_at nullable, previous_assignment_id nullable
+bills
+id, bill_number unique, order_id unique FK, issued_at, business/customer snapshot, subtotal_paise,
+adjustment_paise, total_paise, snapshot_version
+bill_lines
+id, bill_id FK, description, unit, quantity and scale, rate_paise, line_total_paise
+payments
+id, order_id FK, amount_paise, method, received_at, reference, note, correction_of nullable
+fulfillment_
+jobs
+id, order_id FK, kind PICKUP/DELIVERY, address_snapshot, contact_snapshot, planned_at, completed_at,
+status, charge_paise nullable
+history_even
+ts
+id, order_id nullable FK, entity_type, entity_id, event_type, occurred_at, details
+app_settings
+key, value, updated_at for business details and configured preferences
+number_seque
+nces
+name, period_key, next_value for transactional numbering
+backup_runs
+id, started_at, finished_at, destination, result, message
+erDiagram
+CUSTOMERS ||--o{ ORDERS : places
+ORDERS ||--|{ ORDER_ITEMS : contains
+SERVICES ||--o{ SERVICE_RATES : has
+SERVICES ||--o{ WORKFLOW_TEMPLATES : defines
+WORKFLOW_TEMPLATES ||--|{ WORKFLOW_STEPS : contains
+SERVICES ||--o{ ORDER_ITEMS : selected_for
+ORDER_ITEMS ||--o{ ORDER_TASKS : requires
+ORDERS ||--o{ PACKAGES : has
+PACKAGES ||--o{ PACKAGE_ITEMS : contains
+ORDER_ITEMS ||--o{ PACKAGE_ITEMS : packed_in
+PACKAGES ||--o{ STORAGE_ASSIGNMENTS : assigned
+STORAGE_LOCATIONS ||--o{ STORAGE_ASSIGNMENTS : records
+ORDERS ||--|| BILLS : has
+BILLS ||--|{ BILL_LINES : contains
+ORDERS ||--o{ PAYMENTS : receives
+ORDERS ||--o{ FULFILLMENT_JOBS : schedules
+ORDERS ||--o{ HISTORY_EVENTS : records
+Indexes should cover customer name/mobile, order number/customer/due time, task status/type/due
+time, payment order/time, and active storage assignments. Enforce at most one active assignment per
+fixed location with a database constraint or transactional allocation design. Custom locations may be
+shared unless the owner specifies otherwise. Validate that linked packages and items belong to the same
+order. Decide order editing and bill revision rules before enabling edits after issue.
+7. Local API contract
+Paths below are proposed. Return JSON for data and
+application/pdf
+for bills. Use consistent error fields
+such as
+code
+,
+message
+and
+fieldErrors
+. Return 400 for invalid input, 404 for missing records and 409 for
+conflicting state. Avoid trusting client-calculated totals.
+--- Page 6 ---
+Method and path
+Purpose
+GET /api/dashboard
+Today, pending, ready, overdue and financial summaries
+GET /api/customers?q=
+Search customers and suggest likely duplicates
+POST /api/customers
+Create customer
+PUT /api/customers/{id}
+Update customer
+GET /api/customers/{id}/history
+Orders and balance summary
+GET /api/services
+Catalogue, units and current rates
+POST /api/services
+Create service
+PUT /api/services/{id}
+Update service or active state
+POST /api/services/{id}/rates
+Add effective-dated rate
+PUT /api/services/{id}/workflow
+Save a new template version
+POST /api/orders/quote
+Calculate proposed totals without saving
+POST /api/orders
+Save order, tasks and bill atomically
+GET /api/orders
+Search by number, customer, date and status with pagination
+GET /api/orders/{id}
+Full order, bill, tasks, storage and balance
+GET /api/orders/{id}/bill.pdf
+Render historical bill PDF
+GET /api/tasks
+Filter pending work by task type and due time
+POST /api/tasks/{id}/complete
+Complete eligible task and update readiness
+GET /api/storage
+Fixed slot occupancy and custom locations
+POST /api/storage/assignments
+Assign package to location
+POST /api/storage/assignments/{id}/move
+Release old assignment and create new one
+POST /api/storage/assignments/{id}/release
+Release assignment with history
+POST /api/orders/{id}/payments
+Record payment and return updated balance
+POST /api/orders/{id}/fulfillment
+Schedule pickup or delivery
+POST /api/fulfillment/{id}/transition
+Record fulfillment progress
+POST /api/packages/{id}/handover
+Record handover and release its storage
+GET /api/reports
+Date-range billed sales, collections and balances
+GET /api/reports/export.csv
+Export selected report
+GET /api/settings
+and
+PUT /api/settings
+Business settings and preferences
+POST /api/backups
+Create local backup
+POST /api/backups/restore
+Begin confirmed, validated restore procedure
+--- Page 7 ---
+Example order input shape, with illustrative values only
+{
+"customerId": 12,
+"dueAt": "2026-12-28T12:00:00+05:30",
+"fulfillmentType": "SHOP",
+"items": [
+{"serviceId": 1, "description": "Clothes", "quantity": "2.5", "unit": "KG", "instructions": ""},
+{"serviceId": 3, "description": "Shirts", "quantity": "3", "unit": "PIECE", "instructions": ""}
+]
+}
+Resolve rates on the backend. A manual rate field is allowed only for a service configured for manual
+pricing. Return the saved applied rates and computed totals. Reject invalid quantities and incompatible
+units. Handle repeated submissions without creating duplicate orders.
+8. Screens
+Screen
+Main elements
+Dashboard
+Today’s orders, pending/ready/overdue counts, billed/collected/outstanding, quick new order
+New Order
+Customer search/create, repeating service rows, unit/quantity/rate, due time, instructions, fulfillment,
+totals, save and PDF
+All Orders
+Search, date and status filters, open details
+Order Details
+Items, task timeline, packages/locations, bill preview, payment and handover actions, history
+Pending Work
+Queues for washing, dry cleaning, pressing, folding, shoe drying and other configured tasks
+Ready for
+Handover
+Ready orders, balance, location, collection/delivery action
+Storage
+A–F by 1–4 grid, text labels for occupancy, custom location and movement history
+Customers
+Search, edit, order and balance history
+Payments
+Record cash/UPI and view payment history and balance
+Pickup / Delivery
+Planned jobs, status and contact details
+Reports
+Day/week/month/year/custom range, billed versus collected, service totals, CSV
+Services /
+Settings
+Catalogue, rate history, workflow timing, business details and backup/restore
+Use readable desktop forms, keyboard navigation, clear text status labels and confirmation for
+consequential actions. Show actionable errors and preserve entered form data when validation fails.
+9. Reporting and integrity
+Report billed sales by bill issue date and collections by payment receipt date. Show outstanding balance
+as of the selected end date using bills and payments recorded by then, subject to the agreed correction
+--- Page 8 ---
+policy. Define week start and report timezone with the owner. Customer-wise and service-wise totals
+should reconcile to underlying records. Expense entry is optional and requires scope approval.
+Save an order, its items, tasks and bill in one transaction. Protect concurrent slot allocation and payment
+balance updates with transactions. Use database constraints for required relationships and unique
+numbers. Keep completed financial records and history. Use versioned migrations, create a backup before
+upgrades and test upgrades on a copy. Keep customer data local.
+10. Backup, restore and deployment
+Provide manual backup and configurable scheduled backup while the app is running. Confirm frequency,
+retention and destination. Use a consistent SQLite backup API or stop writes and checkpoint before
+copying the database. Record success or failure. Include any bill snapshots or other data needed for
+recovery.
+For restore, validate the selected backup, show its timestamp and ask for confirmation. Stop writes,
+preserve the current database, restore the validated copy and restart or reopen connections. Verify the
+restored data and report the result. Test on a separate directory before using the shop database.
+Package the runtime, application and launcher for the target Windows edition. Startup opens the local UI
+after the backend is ready. Provide installation, update, backup and staff guides. Test offline launch and
+operation on the actual shop computer.
+11. Decisions requiring owner confirmation
+ID
+Decision
+D01
+Shared computer usage, individual logins and permissions
+D02
+Guest customer policy and individual garments versus grouped items/packages
+D03
+Complete rate card, Marathi names, units, variable rates and extra charges
+D04
+Exact task sequences, durations, shoe drying and due-date calculation
+D05
+Payment timing, overpayments, credit, refunds, corrections and cancellations
+D06
+Discounts, tax/GST display, rounding and invoice legal details
+D07
+Business address, phone, footer and order/bill numbering format or yearly reset
+D08
+Pickup/delivery charges, address requirements and partial handover
+D09
+Editing completed orders and bill revisions
+D10
+Report week boundary and billed/collected definitions
+D11
+Backup schedule, retention, external destination and target PC specifications
+Initial design can proceed with these listed as open. Do not enable unresolved consequential policies as
+final behavior. Record approved decisions with date and owner before implementing the affected feature.
+--- Page 9 ---
+12. Implementation milestones
+1.
+Confirm and design
+— Review decisions, approve scope, schema and screen flows. Produce an
+agreed decision log.
+2.
+Foundation
+— Gradle/Java 21 project, Spring Boot, static UI, SQLite migrations, local launcher and
+basic tests. Verify restart persistence.
+3.
+Customers and catalogue
+— Search, duplicate warnings, service units, effective-dated rates and
+workflow versions.
+4.
+Orders and billing
+— Multi-line order, backend calculation, atomic save, unique numbering, PDF
+preview and historical reprint.
+5.
+Processing
+— Generate service-specific tasks, enforce sequence, show queues and due alerts. Verify
+ironing-only and shoes.
+6.
+Storage
+— Seed 24 slots, implement exclusive allocation, overflow, moves, search and history.
+7.
+Payments and fulfillment
+— Record payments, balances, pickup/delivery and package handover with
+selective release.
+8.
+Reports
+— Date ranges, billed versus collected figures, customer/service views and CSV export.
+9.
+Recovery and release
+— Backup/restore, installer, offline tests, user guide and owner acceptance on
+target hardware.
+For each milestone, describe files changed, run tests and record results before continuing. Preserve
+working behavior and document database migration and backup implications.
+13. Acceptance tests and traceability
+SRS
+requirement
+Verification
+FR-01
+Launch from Windows shortcut with internet disconnected; show startup failure clearly
+FR-02
+Create/search customer, warn on likely duplicates, reopen history
+FR-03
+Change rate and verify old bill remains unchanged
+FR-04
+Save mixed-unit order and verify line and total calculations
+FR-05
+Ironing-only skips washing; wash/press follows template; ready requires all required tasks
+FR-06
+Configure shoe drying for 36–48 hours and identify due/overdue work
+FR-07
+Fill all 24 slots, use overflow, assign multiple locations and retain move history
+FR-08
+Generate, save and reopen PDF without a printer
+FR-09
+Record partial then balance payment and verify amounts and history
+FR-10/11
+Track pickup/delivery and release only handed-over packages
+FR-12
+Compare daily, weekly, monthly, yearly and custom billed/collection reports with source records
+FR-13
+Verify task, storage and payment changes remain in history
+FR-14
+Restore backup into a test location and compare records
+--- Page 10 ---
+SRS
+requirement
+Verification
+FR-15
+Edit business settings and verify PDF output; printer remains optional
+NFR-01–08
+Test offline use, responsiveness on target PC, transaction rollback, usability, local data, maintainability,
+Windows compatibility and recovery
+Also test invalid quantities, repeated save submissions, full fixed slots, failed backup destinations,
+interrupted multi-step writes and application restart. Record actual results and outstanding defects. Client
+acceptance remains pending until verified on the target computer.
+14. Instructions for the next AI coding assistant
+Read this entire file before making changes. Inspect the existing repository first. Treat the two source PDFs
+and recorded client decisions as the requirements baseline. Separate proposals from approved rules. Do
+not invent prices, tax treatment, timing or payment policies.
+Start with the next incomplete milestone. State the objective, files to change, tests and any blocking
+decisions. Implement a small working increment using the agreed stack. Run available tests and report
+actual results. Explain migrations and backup implications before changing existing data. Update this
+specification and the decision log when the owner approves a change.
+When a policy is unresolved, continue independent work and leave the dependent behavior clearly
+disabled or marked for review. Avoid introducing cloud services, microservices, multi-device
+synchronization or printer dependencies. Provide exact commands for building and running once the
+project exists.
+Starter prompt
+Read
+CLEAN_LAUNDRY_AI_BUILD_SPEC.md
+completely. Inspect the repository and identify the next
+incomplete milestone. Implement that milestone using Java 21, Spring Boot, Gradle, SQLite and a
+local HTML/CSS/JavaScript UI. Follow the documented data model and workflows. Flag unresolved
+client decisions, run tests and summarize the files changed and results.

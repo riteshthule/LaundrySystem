@@ -1,0 +1,1034 @@
+--- Page 1 ---
+CLEAN LAUNDRY  /  DATABASE DESIGN
+Page 1
+Clean Laundry — Database Design and
+Integration Contract
+Version 1.0 · Proposed implementation baseline · 26 December 2026
+Standalone edition. This PDF includes the complete SQLite baseline in Appendix A and as an embedded SQL
+attachment. It can be used to implement the proposed database without the original project PDFs. Owner
+decisions in section 11 remain open.
+1. How to use this document
+This is the shared design for the database developer, Spring Boot developer, frontend developer, tester and AI
+coding assistant. Read it before implementing a feature. Appendix A defines the proposed physical SQLite
+schema, indexes, constraints and fixed-slot seed. The backend owns writes and business calculations. The
+browser uses the local HTTP API.
+The source documents describe a draft business application for Clean Laundry, Nanded City, Pune. The
+architecture PDF proposes a schema and API. This document expands that proposal into a concrete design.
+Decisions marked open require owner confirmation before the affected behavior is enabled. The SQL is a
+starting migration for a new database, with no claim of client approval.
+Source references
+Source
+Relevant sections
+Clean_Laundry_SRS_v1.0
+(1).pdf
+FR-01–FR-15, BR-01–BR-12, preliminary data requirements, open questions
+Clean_Laundry_Main.pdf
+Workflow, service catalogue, data requirements, screens, open questions
+CLEAN_LAUNDRY_Archit
+ecture.pdf
+Architecture, workflow, proposed database, API, decisions D01–D11
+2. Scope and architecture
+Version 1 runs offline on one Windows 10/11 computer. Use Java 21, Spring Boot, Gradle, SQLite, and a local
+HTML/CSS/JavaScript interface. The application serves its UI and local REST API. Store the database in the
+application's local data directory, outside the installation directory. PDF bills must work without a printer. Cloud
+services, online booking, automatic UPI reconciliation, multiple branches, mobile apps and physical printer
+integration are outside v1.
+Application data flow
+Local browser UI → Spring Boot API → business services and transactions → SQLite repositories → local
+database. Business services also generate PDF bills and coordinate backups.
+Conventions
+- SQL names use snake_case. API properties use camelCase. IDs are SQLite INTEGER primary keys and
+JSON integers. Public codes are separate strings, never derived from row IDs.
+--- Page 2 ---
+CLEAN LAUNDRY  /  DATABASE DESIGN
+Page 2
+- Store timestamps as fixed-width UTC ISO 8601 strings with milliseconds, e.g. 2026-12-26T08:30:00.000Z.
+Normalize before writing or comparing. API accepts ISO 8601 timestamps with an offset and returns UTC.
+Display in the configured shop time zone, proposed Asia/Kolkata. Dates in reports are local dates converted to
+UTC boundaries.
+- Currency is INR. Store integer paise, so ₹70.00 is 7000. Use Java decimal arithmetic or checked integer
+arithmetic. Reject overflow. Never use binary floating point for financial calculations.
+- Quantity is quantity_scaled / 10^quantity_scale. Scale is 0–3. For 2.5 kg store 25 and 1. API accepts
+decimal strings such as "2.5". Piece, pair and set quantities should be whole numbers in the proposed policy.
+- Use versioned migrations, enable SQLite foreign keys on every connection, and use transactions for related
+writes. Use bound SQL parameters for values. Business rules requiring multiple rows are enforced by the service
+layer in the same transaction.
+- Nullable fields mean unknown or not applicable. Do not replace missing values with invented defaults. All
+timestamps and snapshots are supplied by the backend. No ordinary hard deletion of completed orders, bills or
+payment history.
+- Proposed rounding is half-up to the nearest paise per line, followed by summing rounded lines. Confirm
+rounding with the owner before production billing.
+3. Entity relationships
+Relationship view
+customers → orders (places)
+services → service_rates (has)
+services → workflow_templates (defines)
+workflow_templates → workflow_steps (contains)
+services → order_items (selected_for)
+workflow_templates → order_items (copied_into)
+orders → order_items (contains)
+order_items → order_tasks (requires)
+orders → packages (has)
+packages → package_items (contains)
+order_items → package_items (allocated_to)
+packages → storage_assignments (occupies)
+storage_locations → storage_assignments (receives)
+orders → bills (has)
+bills → bill_lines (contains)
+bills → bill_adjustments (records)
+orders → payments (receives)
+--- Page 3 ---
+CLEAN LAUNDRY  /  DATABASE DESIGN
+Page 3
+orders → fulfillment_jobs (schedules)
+orders → history_events (records)
+Cardinalities with at least one item or bill are enforced by the order creation transaction. A package is a physical
+bundle. An order item is a service line for a garment or group of similar garments. An item may be split across
+packages using package_items. The granularity of physical tracking remains an owner decision.
+4. Physical data dictionary
+Appendix A is authoritative for exact types, nullability, defaults, checks, foreign keys and indexes. Unless stated
+otherwise, id is the primary key. Foreign keys reference the named table's id. No cascading deletion is defined.
+IDs in the following sections are database identifiers.
+4.1 Customers and catalogue
+Table
+Columns and meaning
+customers
+id internal ID, customer_code unique public code, name required, mobile and address optional
+text, notes optional, created_at and updated_at UTC timestamps. Preserve leading zeros and
+country prefixes in mobile numbers. Mobile is not unique.
+services
+id, unique stable code, display name, optional Marathi name_mr, default_unit (KG, PIECE,
+PAIR, SET, CUSTOM), pricing_mode (FIXED, STARTING, MANUAL), active 0/1, optional
+notes, created_at, updated_at. Deactivate used services instead of deleting them.
+service_rates
+id, service_id FK, rate_paise nonnegative, effective_from inclusive UTC, nullable
+effective_to exclusive UTC, optional notes, created_at. One effective rate per service at an
+instant. Service layer rejects overlapping intervals. The rate of a STARTING service is a reference
+minimum only when owner confirms that policy.
+workflow_templates
+id, service_id FK, positive version, active 0/1, created_at. At most one active version per
+service. Published steps are immutable.
+workflow_steps
+id, template_id FK, positive sequence_no, task_type, required 0/1, nullable
+duration_minutes. Sequence is unique within a template. Publish a new version to change
+steps.
+number_sequences
+Composite PK (name, period_key), positive next_value. Allocate and increment in the same
+transaction as the new record. Proposed names CUSTOMER, ORDER, BILL. Period and
+formatting are configurable after owner approval.
+--- Page 4 ---
+CLEAN LAUNDRY  /  DATABASE DESIGN
+Page 4
+4.2 Orders and work
+Table
+Columns and meaning
+orders
+id, unique order_number, customer_id FK, created_at, required due_at, fulfillment_type
+(SHOP, PICKUP, DELIVERY, BOTH), optional notes, version for concurrent changes, unique
+request_key and request_hash for repeat submissions. SHOP means shop drop-off/collection.
+order_items
+id, order_id FK, service_id FK, nullable service_rate_id FK for a catalogue rate,
+workflow_template_id FK, description_snapshot, unit_snapshot, quantity_scaled,
+quantity_scale, rate_paise, line_total_paise, optional instructions. Composite FKs
+ensure rate and workflow belong to the service. Applied values remain unchanged when catalogue
+data changes.
+order_tasks
+id, order_item_id FK, sequence_no, task_type, required, nullable duration_minutes,
+status (PENDING, IN_PROGRESS, COMPLETED, SKIPPED), nullable planned_start,
+due_at, started_at, completed_at, notes. Copy template values into tasks on order creation.
+Completed tasks require a completion time. Only optional tasks may be skipped.
+packages
+id, order_id FK, package_label unique within order, nullable handed_over_at. A package can
+contain portions of multiple lines of the same order.
+package_items
+Composite PK (package_id, order_item_id), order_id and quantity_scaled. Composite
+FKs ensure both belong to the same order. Quantity uses the referenced item’s scale and unit.
+Sum allocated quantities per item must not exceed the ordered quantity.
+4.3 Storage
+Table
+Columns and meaning
+storage_locations
+id, kind FIXED or CUSTOM, code unique for fixed slots and NULL for custom, description
+required, active 0/1. Seed A1–A4 through F1–F4. Create custom rows with descriptive text, such
+as Back Room - Rack 2 - Shelf 3.
+storage_assignments
+id, package_id FK, location_id FK, assigned_at, nullable released_at, nullable
+previous_assignment_id self-FK linking a move. NULL release means active. A package can
+occupy multiple locations. A fixed slot accepts one active assignment. Custom locations may be
+shared.
+The SQL includes active-assignment uniqueness and fixed-slot triggers. The service must reject inactive
+locations, assignments to handed-over packages, and changes to the kind of a location with history. On a move,
+release the old assignment and insert the new one with its previous ID in one transaction. Validate that the
+previous assignment belongs to the same package. Never overwrite old location history.
+--- Page 5 ---
+CLEAN LAUNDRY  /  DATABASE DESIGN
+Page 5
+4.4 Bills and payments
+Table
+Columns and meaning
+bills
+id, unique order_id FK, unique bill_number, issued_at, snapshot fields business_name,
+business_address, business_phone, business_tax_details, footer, customer_code,
+customer_name, customer_mobile, customer_address, currency INR, subtotal_paise,
+adjustment_paise, total_paise, snapshot_version. One bill per saved order in this baseline.
+bill_lines
+id, bill_id, order_id, order_item_id with same-order composite FKs, line_no,
+description, unit, quantity_scaled, quantity_scale, rate_paise, line_total_paise.
+Immutable printable snapshot. One bill line per order item.
+bill_adjustments
+id, bill_id FK, kind DISCOUNT, PICKUP_CHARGE, DELIVERY_CHARGE, TAX or OTHER,
+signed amount_paise, description. Reserved for approved adjustments. Negative discount,
+positive charge or tax. Disabled until policy approval.
+payments
+id, order_id FK, signed amount_paise, method CASH or UPI, received_at, recorded_at,
+optional reference and note, nullable correction_of self-FK constrained to same order, unique
+request_key and request_hash. Positive entries are receipts. Negative entries are full reversals
+of an original positive receipt, subject to approval.
+Bill totals and payment balances have different lifecycles. Reprint from the bill snapshot. If displaying current
+payment information on a bill preview, label it as current and include an as-of time. The original issued bill
+amounts and business/customer details stay unchanged. Bill revision and cancellation require a separate
+approved design before edits to issued bills are enabled.
+4.5 Fulfillment and administration
+Table
+Columns and meaning
+fulfillment_jobs
+id, order_id FK, kind PICKUP or DELIVERY, address_snapshot, contact_snapshot,
+planned_at, completed_at, status PENDING, IN_PROGRESS, COMPLETED or
+CANCELLED, notes. At most one job of each kind per order in this proposal. Status labels such
+as Picked Up or Delivered are derived from kind and completion.
+history_events
+id, nullable order_id FK, entity_type, nullable entity_id, event_type, occurred_at,
+details_json valid JSON text. Append events for important changes, including old/new values
+where relevant. Nullable order allows catalogue and settings events.
+app_settings
+Text PK key, value_json JSON text, updated_at. Store approved business details, timezone
+and preferences. Validate the value schema per key. No customer records in settings.
+backup_runs
+id, kind BACKUP or RESTORE, started_at, nullable finished_at, destination, result
+RUNNING, SUCCESS or FAILED, nullable message. Record outcomes without placing customer
+details in messages. A restore may replace this table, so record the final restore outcome in the
+restored database.
+Indexes and integrity
+The SQL indexes cover name/mobile search, order customer and due time, task queues, storage history,
+payment date/order, bill issue time, fulfillment queues and event history. Unique indexes cover public numbers,
+active workflow, active package/location and full payment reversal. Composite foreign keys prevent cross-order
+package and bill links. The backend additionally validates financial sums, workflow transitions, allocation limits
+and timestamp ordering. SQLite's type affinity alone does not replace backend type validation.
+--- Page 6 ---
+CLEAN LAUNDRY  /  DATABASE DESIGN
+Page 6
+5. Initial catalogue and workflows
+These are draft rate-card values from the PDFs. Confirm all prices, units, names, exceptions and the full printed
+rate card before enabling production services. Do not silently infer missing prices.
+Service
+Draft rate
+Unit and handling
+Normal cleaning / washing
+₹70
+KG, fixed
+Dry cleaning
+₹70
+PIECE, fixed
+Ironing / pressing
+₹15
+PIECE, fixed
+Bedsheets
+₹100
+KG, confirm unit
+Saree
+₹250+
+PIECE, starting, require applied rate
+Sweater
+₹150
+PIECE, fixed
+Shoes
+₹200
+PAIR proposed, confirm basis
+Blanket
+Varies
+CUSTOM or confirmed unit, manual rate
+Use task codes WASHING, DRY_CLEANING, NATURAL_DRYING, PRESSING, STARCHING, FOLDING,
+INSPECTION and READY_CHECK as proposed initial values. Validate against a shared application enum. The
+exact route for each service is open. Ironing-only requires PRESSING and must not create washing or drying
+tasks. Wash-and-iron includes the configured washing, drying and pressing sequence. Shoe natural drying
+supports a configurable 36–48 hours. Dry-cleaning handling, starching, folding and inspection sequences require
+confirmation. Do not activate a service without an approved workflow.
+6. Business rules and transactions
+6.1 Create or quote an order
+1. Select an existing customer or create one with a required name. Search name, mobile or code. Warn about
+possible duplicates without forbidding a legitimate shared phone.
+2. Validate at least one item, active service, allowed unit, positive quantity and due time. The proposed schema
+requires a due time, following FR-06.
+3. Resolve the effective rate at the order timestamp. FIXED uses the catalogue rate. STARTING and MANUAL
+require an explicit applied rate and owner-approved minimum rules. Reject missing rates and incompatible units.
+4. Compute each line as round(quantity_scaled × rate_paise / 10^quantity_scale). Sum line totals
+into subtotal. Add approved signed adjustments to obtain total. Reject negative total. Quote returns calculated
+values without saving or reserving numbers.
+5. On save, recalculate and validate again. If rates changed since quote, return the new quote for confirmation
+before saving. Allocate public numbers, insert order, items, task snapshots, bill and bill lines, any required
+fulfillment jobs and history in one transaction.
+6. Save a request key and hash of the normalized request. A retry with the same key and same hash returns the
+original result. A reused key with different data returns 409. A failed transaction leaves no partial order.
+--- Page 7 ---
+CLEAN LAUNDRY  /  DATABASE DESIGN
+Page 7
+6.2 Processing and readiness
+Tasks are generated per item from its selected template version. A task may start only after earlier required tasks
+are COMPLETED. Complete only an eligible task, recording actual time and history. Optional tasks may be
+skipped with a reason. Proposed order readiness is derived when every required task for every item is complete.
+A template must include at least one required step. Prevent a required task from being skipped. Reopening
+completed tasks is outside the baseline until a correction policy is agreed.
+Proposed order progress labels are PENDING, IN_PROGRESS, READY and HANDED_OVER. Derive
+PENDING when no task has started, IN_PROGRESS when work has started and required tasks remain, READY
+when required tasks are complete and some packages remain, HANDED_OVER when all packages are handed
+over. Do not use payment or storage status to decide processing readiness. Define package creation before
+handover and verify all ordered quantities are accounted for before declaring the order fully handed over.
+Due-soon and overdue are computed using the current time and a configurable warning window. Exclude
+handed-over orders. For timed tasks, schedule backwards from the expected handover using configured
+durations and dependencies. A shoe drying task cannot be completed before its configured duration has elapsed
+unless an approved exception policy exists. Flag infeasible schedules for staff review. Exact turnaround and
+scheduling rules remain open.
+6.3 Storage and handover
+Assign a package to a fixed slot or custom location. Verify active location and package state in the same
+transaction as insertion. If a fixed slot is occupied, return 409 and refresh availability. If all fixed slots are full,
+allow a descriptive custom location. Multiple locations per package are allowed. A move releases the previous
+assignment and inserts the replacement atomically.
+Handover requires the relevant required tasks to be complete. The proposed default is to require a package’s
+included items to be ready, with partial handover disabled until approved. Record the actual handover time and
+release only that package’s active assignments. Keep every historical assignment. Payment restrictions on
+handover are open and must be applied only after confirmation.
+6.4 Payments and balances
+For each order, paid = SUM(payments.amount_paise) and outstanding = bill.total_paise - paid.
+Derive UNPAID, PARTIAL or PAID from these values. For a zero-total bill use PAID. Proposed default rejects
+payments exceeding outstanding and does not support credit balances. Record cash or UPI manually with
+received time and optional reference. Support advance and later balance payments after owner confirmation.
+Payment insertion, balance validation, idempotency and history occur in one transaction. Full reversals require
+the original positive payment, the same order, exact opposite amount, a reason and no prior reversal. The
+service must check these conditions. Corrections and refunds are distinct policies. Keep reversal behavior
+disabled until approved. Never silently edit a receipt.
+6.5 Reporting
+Use half-open ranges [from, to) in shop time, converted to UTC. Billed sales sum bill totals by issued_at.
+Collections sum signed payment entries by received_at. Outstanding as of the range end sums bills issued
+before the cutoff less payments received before the cutoff for those orders. Label this as an as-of balance,
+separate from period activity. Service-wise totals sum bill lines by the linked service; report adjustments
+separately unless an allocation rule is approved. Customer-wise totals use the order customer. Day, week,
+month, year and custom ranges share these definitions. Confirm week start with the owner.
+--- Page 8 ---
+CLEAN LAUNDRY  /  DATABASE DESIGN
+Page 8
+6.6 Backup and restore
+Use a consistent SQLite backup mechanism or a controlled stop and checkpoint. Do not copy an actively
+changing database file as a backup. Include the schema version and all data required to reprint bills. Scheduled
+backups run only while the application is running. Record success/failure and allow a configurable local or
+external destination. For restore, validate the selected backup and schema compatibility, show its timestamp,
+obtain confirmation, stop writes, preserve the current database, restore and reopen, then verify integrity and
+report the outcome. Test recovery in a separate directory first.
+7. Local API contract
+These paths and DTOs are proposed conventions for all modules. The frontend must use these names
+consistently. The backend maps database rows to DTOs and returns derived fields. Never expose raw database
+rows as the public contract.
+Shared types
+Type
+Representation
+ID
+Positive JSON integer
+Money
+Nonnegative integer paise unless explicitly signed
+Quantity
+Decimal string with up to 3 fractional digits
+Timestamp
+ISO 8601 string with offset on input, UTC with milliseconds on output
+Unit
+KG, PIECE, PAIR, SET, CUSTOM
+FulfillmentType
+SHOP, PICKUP, DELIVERY, BOTH
+PaymentStatus
+UNPAID, PARTIAL, PAID
+Page
+{"items":[],"page":0,"size":25,"totalElements":0}; zero-based page, size 1–100
+Error
+{"code":"VALIDATION_ERROR","message":"Check the highlighted
+fields","fieldErrors":{"items[0].quantity":"Must be positive"}}
+Use 200 for reads and successful actions, 201 for creation, 400 for invalid input, 404 for missing records, and
+409 for conflicting state or stale versions. Field errors use request property paths. Return actionable messages.
+For list endpoints use page, size and documented filters. Sort orders by descending creation time and ID unless
+a queue specifies due time ascending.
+--- Page 9 ---
+CLEAN LAUNDRY  /  DATABASE DESIGN
+Page 9
+Customers and catalogue
+Method and path
+Request / response
+GET /api/customers?q=&p
+age=&size=
+Search name, mobile or customer code. Page of CustomerSummary.
+POST /api/customers
+CustomerWrite → CustomerDetail, including generated code.
+PUT /api/customers/{id}
+CustomerWrite → CustomerDetail.
+GET /api/customers/{id}
+CustomerDetail or 404.
+GET
+/api/customers/{id}/history
+Page of order summaries plus billedPaise, paidPaise, outstandingPaise.
+GET
+/api/services?active=&at=
+List of ServiceDetail with effective rate at the requested time, default now.
+POST /api/services
+ServiceWrite → ServiceDetail.
+PUT /api/services/{id}
+ServiceWrite → ServiceDetail. Rate and workflow changes use separate endpoints.
+POST
+/api/services/{id}/rates
+RateWrite → rate ID, effective interval and amount. Reject overlapping intervals.
+PUT
+/api/services/{id}/workflow
+WorkflowWrite → newly published template version and steps. Existing versions remain
+unchanged.
+GET
+/api/services/{id}/workflow
+Active template and steps, including version.
+CustomerWrite contains required name and nullable mobile, address, notes. CustomerDetail adds id,
+customerCode, createdAt, updatedAt. Summary includes id, code, name and mobile.
+ServiceWrite contains code, name, optional nameMr, defaultUnit, pricingMode, active, optional notes.
+ServiceDetail adds id, currentRate (nullable object with id, ratePaise, effectiveFrom, effectiveTo) and
+workflowVersion (nullable). RateWrite contains ratePaise, effectiveFrom, nullable effectiveTo, optional
+notes. WorkflowWrite contains steps, each with sequenceNo, taskType, required, nullable
+durationMinutes. Sequence numbers must be unique. Publish and deactivate the prior active version
+atomically.
+Orders and bills
+Method and path
+Request / response
+POST /api/orders/quote
+OrderDraft → OrderQuote. No persistent writes.
+POST /api/orders
+OrderDraft plus requestKey and quoteFingerprint → OrderDetail. Create atomically.
+GET /api/orders
+Filters q, from, to, progress, paymentStatus, page, size → Page of OrderSummary.
+GET /api/orders/{id}
+OrderDetail with items, tasks, packages, assignments, bill, payments, fulfillment jobs and history.
+GET
+/api/orders/{id}/bill.pdf
+PDF bytes, application/pdf. Render from the saved snapshot.
+OrderDraft has customerId, dueAt, fulfillmentType, optional notes, items and fulfillment. Each item
+has serviceId, description, quantity, unit, optional appliedRatePaise for approved
+STARTING/MANUAL pricing, and optional instructions. Fulfillment is a list of objects with kind, address,
+--- Page 10 ---
+CLEAN LAUNDRY  /  DATABASE DESIGN
+Page 10
+contact, plannedAt and optional notes. Require the kinds matching the fulfillment type. SHOP has an empty
+list.
+Example quote request
+{
+  "customerId": 12,
+  "dueAt": "2026-12-28T12:00:00+05:30",
+  "fulfillmentType": "SHOP",
+  "notes": "Separate white garments",
+  "items": [
+    {"serviceId": 1, "description": "Clothes", "quantity": "2.5", "unit": "KG"},
+    {"serviceId": 3, "description": "Shirts", "quantity": "4", "unit": "PIECE"}
+  ],
+  "fulfillment": []
+}
+Illustrative quote response using draft rates
+{
+  "items": [
+    {"serviceId": 1, "quantity": "2.5", "unit": "KG", "ratePaise": 7000, "lineTotalPaise": 17500},
+    {"serviceId": 3, "quantity": "4", "unit": "PIECE", "ratePaise": 1500, "lineTotalPaise": 6000}
+  ],
+  "subtotalPaise": 23500,
+  "adjustments": [],
+  "totalPaise": 23500,
+  "quoteFingerprint": "opaque-server-generated-value"
+}
+The backend computes the fingerprint from the normalized priced draft. Submit it with the same draft and a new
+request key. If the current priced draft differs, return 409 with a fresh quote for review. The client must never
+supply calculated totals as authority. A quote fingerprint is not a bill number.
+OrderSummary contains id, orderNumber, customerId, customerName, createdAt, dueAt, progress,
+dueIndicator (NORMAL, DUE_SOON, OVERDUE), totalPaise, paidPaise, outstandingPaise,
+paymentStatus. OrderDetail adds version, fulfillmentType, notes, items, bill, packages, payments,
+fulfillmentJobs, history. Each saved item includes id, serviceId, description, unit, quantity,
+ratePaise, lineTotalPaise, instructions, tasks. Bill contains id, billNumber, issuedAt, subtotalPaise,
+adjustments and totalPaise. A task contains id, sequenceNo, taskType, required, status, plannedStart, dueAt,
+startedAt and completedAt.
+--- Page 11 ---
+CLEAN LAUNDRY  /  DATABASE DESIGN
+Page 11
+Work queues and physical storage
+Method and path
+Request / response
+GET /api/tasks?taskType=
+&status=&dueBefore=&pa
+ge=&size=
+Task queue ordered by due time, including order number, item description, task and due indicator.
+POST /api/tasks/{id}/start
+{expectedVersion} → updated task and order summary.
+POST
+/api/tasks/{id}/complete
+{expectedVersion, notes?} → updated task and order summary.
+POST /api/tasks/{id}/skip
+Same shape with required reason, optional tasks only.
+POST
+/api/orders/{id}/packages
+{packageLabel, items:[{orderItemId,quantity}], expectedVersion} → PackageDetail.
+GET /api/storage?q=
+Fixed slot occupancy and matching custom locations, with active assignments.
+POST
+/api/storage/locations
+{description} → custom location.
+POST
+/api/storage/assignments
+{packageId,locationId} → assignment.
+POST /api/storage/assign
+ments/{id}/move
+{locationId} → new assignment with previousAssignmentId.
+POST /api/storage/assign
+ments/{id}/release
+{reason} → released assignment.
+GET /api/packages/{id}/sto
+rage-history
+Ordered assignment history with location descriptions.
+POST /api/packages/{id}/h
+andover
+{handedOverAt,expectedVersion} → updated package and order summary.
+PackageDetail contains id, orderId, packageLabel, items with orderItemId and quantity, handedOverAt and
+activeAssignments. Assignment contains id, packageId, locationId, assignedAt, releasedAt,
+previousAssignmentId. Location contains id, kind, code, description, occupied and active assignment
+summaries. An active fixed slot is occupied when it has an unreleased assignment. Custom locations may have
+multiple assignments.
+--- Page 12 ---
+CLEAN LAUNDRY  /  DATABASE DESIGN
+Page 12
+Payments and fulfillment
+Method and path
+Request / response
+POST
+/api/orders/{id}/payments
+{amountPaise,method,receivedAt,reference?,note?,requestKey} → payment and
+updated balance.
+GET
+/api/orders/{id}/payments
+Payment entries and current balance.
+POST
+/api/payments/{id}/reverse
+{reason,requestKey} → reversal and balance. Disabled until correction policy is approved.
+GET /api/fulfillment?kind=
+&status=&from=&to=
+Planned jobs with order number and contact/address snapshot.
+POST
+/api/orders/{id}/fulfillment
+{kind,address,contact,plannedAt,notes?} → job. Reject duplicate kind.
+POST /api/fulfillment/{id}/tr
+ansition
+{status,completedAt?,notes?} → updated job. Completion requires actual time.
+Payment response contains id, amountPaise, method, receivedAt, reference, correctionOf and recordedAt.
+Balance contains totalPaise, paidPaise, outstandingPaise and paymentStatus. Fulfillment job contains id,
+orderId, kind, address, contact, plannedAt, completedAt and status. PENDING → IN_PROGRESS →
+COMPLETED is the normal path. Cancellation requires approved policy. Completing delivery does not
+automatically hand over every package unless the application explicitly records those handovers in the same
+transaction.
+Reports and administration
+Method and path
+Request / response
+GET /api/dashboard
+Shop-local today, counts for pending, ready, overdue, due soon, fulfillment reminders and financial
+summaries.
+GET /api/reports?from=&t
+o=&groupBy=
+Billed, collected, outstanding as of cutoff, order count and breakdown. groupBy is DAY, WEEK,
+MONTH, YEAR, SERVICE or CUSTOMER.
+GET /api/reports/export.cs
+v?from=&to=&groupBy=
+CSV of the same report, with named columns and INR amounts.
+GET /api/settings
+Approved business details and preferences.
+PUT /api/settings
+Validated settings object → saved settings.
+POST /api/backups
+Create a consistent backup → run ID, result and timestamp.
+GET /api/backups
+Backup run summaries.
+POST
+/api/backups/restore
+{backupId,confirmed:true} → restore result after validation and controlled restart.
+Report dates from and to are shop-local ISO dates, with to exclusive. A report response includes from, to,
+currency, billedPaise, collectedPaise, outstandingAsOfPaise, orderCount and rows. Each row has a
+grouping key and applicable measures. Service rows have billed line totals; collections and outstanding are not
+attributable to a service without an allocation policy.
+--- Page 13 ---
+CLEAN LAUNDRY  /  DATABASE DESIGN
+Page 13
+Settings keys are business (name, address, phone, taxDetails, footer), locale (timeZone, currency),
+numbering (approved formats and period), workflow (dueSoonMinutes), and backup (destination, schedule and
+retention). Proposed currency is INR. Require business name before billing. Validate each JSON value against
+its key's schema. Backup schedule and retention remain open.
+8. Frontend and backend handoff
+Screen
+Read data
+Write actions
+Dashboard
+/api/dashboard, /api/tasks,
+/api/fulfillment
+Navigate to order or queue
+New Order
+/api/customers, /api/services
+Create customer, quote, save order, open PDF
+All Orders
+/api/orders
+Open /api/orders/{id}
+Order Details
+/api/orders/{id}, bill.pdf
+Start/complete tasks, create packages, record
+payments and handover
+Pending Work
+/api/tasks
+Start, complete or skip an eligible task
+Ready for Handover
+/api/orders?progress=READY
+Handover eligible packages
+Storage
+/api/storage, package storage history
+Create custom location, assign, move or release
+Customers
+/api/customers,
+/api/customers/{id}/history
+Create or update customer
+Payments
+Order detail, payment list
+Record payment, approved reversal
+Pickup / Delivery
+/api/fulfillment
+Transition fulfillment job
+Reports
+/api/reports
+Download CSV
+Services / Settings
+/api/services, workflow, /api/settings,
+/api/backups
+Publish rates/workflows, update settings, backup or
+restore
+--- Page 14 ---
+CLEAN LAUNDRY  /  DATABASE DESIGN
+Page 14
+Key mapping
+API property
+Database source
+Owner of value
+customerId
+customers.id, orders.customer_id
+UI selects existing customer
+customerCode
+customers.customer_code
+Backend numbering
+serviceId
+services.id, order_items.service_id
+UI selects active service
+appliedRatePaise
+order_items.rate_paise
+Backend resolves rate, UI supplies only for approved
+manual/starting prices
+quantity
+order_items.quantity_scaled and
+quantity_scale
+UI decimal string, backend converts exactly
+lineTotalPaise
+order_items.line_total_paise
+Backend calculation
+orderId / orderNumber
+orders.id / orders.order_number
+Backend
+taskType / status
+order_tasks.task_type / status
+Backend copies template and validates transitions
+locationId
+storage_locations.id
+UI selects location
+packageId
+packages.id
+Backend creates package
+billNumber / totalPaise
+bills.bill_number / total_paise
+Backend
+paidPaise / outstandingPaise
+SUM(payments.amount_paise), bill
+total less paid
+Backend derived
+progress / dueIndicator
+Required tasks, handovers,
+orders.due_at, current time
+Backend derived
+fulfillmentType
+orders.fulfillment_type
+UI selects permitted mode
+expectedVersion
+orders.version
+UI sends latest returned version
+Never use a displayed array index as a database ID. Never infer payment status from a task status. Refresh the
+order detail after a mutation. For task and package actions, expectedVersion refers to the parent order version.
+Check and increment it atomically on each order-related mutation. On 409, reload and show the current state
+before retrying. For a repeated create or payment submission, reuse the same request key until the outcome is
+known. Generate a new key for a genuinely new action.
+Every mutation of an existing order or its children also accepts expectedVersion in the JSON body, even where
+the abbreviated route table omits it. For storage actions, resolve the parent order through the package or
+assignment. Check an existing idempotency key before the version check so a successful retry can return the
+original result. Catalogue, customer, settings and backup operations have no order version.
+API behavior details
+- q on orders searches public order number and customer name or code. Order date filters use created time, with
+inclusive start and exclusive end. Payment and progress filters use derived values.
+- A service rate interval is [effectiveFrom, effectiveTo). To replace an open-ended rate, close the
+preceding interval at the new start and insert the new rate in one transaction. Reject conflicting future intervals. A
+manual price may have no catalogue rate.
+- A task type is an application-controlled code. Work queues may combine task types for display, while retaining
+each individual task ID. A queue shows only eligible work or clearly labels blocked tasks.
+--- Page 15 ---
+CLEAN LAUNDRY  /  DATABASE DESIGN
+Page 15
+- New package allocations must use the item’s quantity scale. Convert decimal strings exactly to that scale and
+reject values that cannot be represented. Across all packages, allocations must not exceed each ordered
+quantity. Record a package before assigning storage.
+- Payment amounts must be positive on the receipt endpoint. The backend assigns recorded time. Payment
+reversal uses a separate endpoint and a reason. Use the same request-key conflict behavior as order creation.
+- Report rows use stable IDs for customer/service grouping and local date or period labels for time grouping.
+CSV and screen values must reconcile. Define whether an empty period is returned as a zero row consistently.
+- Restore runs can restart the local application. The UI must show the selected backup timestamp and require
+explicit confirmation. A failed restore must leave a recoverable copy of the previous database.
+9. Worked data example
+Illustrative only. Suppose customer 12 orders 2.5 kg of washing at ₹70/kg and 4 pieces of pressing at ₹15/piece.
+Record
+Stored values
+orders
+id 101, customer_id 12, unique order_number
+order_items
+Washing: quantity_scaled 25, quantity_scale 1, rate_paise 7000, line_total_paise 17500
+order_items
+Pressing: quantity_scaled 4, quantity_scale 0, rate_paise 1500, line_total_paise 6000
+order_tasks
+Washing line gets its approved washing route. Pressing line gets PRESSING only.
+bills
+subtotal_paise 23500, adjustment_paise 0, total_paise 23500
+payments
+CASH receipt 10000, then UPI receipt 13500
+Derived balance
+After first receipt paid 10000 and outstanding 13500. After second receipt paid 23500 and
+outstanding 0.
+Changing washing to ₹75/kg later does not alter the saved line or bill. Moving a package from A1 to B2 releases
+the A1 assignment and creates a new B2 assignment linked to the old one.
+10. Implementation and verification
+Migration and startup
+1. Place the Appendix A SQL baseline in the migration system’s first versioned migration. Use a
+SQLite-compatible migration runner and record applied versions. Do not rerun the baseline on an existing
+database.
+2. Enable foreign keys for each connection. Verify the 24 fixed slots exist. Initialize approved settings and
+number sequences before billing.
+3. Load the draft catalogue only after owner review. The Appendix A SQL deliberately seeds slots only. No
+unconfirmed price, workflow, tax or business identity is inserted.
+4. Back up before schema upgrades. Test migrations against a copy of existing data and verify row counts,
+foreign keys and bill totals. Plan recovery if migration fails.
+5. Keep the schema, DTOs, API tests and this document synchronized when decisions change.
+--- Page 16 ---
+CLEAN LAUNDRY  /  DATABASE DESIGN
+Page 16
+Required tests
+Scenario
+Expected result
+Mixed kg and piece order
+Exact line totals, one bill and correct item-specific tasks
+Pressing-only order
+No washing or drying task
+Shoe drying
+Configured 36–48 hour duration is represented and due alerts work
+Rate changed after sale
+Existing bill and reprint remain unchanged
+Duplicate order
+submission
+Same key and payload return the same order
+Reused key with changed
+payload
+409, no additional order
+Failure during bill creation
+No partial order, items or tasks remain
+All 24 slots occupied
+Fixed-slot allocation conflicts, custom overflow remains available
+Concurrent allocation
+Only one active assignment succeeds for a fixed slot
+Package move
+Old assignment released, new assignment linked, history retained
+Cross-order package item
+Rejected by composite foreign keys
+Partial and final payment
+Correct paid and outstanding amounts, independent of processing
+Partial handover
+Only handed-over package storage is released, if policy enabled
+Report boundaries
+Local-day ranges reconcile to bills and receipts without double counting
+PDF without printer
+Bill opens from the saved snapshot
+Backup and restore
+Restored records, totals and history match the backup
+Restart offline
+Existing records remain available without internet
+--- Page 17 ---
+CLEAN LAUNDRY  /  DATABASE DESIGN
+Page 17
+11. Decisions awaiting owner confirmation
+ID
+Decision
+Impact until resolved
+D01
+Shared staff use, separate logins and
+permissions
+No staff-account tables in this baseline
+D02
+Guest customers and garment versus
+grouped tracking
+Require named customer; support grouped lines and
+packages
+D03
+Complete rate card, Marathi names,
+units, minimums and extra charges
+Draft prices only
+D04
+Exact task sequences, durations and
+due-date rules
+Publish only reviewed workflows
+D05
+Advances, overpayments, credit,
+refunds and corrections
+Partial receipts proposed, other policies disabled
+D06
+Discounts, GST, tax display, rounding
+and invoice details
+No automatic tax or discount
+D07
+Business address, phone, footer and
+public number formats
+Configure before production billing
+D08
+Pickup/delivery charges, address rules
+and partial handover
+No automatic charges or partial handover until
+approved
+D09
+Editing completed orders, cancellation
+and bill revisions
+Issued bill snapshots are immutable in this baseline
+D10
+Week start and report definitions
+Show billed, collected and outstanding separately
+D11
+Backup schedule, retention,
+destination and target hardware
+Configure and test on shop computer
+Record each approved decision with date and approver, then update migrations, service rules, API contracts and
+tests. The application can be built incrementally while unrelated decisions remain open.
+12. Instructions for AI-assisted implementation
+Read this PDF and Appendix A before changing database code. Inspect the existing project first. Implement one
+module at a time in the order customers/catalogue, orders/billing, workflows, storage, payments/fulfillment,
+reports, backup/restore. Use the existing naming and data types. Keep backend calculations authoritative and
+preserve historical snapshots. Do not invent unresolved business rules. Add migrations and tests for each
+change, and report actual test results. Ask the owner when a decision in section 11 affects the feature being
+implemented.
+--- Page 18 ---
+CLEAN LAUNDRY  /  DATABASE DESIGN
+Page 18
+Appendix A — SQLite baseline
+Complete proposed initial migration. The embedded attachment clean_laundry_schema.sql contains the same
+SQL as plain text. Use your PDF reader’s attachments panel to extract it, or copy the SQL below into a UTF-8
+migration file. Line breaks in long statements may be reformatted. Run once on a new database through the
+migration runner. Enable foreign keys on every application connection. Review section 11 before enabling
+affected features.
+-- Clean Laundry v1 proposed SQLite baseline. See the design sections of this PDF.
+-- Apply once to a new database through a versioned migration runner.
+PRAGMA foreign_keys = ON;
+CREATE TABLE customers (
+id INTEGER PRIMARY KEY, customer_code TEXT NOT NULL UNIQUE,
+name TEXT NOT NULL CHECK(length(trim(name)) > 0), mobile TEXT, address TEXT, notes TEXT,
+created_at TEXT NOT NULL, updated_at TEXT NOT NULL
+);
+CREATE TABLE services (
+id INTEGER PRIMARY KEY, code TEXT NOT NULL UNIQUE, name TEXT NOT NULL,
+name_mr TEXT, default_unit TEXT NOT NULL CHECK(default_unit IN ('KG','PIECE','PAIR','SET','CUSTOM')),
+pricing_mode TEXT NOT NULL CHECK(pricing_mode IN ('FIXED','STARTING','MANUAL')),
+active INTEGER NOT NULL DEFAULT 1 CHECK(active IN (0,1)), notes TEXT,
+created_at TEXT NOT NULL, updated_at TEXT NOT NULL
+);
+CREATE TABLE service_rates (
+id INTEGER PRIMARY KEY, service_id INTEGER NOT NULL REFERENCES services(id),
+rate_paise INTEGER NOT NULL CHECK(rate_paise >= 0), effective_from TEXT NOT NULL,
+effective_to TEXT, notes TEXT, created_at TEXT NOT NULL,
+UNIQUE(service_id,effective_from), UNIQUE(id,service_id),
+CHECK(effective_to IS NULL OR effective_to > effective_from)
+);
+CREATE TABLE workflow_templates (
+id INTEGER PRIMARY KEY, service_id INTEGER NOT NULL REFERENCES services(id),
+version INTEGER NOT NULL CHECK(version > 0), active INTEGER NOT NULL DEFAULT 0 CHECK(active IN
+(0,1)),
+created_at TEXT NOT NULL, UNIQUE(service_id,version), UNIQUE(id,service_id)
+);
+CREATE UNIQUE INDEX one_active_workflow ON workflow_templates(service_id) WHERE active=1;
+CREATE TABLE workflow_steps (
+id INTEGER PRIMARY KEY, template_id INTEGER NOT NULL REFERENCES workflow_templates(id),
+--- Page 19 ---
+CLEAN LAUNDRY  /  DATABASE DESIGN
+Page 19
+sequence_no INTEGER NOT NULL CHECK(sequence_no > 0), task_type TEXT NOT NULL,
+required INTEGER NOT NULL CHECK(required IN (0,1)), duration_minutes INTEGER CHECK(duration_minutes
+>= 0),
+UNIQUE(template_id,sequence_no)
+);
+CREATE TABLE number_sequences (
+name TEXT NOT NULL, period_key TEXT NOT NULL, next_value INTEGER NOT NULL CHECK(next_value > 0),
+PRIMARY KEY(name,period_key)
+);
+CREATE TABLE orders (
+id INTEGER PRIMARY KEY, order_number TEXT NOT NULL UNIQUE, customer_id INTEGER NOT NULL REFERENCES
+customers(id),
+created_at TEXT NOT NULL, due_at TEXT NOT NULL, fulfillment_type TEXT NOT NULL
+CHECK(fulfillment_type IN ('SHOP','PICKUP','DELIVERY','BOTH')), notes TEXT,
+version INTEGER NOT NULL DEFAULT 1 CHECK(version > 0),
+request_key TEXT NOT NULL UNIQUE, request_hash TEXT NOT NULL
+);
+CREATE TABLE order_items (
+id INTEGER PRIMARY KEY, order_id INTEGER NOT NULL REFERENCES orders(id),
+service_id INTEGER NOT NULL REFERENCES services(id), service_rate_id INTEGER,
+workflow_template_id INTEGER NOT NULL, description_snapshot TEXT NOT NULL,
+unit_snapshot TEXT NOT NULL CHECK(unit_snapshot IN ('KG','PIECE','PAIR','SET','CUSTOM')),
+quantity_scaled INTEGER NOT NULL CHECK(quantity_scaled > 0), quantity_scale INTEGER NOT NULL
+CHECK(quantity_scale BETWEEN 0 AND 3),
+rate_paise INTEGER NOT NULL CHECK(rate_paise >= 0), line_total_paise INTEGER NOT NULL
+CHECK(line_total_paise >= 0),
+instructions TEXT, UNIQUE(id,order_id),
+FOREIGN KEY(service_rate_id,service_id) REFERENCES service_rates(id,service_id),
+FOREIGN KEY(workflow_template_id,service_id) REFERENCES workflow_templates(id,service_id)
+);
+CREATE TABLE order_tasks (
+id INTEGER PRIMARY KEY, order_item_id INTEGER NOT NULL REFERENCES order_items(id),
+sequence_no INTEGER NOT NULL CHECK(sequence_no > 0), task_type TEXT NOT NULL,
+required INTEGER NOT NULL CHECK(required IN (0,1)), duration_minutes INTEGER CHECK(duration_minutes
+>= 0),
+status TEXT NOT NULL CHECK(status IN ('PENDING','IN_PROGRESS','COMPLETED','SKIPPED')),
+planned_start TEXT, due_at TEXT, started_at TEXT, completed_at TEXT, notes TEXT,
+UNIQUE(order_item_id,sequence_no), CHECK(status <> 'SKIPPED' OR required=0),
+--- Page 20 ---
+CLEAN LAUNDRY  /  DATABASE DESIGN
+Page 20
+CHECK(status <> 'COMPLETED' OR completed_at IS NOT NULL)
+);
+CREATE TABLE packages (
+id INTEGER PRIMARY KEY, order_id INTEGER NOT NULL REFERENCES orders(id), package_label TEXT NOT NULL,
+handed_over_at TEXT, UNIQUE(order_id,package_label), UNIQUE(id,order_id)
+);
+CREATE TABLE package_items (
+package_id INTEGER NOT NULL, order_item_id INTEGER NOT NULL, order_id INTEGER NOT NULL,
+quantity_scaled INTEGER NOT NULL CHECK(quantity_scaled > 0),
+PRIMARY KEY(package_id,order_item_id),
+FOREIGN KEY(package_id,order_id) REFERENCES packages(id,order_id),
+FOREIGN KEY(order_item_id,order_id) REFERENCES order_items(id,order_id)
+);
+CREATE TABLE storage_locations (
+id INTEGER PRIMARY KEY, kind TEXT NOT NULL CHECK(kind IN ('FIXED','CUSTOM')),
+code TEXT UNIQUE, description TEXT NOT NULL, active INTEGER NOT NULL DEFAULT 1 CHECK(active IN
+(0,1)),
+CHECK((kind='FIXED' AND code IS NOT NULL) OR (kind='CUSTOM' AND code IS NULL))
+);
+CREATE TABLE storage_assignments (
+id INTEGER PRIMARY KEY, package_id INTEGER NOT NULL REFERENCES packages(id),
+location_id INTEGER NOT NULL REFERENCES storage_locations(id), assigned_at TEXT NOT NULL,
+released_at TEXT, previous_assignment_id INTEGER REFERENCES storage_assignments(id),
+CHECK(released_at IS NULL OR released_at >= assigned_at)
+);
+CREATE UNIQUE INDEX active_package_location ON storage_assignments(package_id,location_id) WHERE
+released_at IS NULL;
+CREATE TRIGGER fixed_slot_insert BEFORE INSERT ON storage_assignments
+WHEN NEW.released_at IS NULL AND (SELECT kind FROM storage_locations WHERE id=NEW.location_id)='FIXED'
+AND EXISTS(SELECT 1 FROM storage_assignments WHERE location_id=NEW.location_id AND released_at IS
+NULL)
+BEGIN SELECT RAISE(ABORT,'fixed slot occupied'); END;
+CREATE TRIGGER fixed_slot_update BEFORE UPDATE ON storage_assignments
+WHEN NEW.released_at IS NULL AND (SELECT kind FROM storage_locations WHERE id=NEW.location_id)='FIXED'
+AND EXISTS(SELECT 1 FROM storage_assignments WHERE location_id=NEW.location_id AND released_at IS
+NULL AND id<>OLD.id)
+BEGIN SELECT RAISE(ABORT,'fixed slot occupied'); END;
+CREATE TABLE bills (
+--- Page 21 ---
+CLEAN LAUNDRY  /  DATABASE DESIGN
+Page 21
+id INTEGER PRIMARY KEY, order_id INTEGER NOT NULL UNIQUE REFERENCES orders(id), bill_number TEXT NOT
+NULL UNIQUE,
+issued_at TEXT NOT NULL, business_name TEXT NOT NULL, business_address TEXT, business_phone TEXT,
+business_tax_details TEXT, footer TEXT, customer_code TEXT NOT NULL, customer_name TEXT NOT NULL,
+customer_mobile TEXT, customer_address TEXT, currency TEXT NOT NULL CHECK(currency='INR'),
+subtotal_paise INTEGER NOT NULL CHECK(subtotal_paise >= 0), adjustment_paise INTEGER NOT NULL DEFAULT
+0,
+total_paise INTEGER NOT NULL CHECK(total_paise >= 0), snapshot_version INTEGER NOT NULL DEFAULT 1,
+CHECK(total_paise=subtotal_paise+adjustment_paise), UNIQUE(id,order_id)
+);
+CREATE TABLE bill_lines (
+id INTEGER PRIMARY KEY, bill_id INTEGER NOT NULL, order_id INTEGER NOT NULL, order_item_id INTEGER
+NOT NULL UNIQUE,
+line_no INTEGER NOT NULL CHECK(line_no > 0), description TEXT NOT NULL, unit TEXT NOT NULL,
+quantity_scaled INTEGER NOT NULL CHECK(quantity_scaled > 0), quantity_scale INTEGER NOT NULL
+CHECK(quantity_scale BETWEEN 0 AND 3),
+rate_paise INTEGER NOT NULL CHECK(rate_paise >= 0), line_total_paise INTEGER NOT NULL
+CHECK(line_total_paise >= 0),
+UNIQUE(bill_id,line_no), FOREIGN KEY(bill_id,order_id) REFERENCES bills(id,order_id),
+FOREIGN KEY(order_item_id,order_id) REFERENCES order_items(id,order_id)
+);
+CREATE TABLE bill_adjustments (
+id INTEGER PRIMARY KEY, bill_id INTEGER NOT NULL REFERENCES bills(id),
+kind TEXT NOT NULL CHECK(kind IN ('DISCOUNT','PICKUP_CHARGE','DELIVERY_CHARGE','TAX','OTHER')),
+amount_paise INTEGER NOT NULL, description TEXT NOT NULL
+);
+CREATE TABLE payments (
+id INTEGER PRIMARY KEY, order_id INTEGER NOT NULL REFERENCES orders(id),
+amount_paise INTEGER NOT NULL CHECK(amount_paise <> 0), method TEXT NOT NULL CHECK(method IN
+('CASH','UPI')),
+received_at TEXT NOT NULL, recorded_at TEXT NOT NULL, reference TEXT, note TEXT,
+correction_of INTEGER, request_key TEXT NOT NULL UNIQUE, request_hash TEXT NOT NULL,
+UNIQUE(id,order_id), FOREIGN KEY(correction_of,order_id) REFERENCES payments(id,order_id),
+CHECK((correction_of IS NULL AND amount_paise > 0) OR (correction_of IS NOT NULL AND amount_paise <
+0))
+);
+CREATE UNIQUE INDEX one_payment_reversal ON payments(correction_of) WHERE correction_of IS NOT NULL;
+CREATE TABLE fulfillment_jobs (
+--- Page 22 ---
+CLEAN LAUNDRY  /  DATABASE DESIGN
+Page 22
+id INTEGER PRIMARY KEY, order_id INTEGER NOT NULL REFERENCES orders(id), kind TEXT NOT NULL
+CHECK(kind IN ('PICKUP','DELIVERY')),
+address_snapshot TEXT, contact_snapshot TEXT, planned_at TEXT, completed_at TEXT,
+status TEXT NOT NULL CHECK(status IN ('PENDING','IN_PROGRESS','COMPLETED','CANCELLED')),
+notes TEXT, UNIQUE(order_id,kind), CHECK(status <> 'COMPLETED' OR completed_at IS NOT NULL)
+);
+CREATE TABLE history_events (
+id INTEGER PRIMARY KEY, order_id INTEGER REFERENCES orders(id), entity_type TEXT NOT NULL, entity_id
+INTEGER,
+event_type TEXT NOT NULL, occurred_at TEXT NOT NULL, details_json TEXT NOT NULL
+);
+CREATE TABLE app_settings (key TEXT PRIMARY KEY, value_json TEXT NOT NULL, updated_at TEXT NOT NULL);
+CREATE TABLE backup_runs (
+id INTEGER PRIMARY KEY, kind TEXT NOT NULL CHECK(kind IN ('BACKUP','RESTORE')),
+started_at TEXT NOT NULL, finished_at TEXT, destination TEXT NOT NULL,
+result TEXT NOT NULL CHECK(result IN ('RUNNING','SUCCESS','FAILED')), message TEXT
+);
+CREATE INDEX customer_name ON customers(name);
+CREATE INDEX customer_mobile ON customers(mobile);
+CREATE INDEX rate_lookup ON service_rates(service_id,effective_from,effective_to);
+CREATE INDEX order_customer ON orders(customer_id,created_at);
+CREATE INDEX order_due ON orders(due_at);
+CREATE INDEX item_order ON order_items(order_id);
+CREATE INDEX task_queue ON order_tasks(task_type,status,due_at);
+CREATE INDEX storage_location_history ON storage_assignments(location_id,released_at);
+CREATE INDEX storage_package_history ON storage_assignments(package_id,assigned_at);
+CREATE INDEX payment_order ON payments(order_id,received_at);
+CREATE INDEX payment_date ON payments(received_at);
+CREATE INDEX bill_date ON bills(issued_at);
+CREATE INDEX history_order ON history_events(order_id,occurred_at);
+CREATE INDEX fulfillment_queue ON fulfillment_jobs(kind,status,planned_at);
+INSERT INTO storage_locations(kind,code,description) VALUES
+('FIXED','A1','A1'),('FIXED','A2','A2'),('FIXED','A3','A3'),('FIXED','A4','A4'),
+('FIXED','B1','B1'),('FIXED','B2','B2'),('FIXED','B3','B3'),('FIXED','B4','B4'),
+('FIXED','C1','C1'),('FIXED','C2','C2'),('FIXED','C3','C3'),('FIXED','C4','C4'),
+('FIXED','D1','D1'),('FIXED','D2','D2'),('FIXED','D3','D3'),('FIXED','D4','D4'),
+('FIXED','E1','E1'),('FIXED','E2','E2'),('FIXED','E3','E3'),('FIXED','E4','E4'),
+('FIXED','F1','F1'),('FIXED','F2','F2'),('FIXED','F3','F3'),('FIXED','F4','F4');

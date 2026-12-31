@@ -1,0 +1,407 @@
+--- Page 1 ---
+Clean Laundry SRS v1.0 | Draft for client review
+Page 1
+CLEAN LAUNDRY
+Software Requirements Specification (SRS)
+Version 1.0 | 18 December 2026
+Document status
+Initial draft  for client review
+Application
+Single-computer offline Windows application
+Target OS
+Windows 10 / Windows 11
+Proposed stack
+HTML, CSS, JavaScript, Java 21, Spring Boot, SQLite
+Prepared for: Clean Laundry, Nanded City, Pune
+--- Page 2 ---
+Clean Laundry SRS v1.0 | Draft for client review
+Page 2
+1. Document Purpose
+This Software Requirements Specification (SRS) defines Version 1 requirements for the Clean Laundry offline management and billing
+application. It is intended for the client, developer, testers and future maintainers.
+Clean Laundry is a real laundry business located in Nanded City, Pune. The application will replace paper registers and manual calculations
+with a local digital system. This is a commercial business system, not a college demonstration.
+2. Project Overview and Objectives
+The system will manage customers, orders, service items, garment processing, storage locations, bills, payments, pickup/delivery, order
+history and business reports on one Windows computer.
+ Reduce handwritten paperwork and manual bill calculations.
+ Create searchable customer profiles and retain order history.
+ Support multiple services and different units/rates within one order.
+ Track processing tasks separately for each order item/service.
+ Show due, overdue, pending and ready work.
+ Track fixed and overflow storage locations.
+ Generate PDF bills without requiring a printer.
+ Record payments and outstanding balances.
+ Provide daily, weekly, monthly and yearly business reports.
+ Protect records through local backup and restore.
+3. Scope
+3.1 Included in Version 1
+ Single-computer offline application for Windows 10/11.
+ HTML, CSS and JavaScript frontend; Java/Spring Boot backend; SQLite database.
+ Customer management, order creation and configurable service catalogue.
+ Per-item processing workflows and separate task queues.
+ Fixed A1F4 storage and unlimited custom storage locations.
+ PDF bill preview, save and reprint.
+ Manual cash/UPI payment recording and balance tracking.
+ Pickup/delivery information and statuses.
+ Order/customer history and financial reports.
+ Local backup and restore.
+ Printer-ready architecture; physical printer integration is optional/future.
+3.2 Excluded from Version 1
+ Cloud hosting and mandatory internet access.
+ Mobile app or remote mobile access.
+ Multiple-computer or multi-branch access.
+ Online payment gateway or automatic UPI reconciliation.
+ Customer online booking portal and automated SMS/WhatsApp notifications.
+ RFID/barcode automation, payroll and advanced accounting integrations.
+4. Stakeholders and Users
+Primary stakeholder: Clean Laundry owner/management. Primary users: owner or shop staff using the one shop computer. The exact
+number of staff users, login requirements and permission levels are open questions for client confirmation.
+--- Page 3 ---
+Clean Laundry SRS v1.0 | Draft for client review
+Page 3
+5. Technology and Deployment
+Layer
+Technology / requirement
+Operating system
+Windows 10 or Windows 11; exact edition and hardware to be verified.
+Frontend
+HTML5, CSS3, JavaScript.
+Backend
+Java 21 LTS with Spring Boot.
+Communication
+Local REST API over 127.0.0.1.
+Database
+SQLite with SQL, stored locally.
+Build
+Gradle.
+Bills
+PDF generation; no printer required.
+Printing
+Optional later integration with Windows printer drivers.
+Packaging
+Windows installer/launcher with compatible Java runtime.
+The backend should listen on 127.0.0.1 by default and must not be unnecessarily exposed to the local network. After installation, normal
+shop operations must not depend on external websites or cloud services.
+6. Functional Requirements
+FR-01 Application launch and offline operation
+ User can launch from a Windows shortcut/Start Menu.
+ Application starts its local backend and opens its interface in a browser or agreed desktop shell.
+ Core functions work without internet after installation and dependency bundling.
+ Clear error messages are shown if backend/database startup fails.
+FR-02 Customer management
+ Create a customer with automatic unique customer ID.
+ Customer name is required; mobile and address are optional unless owner changes the rule.
+ Search by name, mobile number or customer ID.
+ View previous orders, total orders, billed amount, payments and outstanding balance.
+ Warn about likely duplicate customer records.
+FR-03 Service catalogue and pricing
+ Add, edit, activate or deactivate services and rates.
+ Support units such as kg, piece, pair, set and custom amount.
+ Support fixed, starting (e.g. n250+) and manually entered rates.
+ Store a rate/description snapshot on each order item so future price changes do not alter old bills.
+ Maintain rate history/effective dates.
+ Allow separate washing, dry-cleaning, ironing, starching and other services.
+FR-04 Order creation
+ Create an order for a new or existing customer.
+ Generate a unique order number and record date/time.
+ One order can contain multiple items; each item has service, quantity, unit, rate, instructions and its own workflow.
+ Record expected handover date/time.
+ Support shop drop-off, home pickup, home delivery or both, as applicable.
+ Enter special instructions and garment descriptions.
+ Calculate line totals, discounts if enabled, billed total, amount paid and balance.
+ Save and reopen orders.
+FR-05 Processing workflow and queues
+Processing is item/service based, not one fixed status for the whole order. Workflow tasks are generated from configurable templates.
+ Initial task types: washing, dry cleaning, natural air drying, ironing/press, starching, folding, finishing/inspection and ready for handover.
+ Different services use different sequences; ironing-only must not be forced through washing/drying.
+ Each task stores status, planned start/due time, completion time, priority and notes.
+--- Page 4 ---
+Clean Laundry SRS v1.0 | Draft for client review
+Page 4
+ Provide separate pending queues for relevant task types.
+ Completing a task updates item progress and the relevant queue.
+ An order becomes Ready only when all required item tasks and checks are complete.
+ Retain task/status history.
+FR-06 Due dates and alerts
+ Every order has expected handover date/time.
+ Identify due-soon and overdue orders.
+ Task timing is configurable by service/task.
+ Shoe cleaning supports configurable 3648 hour natural air-drying duration as the initial business guideline.
+ Schedule/flag shoe drying early enough to allow the configured drying period.
+ Do not assume all services have identical turnaround times.
+ Show due alerts on dashboard and work queues.
+FR-07 Storage management
+ Provide 24 fixed slots: A1A4, B1B4, C1C4, D1D4, E1E4, F1F4.
+ Show fixed slots as available or occupied.
+ Prevent one exclusive slot being assigned to two active packages simultaneously.
+ If fixed slots are full, allow order saving with a custom location.
+ Custom location supports free-text descriptions such as Back Room  Rack 2  Shelf 3.
+ Allow one order/package to have multiple storage assignments.
+ Allow assign, change and release operations.
+ Retain old/new location and change timestamp in history.
+ Search by order number, customer or location.
+ Storage location is independent of processing status.
+FR-08 Billing and PDF
+ Every saved order has a bill/receipt record.
+ Bill shows business details, order/customer details, dates, item/service, quantity, unit, rate, line total, discount if any, total, payments and
+balance.
+ Preview and save PDF without a printer.
+ Reopen and regenerate/reprint previous bills using historical order/rate details.
+ Unique bill/order numbering.
+ Printer availability must not block order or bill creation.
+ Printer selection, paper size and test print can be added when printer support is implemented.
+FR-09 Payments
+ Manually record cash and UPI payments.
+ Support full, partial/advance and later balance payments.
+ Store amount, method, date/time and optional reference/note.
+ Calculate amount paid and outstanding balance.
+ Show billed amount separately from collected amount.
+ Payment corrections must be auditable; do not silently overwrite records.
+FR-10 Pickup and delivery
+ Record shop drop-off, home pickup, home delivery or both.
+ Store relevant address and contact details.
+ Store pickup/delivery date/time and optional delivery charge.
+ Track statuses such as Pickup Pending, Picked Up, Processing, Ready, Out for Delivery and Delivered.
+ Show orders requiring pickup or delivery.
+--- Page 5 ---
+Clean Laundry SRS v1.0 | Draft for client review
+Page 5
+FR-11 Handover and closure
+ Search order and view customer, items, tasks, storage, bill and balance.
+ Mark order as handed over/collected and record date/time.
+ Release only storage assignments for packages actually handed over.
+ Retain completed order history.
+FR-12 Dashboard and reports
+ Dashboard shows today's orders, pending, ready and overdue counts.
+ Show billed amount, collected amount and outstanding amount separately.
+ Provide daily, weekly, monthly, yearly and custom date-range reports.
+ Include order count, billed sales, collections, outstanding balance and service-wise totals.
+ Provide customer-wise history/spending.
+ Allow expense entry for indicative operating reports if included in approved scope.
+ Export reports to CSV or another agreed local format.
+FR-13 History and audit
+ Preserve order creation and status history.
+ Record important changes to items, rates, tasks, storage and payments.
+ Include event type and timestamp; user identity if accounts are implemented.
+ Completed orders and financial history cannot be permanently deleted through ordinary actions.
+FR-14 Backup and restore
+ Support manual and scheduled automatic backup.
+ Allow configurable local/external-drive backup destination.
+ Provide restore with confirmation and validation.
+ Report backup success/failure.
+ Test backup and restore before handover.
+ Use a safe SQLite backup method or controlled shutdown/checkpoint; do not assume copying a live database file is always safe.
+FR-15 Settings and future printer support
+ Configure business name, address, contact details, bill footer and INR currency.
+ Configure service rates and workflow timing.
+ Printer remains optional; no printer is required for PDF generation.
+ Architecture allows later integration with Windows thermal/A4 printers.
+7. Initial Service Catalogue
+Rates below come from the client's message and are initial configuration values. The owner must confirm all prices, units and exceptions
+before production use.
+Service
+Rate supplied
+Unit / rule
+Normal
+cleaning/washing
+n70
+kg
+Dry cleaning
+n70
+piece
+Ironing/press
+n15
+piece
+Bedsheets
+n100
+kg (confirm)
+Saree
+n250+
+per saree; according to saree
+Sweater
+n150
+piece
+Shoes
+n200
+pair (confirm shoe types)
+Blanket
+According to size
+custom/size-based
+The uploaded printed rate card contains additional categories and separate washing/ironing rates. It must be transcribed and checked with
+the owner. If the client's message and rate card conflict, the owner must decide the applicable rate. Do not silently merge conflicting prices.
+The catalogue must allow new services and rates without code changes.
+--- Page 6 ---
+Clean Laundry SRS v1.0 | Draft for client review
+Page 6
+8. Key Business Rules
+ BR-01: One customer can have many orders; guest/walk-in customer policy requires confirmation.
+ BR-02: One order can contain many items; each item can have its own workflow.
+ BR-03: Workflow tasks are generated from the selected service/template.
+ BR-04: Order is not ready until every required task is complete.
+ BR-05: Storage location is independent of processing status.
+ BR-06: Fixed slots are exclusive while occupied; custom locations are allowed when full.
+ BR-07: One order/package may use multiple locations.
+ BR-08: Historical bills retain original descriptions and rates.
+ BR-09: Billed, collected and outstanding amounts are separate.
+ BR-10: Printer is not required for PDF bill generation.
+ BR-11: Core records persist locally after restart.
+ BR-12: Handover releases storage only for packages actually handed over.
+9. Preliminary Data Requirements
+Table/entity
+Purpose
+customers
+Customer identity, name, optional mobile/address.
+orders
+Order header, customer, dates, fulfillment type, totals/status.
+order_items
+Garment/service line, quantity, unit, rate snapshot and instructions.
+services
+Service catalogue and default units.
+service_rates
+Rate history/effective dates/pricing rules.
+workflow_templates
+Reusable service-specific task sequences.
+order_tasks
+Tasks created for each order item.
+storage_locations
+Fixed A1F4 and custom locations.
+storage_assignmen
+ts
+Order/package-to-location assignments and history.
+payments
+Payment transactions and methods.
+deliveries
+Pickup/delivery details and status.
+order_history
+Order/workflow event history.
+expenses
+Optional business expenses.
+app_settings
+Business identity and application preferences.
+This is a preliminary entity list, not the final schema. Data types, primary/foreign keys, indexes, constraints, normalization and deletion rules
+belong in the separate Database Design Document.
+10. Non-Functional Requirements
+NFR-01 Offline operation
+Core features work without internet after installation; no cloud login or remote API is required for ordinary operations.
+NFR-02 Performance
+Common actions such as dashboard opening, customer search and order saving should normally complete within a few seconds on the
+target computer. Final thresholds must be verified on shop hardware.
+NFR-03 Reliability and integrity
+Use database transactions for related writes, validate inputs and handle unexpected shutdowns without knowingly leaving partial records.
+NFR-04 Usability
+Screens must be understandable to staff with basic computer skills. New order, search, pending work and bill preview must be easy to find.
+NFR-05 Security and privacy
+Store data locally, bind backend to loopback, use parameterized SQL, validate inputs and provide an agreed access-control method. Do not
+send customer data to external services.
+--- Page 7 ---
+Clean Laundry SRS v1.0 | Draft for client review
+Page 7
+NFR-06 Maintainability
+Separate frontend, backend, database access and business rules. Normal rate/workflow changes should not require code changes.
+NFR-07 Compatibility
+Test installer and application on the exact Windows edition and hardware at the shop.
+NFR-08 Recovery
+Backup frequency, retention and external destination must be agreed and restore must be tested.
+11. UI Requirements
+Use a clear desktop-oriented layout with navigation, readable tables and simple forms. Status must be shown by text as well as color.
+ Dashboard
+ New Order
+ All Orders
+ Pending Work / Task Queues
+ Ready for Handover
+ Customers
+ Storage Management
+ Billing / Payments
+ Pickup and Delivery
+ Reports
+ Services and Rates
+ Settings / Backup
+12. Acceptance Criteria and Test Scenarios
+Version 1 is accepted only after these scenarios pass on the target Windows computer:
+ Create/search a customer and reopen their history.
+ Create a multi-service order and verify units, line totals and grand total.
+ Verify ironing-only does not generate washing/drying tasks.
+ Verify wash-and-iron generates its configured sequence.
+ Verify shoe task supports configured 3648 hour natural drying.
+ Verify order is not ready until all required tasks are complete.
+ Fill all 24 fixed slots and assign another order to a custom location.
+ Assign one order to multiple locations and retrieve all locations in order lookup.
+ Change location and verify assignment history.
+ Generate and save a PDF with no printer installed.
+ Change a rate and verify old bill is unchanged.
+ Record partial payment and verify outstanding balance.
+ View reports and distinguish billed from collected amount.
+ Hand over order and release appropriate storage.
+ Restart app and verify data persists.
+ Create backup and successfully restore in test environment.
+ Run core operations with internet disconnected.
+13. Assumptions and Constraints
+ Version 1 is for one Windows computer at Clean Laundry.
+ Client supplies the computer and local storage.
+ Owner confirms final service catalogue, units, rates and urgent-service charges.
+ Owner confirms actual processing sequences and turnaround times.
+--- Page 8 ---
+Clean Laundry SRS v1.0 | Draft for client review
+Page 8
+ Number of staff users and login/permission requirements are not yet confirmed.
+ Payment timing and garment-level versus grouped tracking are not yet confirmed.
+ Printer purchase is not required; PDF bills are required.
+ Mobile access, multi-computer use and cloud sync are future enhancements.
+14. Open Questions for Client Approval
+ID
+Question / decision to confirm
+OQ-01
+Will one person or multiple staff share the computer? Are separate logins needed?
+OQ-02
+Are payments collected at order, at collection, or as advance plus balance?
+OQ-03
+Track every garment individually, or group same-type garments/services as one line?
+OQ-04
+Confirm complete rate card, Marathi item names, units and current prices.
+OQ-05
+Confirm exact processing routes for each service, including starching, press, folding and inspection.
+OQ-06
+Confirm turnaround times for washing, dry cleaning, ironing, blankets, sarees and other services.
+OQ-07
+Are delivery charges fixed, distance-based or manually entered?
+OQ-08
+Confirm business address, phone and receipt footer.
+OQ-09
+Are discounts, credit customers, cancellations and refunds needed in V1?
+OQ-10
+Confirm shop computer's Windows edition, RAM, storage and available backup device.
+These questions do not prevent initial architecture planning, but answers are required before finalizing detailed screens, pricing rules and
+acceptance tests.
+15. Future Enhancements (Outside V1)
+ Mobile-friendly staff application or mobile browser access.
+ Secure multi-device access through a central server.
+ Customer order status tracking and online booking.
+ Notifications by SMS/WhatsApp/email.
+ Integrated UPI/payment gateway.
+ Thermal/A4 printer integration and automatic printing.
+ Barcode/QR tags for laundry bags/packages.
+ Multiple branches or multiple laundry businesses.
+ Cloud backup and synchronization.
+16. Project Deliverables
+ Approved SRS.
+ Database Design Document and ER diagram.
+ UI/UX screen designs.
+ Application source code and build instructions.
+ SQLite schema and migration scripts.
+ Windows installer and deployment instructions.
+ Test plan and test results.
+ Shop staff user guide.
+ Backup and restore instructions.
+17. Approval
+This SRS is the Version 1 requirements baseline for planning. Open questions must be confirmed before the relevant features are finalized.
+Role
+Name / signature
+Date
+Client / Clean
+Laundry owner
+____________________________
+____________
+Developer
+____________________________
+____________

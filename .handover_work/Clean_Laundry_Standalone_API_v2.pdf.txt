@@ -1,0 +1,1648 @@
+--- Page 1 ---
+CLEAN LAUNDRY  /  API CONTRACT
+PROPOSED  /  v2.0
+Standalone implementation reference
+1
+STANDALONE API CONTRACT / 01
+Clean Laundry | API contract
+API v2.0 / PROPOSED IMPLEMENTATION BASELINE
+Standalone reference for backend, frontend, database and test developers. It defines the local HTTP interface,
+data types, state transitions, persistence rules and acceptance tests for the Clean Laundry application.
+System boundary
+One Windows 10/11 shop computer. Java 21, Spring Boot, Gradle and SQLite. The application serves a local
+HTML/CSS/JavaScript interface and REST API on the same origin. Bind to 127.0.0.1; configure the port locally.
+Core operations work offline. PDF bills require no printer.
+Authority and scope
+UI/UX Integration Specification v2.0 replaces the earlier UI specification. Business scope and proposed SQLite
+relationships follow the supplied project brief, SRS, architecture and database documentation. This contract
+resolves integration details where those documents leave shapes open. Review proposed choices before
+implementation.
+Included: customers, services and rates, workflow templates, orders and bills, tasks, packages and storage,
+manual payments, pickup/delivery, handover, reports, settings and local backup/restore.
+Note. Outside v1: online booking, mobile apps, multi-computer synchronization, automatic UPI, notifications, cloud
+services and printer integration. Staff accounts and permissions remain undecided.
+--- Page 2 ---
+CLEAN LAUNDRY  /  API CONTRACT
+PROPOSED  /  v2.0
+Standalone implementation reference
+2
+STANDALONE API CONTRACT / 02
+Reading guide and conventions
+Area
+Coverage
+HTTP contract
+Routes, query parameters, request bodies and response types
+Data dictionary
+Field types, required writes, nulls and enum values
+Business behavior
+Calculations, transitions, concurrency and history
+Persistence
+SQLite tables, relationships and invariants
+Integration
+Screen bindings, response examples and test cases
+Notation
+A field marked ! is required in a write. A field marked ? accepts null and may be omitted in a write. Unmarked
+response fields are always returned, including null where permitted. Type[] means a JSON array. IDs are
+positive JSON integers. All property names are camelCase.
+Wire primitives
+Property
+Type
+Meaning / rule
+id
+integer
+Positive internal ID. Public codes and numbers are separate
+strings.
+money
+integer
+Nonnegative INR paise. 7000 means INR 70.00.
+signedMoney
+integer
+Signed paise only where explicitly specified.
+decimalString
+string
+Positive decimal quantity with up to 3 fractional digits.
+timestamp
+string
+ISO 8601 with offset on input; UTC with milliseconds on
+output.
+localDate
+string
+YYYY-MM-DD in configured shop timezone.
+Note. Use decimal or checked integer arithmetic. Reject values outside the supported range. Display timestamps in shop
+time, proposed Asia/Kolkata.
+--- Page 3 ---
+CLEAN LAUNDRY  /  API CONTRACT
+PROPOSED  /  v2.0
+Standalone implementation reference
+3
+STANDALONE API CONTRACT / 03
+HTTP, paging and errors
+All routes are relative to the local origin. JSON requests and responses use application/json. PDF and CSV use
+application/pdf and text/csv. No database access from the browser.
+Shared response types
+Property
+Type
+Meaning / rule
+Page
+object
+items: T[], page: integer, size: integer, totalElements: integer.
+ApiError
+object
+code: string, message: string, fieldErrors?: map of request
+paths to strings.
+Page inputs
+query
+page defaults to 0, size defaults to 25, size range 1-100.
+Negative values are invalid.
+{
+  "code": "VALIDATION_ERROR",
+  "message": "Check the highlighted fields",
+  "fieldErrors": {"items[0].quantity": "Must be positive"}
+}
+Status
+Behavior
+200 / 201
+200 for reads and actions, 201 for new resources. An identical successful create retry returns
+the original result.
+400
+VALIDATION_ERROR for invalid input. Preserve entered values.
+404
+NOT_FOUND for missing ID. Show a link back to the list.
+409
+STALE_VERSION, QUOTE_CHANGED, STATE_CONFLICT or REQUEST_KEY_CONFLICT. Reload or
+review before retrying.
+500
+INTERNAL_ERROR for unexpected failure. Show a general message; log details locally.
+Note. Proposed error code names and default page size are API decisions. fieldErrors uses paths such as items[0].quantity.
+Unmapped messages appear in a banner.
+--- Page 4 ---
+CLEAN LAUNDRY  /  API CONTRACT
+PROPOSED  /  v2.0
+Standalone implementation reference
+4
+STANDALONE API CONTRACT / 04
+Enumerations
+Allowed values
+Property
+Type
+Meaning / rule
+Unit
+enum
+KG, PIECE, PAIR, SET, CUSTOM
+PricingMode
+enum
+FIXED, STARTING, MANUAL
+FulfillmentType
+enum
+SHOP, PICKUP, DELIVERY, BOTH
+JobKind
+enum
+PICKUP, DELIVERY
+Progress
+enum
+PENDING, IN_PROGRESS, READY, HANDED_OVER
+DueIndicator
+enum
+NORMAL, DUE_SOON, OVERDUE
+PaymentStatus
+enum
+UNPAID, PARTIAL, PAID
+PaymentMethod
+enum
+CASH, UPI
+TaskStatus
+enum
+PENDING, IN_PROGRESS, COMPLETED, SKIPPED
+JobStatus
+enum
+PENDING, IN_PROGRESS, COMPLETED, CANCELLED
+LocationKind
+enum
+FIXED, CUSTOM
+TaskType
+enum
+WASHING, DRY_CLEANING, NATURAL_DRYING, PRESSING,
+STARCHING, FOLDING, INSPECTION, READY_CHECK
+AdjustmentKind
+enum
+DISCOUNT, PICKUP_CHARGE, DELIVERY_CHARGE, TAX,
+OTHER
+ReportGroup
+enum
+DAY, WEEK, MONTH, YEAR, SERVICE, CUSTOMER
+BackupKind / Result
+enum
+BACKUP or RESTORE / RUNNING, SUCCESS, FAILED
+Note. Only approved policies may enable adjustments, reversals, cancellation, credit or partial handover. Enumerations
+describe representable values and do not imply every transition is enabled.
+--- Page 5 ---
+CLEAN LAUNDRY  /  API CONTRACT
+PROPOSED  /  v2.0
+Standalone implementation reference
+5
+STANDALONE API CONTRACT / 05
+Customers | HTTP endpoints
+Method and path
+Input → success response
+GET /api/customers
+q?, page, size → Page<CustomerSummary>
+POST /api/customers
+CustomerWrite → CustomerDetail, 201
+GET /api/customers/{id}
+ID → CustomerDetail
+PUT /api/customers/{id}
+CustomerWrite → CustomerDetail, 200
+GET /api/customers/{id}/history
+page, size → CustomerHistory
+CustomerWrite
+Property
+Type
+Meaning / rule
+name!
+string
+Trimmed, nonblank display name.
+mobile?
+string
+Preserve leading zeroes and country prefix.
+address?
+string
+Optional address.
+notes?
+string
+Optional staff note.
+Search matches name, mobile or customerCode. Show likely duplicates as warnings with Open existing or
+Continue creating. Shared mobile numbers are valid. A named customer is required for orders until guest
+policy is approved.
+PUT replaces editable fields. Omitted optional fields become null. Creation assigns the public customerCode
+and timestamps. History contains order summaries and customer totals.
+--- Page 6 ---
+CLEAN LAUNDRY  /  API CONTRACT
+PROPOSED  /  v2.0
+Standalone implementation reference
+6
+STANDALONE API CONTRACT / 06
+Customers | Read models
+CustomerSummary
+Property
+Type
+Meaning / rule
+id
+id
+Internal identifier.
+customerCode
+string
+Unique public code, generated by backend.
+name
+string
+Display name.
+mobile
+string?
+Optional text.
+CustomerDetail
+Property
+Type
+Meaning / rule
+CustomerSummary fields
+object
+All summary fields.
+address / notes
+string?
+Optional contact and staff information.
+createdAt / updatedAt
+timestamp
+Backend-managed times.
+CustomerHistory
+Property
+Type
+Meaning / rule
+orders
+Page<OrderSummary
+>
+Newest first, scoped to the customer.
+billedPaise
+money
+Sum of issued bill totals.
+paidPaise
+signedMoney
+Sum of signed payment entries.
+outstandingPaise
+money
+Billed less paid under the proposed no-credit policy.
+Note. CustomerHistory is an explicit proposed wrapper. Frontend C01/C02 returns a newly created customer ID to the
+in-progress order draft.
+--- Page 7 ---
+CLEAN LAUNDRY  /  API CONTRACT
+PROPOSED  /  v2.0
+Standalone implementation reference
+7
+STANDALONE API CONTRACT / 07
+Catalogue | HTTP endpoints
+Method and path
+Input → success response
+GET /api/services
+active? boolean, at? timestamp → ServiceDetail[]
+POST /api/services
+ServiceWrite → ServiceDetail, 201
+PUT /api/services/{id}
+ServiceWrite → ServiceDetail, 200
+GET /api/services/{id}/rates
+page, size → Page<RateDetail> (proposed history route)
+POST /api/services/{id}/rates
+RateWrite → RateDetail, 201
+GET /api/services/{id}/workflow
+ID → active WorkflowTemplate, 404 if absent
+PUT /api/services/{id}/workflow
+WorkflowWrite → new WorkflowTemplate, 200
+ServiceWrite
+Property
+Type
+Meaning / rule
+code! / name!
+string
+Unique stable code and nonblank display name.
+nameMr?
+string
+Marathi display name.
+defaultUnit!
+Unit
+Pricing unit for new order lines.
+pricingMode!
+PricingMode
+FIXED, STARTING or MANUAL.
+active!
+boolean
+Selectable for new work.
+notes?
+string
+Optional staff note.
+Note. Deactivate used services instead of deleting them. Publish a reviewed workflow and establish valid pricing before
+allowing a service in a new order.
+--- Page 8 ---
+CLEAN LAUNDRY  /  API CONTRACT
+PROPOSED  /  v2.0
+Standalone implementation reference
+8
+STANDALONE API CONTRACT / 08
+Catalogue | Rates and workflows
+ServiceDetail
+Property
+Type
+Meaning / rule
+ServiceWrite fields
+object
+All service metadata.
+id
+id
+Service identifier.
+currentRate
+RateDetail?
+Rate effective at requested at time or now.
+workflowVersion
+integer?
+Active template version.
+RateWrite / RateDetail
+Property
+Type
+Meaning / rule
+ratePaise!
+money
+Rate per unit.
+effectiveFrom!
+timestamp
+Inclusive start.
+effectiveTo?
+timestamp
+Exclusive end, after start.
+notes?
+string
+Write-only optional note.
+id
+id
+RateDetail identifier.
+WorkflowWrite / WorkflowTemplate
+Property
+Type
+Meaning / rule
+steps!
+WorkflowStep[]
+Nonempty, at least one required step.
+sequenceNo!
+integer
+Positive and unique within template.
+taskType!
+TaskType
+Application-controlled code.
+required!
+boolean
+Required steps cannot be skipped.
+durationMinutes?
+integer
+Nonnegative duration or null.
+id / serviceId
+id
+Template response identifiers.
+version
+integer
+Positive published version.
+active
+boolean
+Whether this version is current.
+createdAt
+timestamp
+Template creation time.
+Reject overlapping rate intervals. Close an open-ended predecessor when inserting its replacement. Publish
+and deactivate the previous workflow atomically. Existing orders retain copied steps.
+--- Page 9 ---
+CLEAN LAUNDRY  /  API CONTRACT
+PROPOSED  /  v2.0
+Standalone implementation reference
+9
+STANDALONE API CONTRACT / 09
+Orders | HTTP endpoints
+Method and path
+Input → success response
+POST /api/orders/quote
+OrderDraft → OrderQuote, 200; no writes
+POST /api/orders
+OrderCreate → OrderDetail, 201
+GET /api/orders
+q?, from?, to?, progress?, paymentStatus?, page, size →
+Page<OrderSummary>
+GET /api/orders/{id}
+ID → OrderDetail
+GET /api/orders/{id}/bill.pdf
+ID → application/pdf bytes
+q searches order number and customer name/code. from and to are offset timestamps on createdAt, inclusive
+and exclusive respectively. Sort createdAt descending, then ID descending. Ready list uses progress=READY.
+Quote validates the draft and computes rates and totals. Save sends the unchanged draft plus requestKey and
+quoteFingerprint. A changed price returns 409 QUOTE_CHANGED with a fresh quote. Repeated same-key
+same-body saves return the existing order.
+Note. A quote reserves no order number. All bill, order, task and fulfillment writes occur in one transaction. The server
+assigns IDs and numbers.
+--- Page 10 ---
+CLEAN LAUNDRY  /  API CONTRACT
+PROPOSED  /  v2.0
+Standalone implementation reference
+10
+STANDALONE API CONTRACT / 10
+Orders | Write data dictionary
+OrderDraft
+Property
+Type
+Meaning / rule
+customerId!
+id
+Existing named customer.
+dueAt!
+timestamp
+Required expected handover time.
+fulfillmentType!
+FulfillmentType
+SHOP, PICKUP, DELIVERY or BOTH.
+notes?
+string
+Order-level instructions.
+items!
+ItemDraft[]
+At least one line.
+fulfillment!
+FulfillmentWrite[]
+Empty for SHOP; matching kinds otherwise.
+ItemDraft
+Property
+Type
+Meaning / rule
+serviceId!
+id
+Active service with a published workflow.
+description!
+string
+Nonblank human-readable item description.
+quantity!
+decimalString
+Positive, up to 3 fractional digits.
+unit!
+Unit
+Must match approved service unit.
+appliedRatePaise?
+money
+Required for approved STARTING/MANUAL; omit for FIXED.
+instructions?
+string
+Optional item note.
+OrderCreate
+Property
+Type
+Meaning / rule
+OrderDraft fields
+object
+All draft fields.
+requestKey!
+string
+Unique client-generated retry key.
+quoteFingerprint!
+string
+Opaque value returned by quote for this draft.
+--- Page 11 ---
+CLEAN LAUNDRY  /  API CONTRACT
+PROPOSED  /  v2.0
+Standalone implementation reference
+11
+STANDALONE API CONTRACT / 11
+Orders | Quote and detail models
+OrderQuote
+Property
+Type
+Meaning / rule
+items
+QuotedItem[]
+serviceId: id, quantity: decimalString, unit: Unit, ratePaise:
+money, lineTotalPaise: money.
+subtotalPaise
+money
+Sum of rounded line amounts.
+adjustments
+Adjustment[]
+Approved signed adjustments, usually empty.
+totalPaise
+money
+Subtotal plus adjustments.
+quoteFingerprint
+string
+Opaque server-generated fingerprint of priced draft.
+OrderSummary
+Property
+Type
+Meaning / rule
+id / customerId
+id
+Order and customer identifiers.
+orderNumber /
+customerName
+string
+Public order number and customer display name.
+createdAt / dueAt
+timestamp
+Creation and expected handover times.
+progress
+Progress
+Derived from required tasks and handovers.
+dueIndicator
+DueIndicator
+Derived from current time and dueAt.
+totalPaise / paidPaise /
+outstandingPaise
+money
+Bill total, valid signed receipts, remaining balance.
+paymentStatus
+PaymentStatus
+Derived independently from processing.
+OrderDetail extends OrderSummary with version, fulfillmentType, notes, items, bill, packages, payments,
+fulfillmentJobs and history. version is a positive integer. notes is nullable; collections are arrays.
+--- Page 12 ---
+CLEAN LAUNDRY  /  API CONTRACT
+PROPOSED  /  v2.0
+Standalone implementation reference
+12
+STANDALONE API CONTRACT / 12
+Orders | Nested read models
+OrderItem
+Property
+Type
+Meaning / rule
+id / serviceId
+id
+Saved line and service identifiers.
+description
+string
+Snapshot at order creation.
+unit / quantity
+Unit / decimalString
+Saved unit and quantity.
+ratePaise / lineTotalPaise
+money
+Applied rate and rounded total.
+instructions
+string?
+Optional note.
+tasks
+Task[]
+Copied workflow tasks in sequence order.
+Bill / Adjustment
+Property
+Type
+Meaning / rule
+id / billNumber
+id / string
+Bill identifier and public number.
+issuedAt
+timestamp
+Issue time.
+subtotalPaise / totalPaise
+money
+Immutable issued values.
+adjustments
+Adjustment[]
+Each: kind: AdjustmentKind, amountPaise: signedMoney,
+description: string.
+HistoryEvent
+Property
+Type
+Meaning / rule
+id
+id
+Event identifier.
+entityType
+string
+Entity category, e.g. ORDER or PAYMENT.
+entityId
+id?
+Referenced entity if applicable.
+eventType
+string
+Event name, e.g. ORDER_CREATED.
+occurredAt
+timestamp
+Backend event time.
+details
+object
+Structured event details with old/new values where relevant.
+Note. Bill PDF uses stored business, customer and line snapshots. Current payment information, if shown, is labeled with its
+as-of time.
+--- Page 13 ---
+CLEAN LAUNDRY  /  API CONTRACT
+PROPOSED  /  v2.0
+Standalone implementation reference
+13
+STANDALONE API CONTRACT / 13
+Tasks | Queue and actions
+Method and path
+Input → success response
+GET /api/tasks
+taskType?, status?, dueBefore?, page, size →
+Page<TaskQueueEntry>
+POST /api/tasks/{id}/start
+{expectedVersion} → TaskActionResult
+POST /api/tasks/{id}/complete
+{expectedVersion, notes?} → TaskActionResult
+POST /api/tasks/{id}/skip
+{expectedVersion, reason} → TaskActionResult
+Task
+Property
+Type
+Meaning / rule
+id / sequenceNo
+id / integer
+Task ID and positive sequence.
+taskType / required
+TaskType / boolean
+Type and required flag.
+status
+TaskStatus
+Current state.
+plannedStart / dueAt
+timestamp?
+Scheduled times if configured.
+startedAt / completedAt
+timestamp?
+Actual times.
+notes
+string?
+Optional work note.
+TaskQueueEntry extends Task with orderId, orderNumber, orderItemId, itemDescription, dueIndicator and
+expectedVersion. TaskActionResult = {task: Task, order: OrderSummary}. Sort due time ascending, null times
+last. Show blocked tasks only with a clear blocked label.
+Note. All actions return 200 on success. Start requires PENDING and completed earlier required steps. Complete requires
+IN_PROGRESS and elapsed duration. Skip requires an optional task and reason.
+--- Page 14 ---
+CLEAN LAUNDRY  /  API CONTRACT
+PROPOSED  /  v2.0
+Standalone implementation reference
+14
+STANDALONE API CONTRACT / 14
+Storage | Packages and locations
+Method and path
+Input → success response
+POST /api/orders/{id}/packages
+PackageWrite → PackageDetail, 201
+GET /api/storage
+q? → Location[]
+POST /api/storage/locations
+{description} → Location, 201
+POST /api/storage/assignments
+{packageId, locationId, expectedVersion} → Assignment, 201
+POST /api/storage/assignments/{id}/move
+{locationId, expectedVersion} → new Assignment, 201
+POST /api/storage/assignments/{id}/release
+{reason, expectedVersion} → released Assignment, 200
+GET /api/packages/{id}/storage-history
+ID → AssignmentHistoryEntry[]
+POST /api/packages/{id}/handover
+{handedOverAt, expectedVersion} → HandoverResult, 200
+Search q matches order, customer or location. Return all 24 fixed slots with occupancy, plus matching custom
+locations. The grid uses A1-A4 through F1-F4. Fixed slots are exclusive; custom locations can be shared.
+Note. Resolve the parent order for every mutation and check expectedVersion. Custom location creation has no order
+version. A move releases the old assignment and inserts a linked new assignment atomically.
+--- Page 15 ---
+CLEAN LAUNDRY  /  API CONTRACT
+PROPOSED  /  v2.0
+Standalone implementation reference
+15
+STANDALONE API CONTRACT / 15
+Storage | Data dictionary
+PackageWrite / Allocation
+Property
+Type
+Meaning / rule
+packageLabel!
+string
+Nonblank, unique within order.
+items!
+Allocation[]
+At least one item allocation.
+orderItemId!
+id
+Item belonging to the same order.
+quantity!
+decimalString
+Positive quantity in original item unit and scale.
+expectedVersion!
+integer
+Latest parent order version.
+PackageDetail
+Property
+Type
+Meaning / rule
+id / orderId
+id
+Package and parent order.
+packageLabel
+string
+Physical bundle label.
+items
+Allocation[]
+Allocated quantities.
+handedOverAt
+timestamp?
+Actual handover time.
+activeAssignments
+Assignment[]
+Unreleased locations.
+Location / Assignment
+Property
+Type
+Meaning / rule
+Location
+object
+id, kind: LocationKind, code: string?, description: string,
+occupied: boolean, activeAssignments: Assignment[].
+Assignment
+object
+id, packageId, locationId, assignedAt: timestamp, releasedAt:
+timestamp?, previousAssignmentId: id? .
+History entry
+object
+Assignment fields plus locationDescription: string.
+HandoverResult
+object
+{package: PackageDetail, order: OrderSummary}.
+Note. History entries add locationDescription as a proposed response field. Reject allocations exceeding the ordered
+quantity or linking another order’s item.
+--- Page 16 ---
+CLEAN LAUNDRY  /  API CONTRACT
+PROPOSED  /  v2.0
+Standalone implementation reference
+16
+STANDALONE API CONTRACT / 16
+Payments and fulfillment | Routes
+Method and path
+Input → success response
+GET /api/orders/{id}/payments
+ID → {payments: Payment[], balance: Balance}
+POST /api/orders/{id}/payments
+PaymentWrite → {payment: Payment, balance: Balance}, 201
+POST /api/payments/{id}/reverse
+{reason, requestKey, expectedVersion} → payment and balance,
+201; approval required
+GET /api/fulfillment
+kind?, status?, from?, to? → JobQueueEntry[]
+POST /api/orders/{id}/fulfillment
+FulfillmentWrite + expectedVersion → Job, 201
+POST /api/fulfillment/{id}/transition
+{status, completedAt?, notes?, expectedVersion} → Job, 200
+Fulfillment date filters apply to plannedAt with inclusive from and exclusive to offset timestamps. Return one
+job per kind per order. Reject duplicate kind or a kind inconsistent with fulfillmentType.
+Record cash or UPI manually. A receipt must be positive and cannot exceed outstanding under the proposed
+policy. Reversal is a separate full negative entry only after approval; never overwrite a receipt.
+--- Page 17 ---
+CLEAN LAUNDRY  /  API CONTRACT
+PROPOSED  /  v2.0
+Standalone implementation reference
+17
+STANDALONE API CONTRACT / 17
+Payments | Data dictionary
+PaymentWrite
+Property
+Type
+Meaning / rule
+amountPaise!
+money
+Positive amount in paise.
+method!
+PaymentMethod
+CASH or UPI.
+receivedAt!
+timestamp
+Actual receipt time.
+reference? / note?
+string
+Optional reference and note.
+requestKey!
+string
+Client-generated unique retry key.
+expectedVersion!
+integer
+Latest parent order version.
+Payment / Balance
+Property
+Type
+Meaning / rule
+Payment.id
+id
+Receipt identifier.
+Payment.amountPaise
+signedMoney
+Positive receipt or approved negative reversal.
+Payment.method
+PaymentMethod
+Recorded method.
+receivedAt / recordedAt
+timestamp
+Receipt time and backend recording time.
+reference / note
+string?
+Optional text.
+correctionOf
+id?
+Original receipt ID for a reversal.
+totalPaise / paidPaise
+money
+Bill total and sum of valid receipts.
+outstandingPaise
+money
+Total less paid.
+paymentStatus
+PaymentStatus
+UNPAID, PARTIAL or PAID.
+Note. A zero-total bill is PAID. Validate and insert a receipt in one transaction. Check existing requestKey before
+expectedVersion so an identical retry can succeed.
+--- Page 18 ---
+CLEAN LAUNDRY  /  API CONTRACT
+PROPOSED  /  v2.0
+Standalone implementation reference
+18
+STANDALONE API CONTRACT / 18
+Fulfillment | Data dictionary
+FulfillmentWrite
+Property
+Type
+Meaning / rule
+kind!
+JobKind
+PICKUP or DELIVERY.
+address? / contact?
+string
+Nullable in the wire contract. Requiredness depends on
+approved shop policy.
+plannedAt?
+timestamp
+Nullable until planned; date filters exclude null times.
+notes?
+string
+Optional instructions.
+Job
+Property
+Type
+Meaning / rule
+id / orderId
+id
+Job and parent order.
+kind
+JobKind
+PICKUP or DELIVERY.
+address / contact
+string?
+Snapshot of job contact details.
+plannedAt / completedAt
+timestamp?
+Planned and actual times.
+status
+JobStatus
+Current job state.
+notes
+string?
+Optional note.
+JobQueueEntry extends Job with orderNumber and expectedVersion. A pickup or delivery in COMPLETED can
+be labeled Picked Up or Delivered. Completion requires completedAt. Job completion never automatically
+hands over packages.
+Note. SHOP has no jobs, PICKUP one pickup, DELIVERY one delivery, BOTH one of each. Cancellation and delivery charges
+remain disabled until approved.
+--- Page 19 ---
+CLEAN LAUNDRY  /  API CONTRACT
+PROPOSED  /  v2.0
+Standalone implementation reference
+19
+STANDALONE API CONTRACT / 19
+Dashboard and reporting
+Method and path
+Input → success response
+GET /api/dashboard
+No input → Dashboard
+GET /api/reports
+from, to, groupBy → Report
+GET /api/reports/export.csv
+Same filters → text/csv
+Report
+Property
+Type
+Meaning / rule
+from / to
+localDate
+Inclusive start, exclusive end.
+currency
+string
+INR.
+billedPaise
+money
+Bills issued in the range.
+collectedPaise
+signedMoney
+Signed payments received in the range.
+outstandingAsOfPaise
+signedMoney
+Balance at exclusive end cutoff.
+orderCount
+integer
+Orders billed in range.
+rows
+ReportRow[]
+Grouped measures.
+ReportRow: key: string, billedPaise: money?, collectedPaise: signedMoney?, outstandingAsOfPaise:
+signedMoney?, orderCount: integer?. Use stable IDs for service/customer keys and local period keys for time
+groups.
+Billed uses bill issuedAt; collections use payment receivedAt. Outstanding includes bills issued before cutoff
+less payments for those orders before cutoff. Service rows use bill lines and show no collections or outstanding
+without an allocation policy. CSV matches the applied screen range.
+Note. Dashboard proposed shape: today: localDate, refreshedAt: timestamp, counts: {todayOrders, pending, ready,
+overdue, dueSoon}, financials: {billedPaise, collectedPaise, outstandingAsOfPaise}, fulfillmentReminders: JobQueueEntry[].
+--- Page 20 ---
+CLEAN LAUNDRY  /  API CONTRACT
+PROPOSED  /  v2.0
+Standalone implementation reference
+20
+STANDALONE API CONTRACT / 20
+Settings and backup
+Method and path
+Input → success response
+GET /api/settings
+No input → Settings
+PUT /api/settings
+Settings → saved Settings, 200
+GET /api/backups
+No input → BackupRun[]
+POST /api/backups
+No body → BackupRun, 201
+POST /api/backups/restore
+{backupId, confirmed:true} → BackupRun after controlled restart
+Settings
+Property
+Type
+Meaning / rule
+business
+object
+name: string, address?, phone?, taxDetails?, footer?: string.
+locale
+object
+timeZone: string, currency: INR.
+numbering
+object?
+Approved customer/order/bill formats and period.
+workflow
+object
+dueSoonMinutes: nonnegative integer.
+backup
+object?
+destination: string, schedule and retention once approved.
+BackupRun
+Property
+Type
+Meaning / rule
+id / kind
+id / enum
+Run identifier; BACKUP or RESTORE.
+startedAt / finishedAt
+timestamp /
+timestamp?
+Run times.
+destination
+string
+Local backup destination.
+result / message
+enum / string?
+RUNNING, SUCCESS or FAILED; optional message.
+Note. Exact numbering and backup schedule fields remain approval-dependent. Require business name before billing.
+Keep those editors disabled until their schemas are agreed. Restore requires a successful backup ID and explicit
+confirmation.
+--- Page 21 ---
+CLEAN LAUNDRY  /  API CONTRACT
+PROPOSED  /  v2.0
+Standalone implementation reference
+21
+STANDALONE API CONTRACT / 21
+Workflow and order state rules
+Action / state
+Rule
+PENDING → IN_PROGRESS
+Start an eligible task after all earlier required tasks are complete.
+IN_PROGRESS → COMPLETED
+Set completedAt. Respect configured timed drying. No early completion
+without an approved exception.
+Optional → SKIPPED
+Require reason. Required tasks cannot be skipped.
+Order → READY
+All required item tasks completed. Payment and storage do not change
+readiness.
+READY → HANDED_OVER
+All ordered quantities accounted for and packages handed over. Partial
+handover disabled until approved.
+Job PENDING → IN_PROGRESS →
+COMPLETED
+Completion requires actual completedAt. Cancellation needs approval.
+Completed task
+Read-only until a correction policy is approved.
+Derive PENDING when work has not started, IN_PROGRESS when work has started and required tasks remain,
+READY when required tasks are complete and packages remain, HANDED_OVER when all quantities are
+handed over. Completed optional tasks do not block readiness.
+Schedule timed tasks backwards from dueAt. Shoes use a configurable 36-48 hour natural drying guideline.
+Flag infeasible schedules. DUE_SOON uses dueSoonMinutes; OVERDUE means past due and not handed over.
+--- Page 22 ---
+CLEAN LAUNDRY  /  API CONTRACT
+PROPOSED  /  v2.0
+Standalone implementation reference
+22
+STANDALONE API CONTRACT / 22
+Pricing, billing and concurrency
+Resolve the effective rate at order creation time. FIXED uses the catalogue rate. STARTING and MANUAL
+require an explicit approved appliedRatePaise. Do not infer a minimum rule from a starting price until
+approved. PIECE, PAIR and SET use whole quantities under the proposed policy.
+Store quantity as quantity_scaled / 10^quantity_scale, scale 0-3. Calculate each line as round(quantity_scaled ×
+rate_paise / 10^quantity_scale). Proposed rounding is half-up to paise per line. Sum rounded lines, then
+approved signed adjustments. Reject negative totals and overflow.
+Example: 2.5 kg × 7000 = 17500 paise. Four pieces × 1500 = 6000 paise. Total 23500. Receipt 10000 leaves
+13500 outstanding and PARTIAL. A further 13500 makes PAID.
+Version and retry contract
+Every existing-order mutation includes expectedVersion from the latest OrderDetail, including child actions.
+Check and increment atomically. A mismatch returns 409 STALE_VERSION. Catalogue, customer, settings and
+backup actions have no order version.
+For order creation and payment/reversal, persist requestKey and normalized request hash. Check a prior key
+before version checks. Same key and payload returns the original result; changed payload returns 409
+REQUEST_KEY_CONFLICT. After an unknown outcome retry the same body and key.
+--- Page 23 ---
+CLEAN LAUNDRY  /  API CONTRACT
+PROPOSED  /  v2.0
+Standalone implementation reference
+23
+STANDALONE API CONTRACT / 23
+SQLite | Core entity map
+Table
+Key columns and constraints
+customers
+id PK, customer_code unique, name required, mobile/address/notes nullable,
+created_at, updated_at.
+services
+id PK, code unique, name, name_mr, default_unit, pricing_mode, active, notes,
+timestamps.
+service_rates
+id PK, service_id FK, rate_paise, effective_from, effective_to nullable, notes, created_at.
+No overlapping intervals per service.
+workflow_templates
+id PK, service_id FK, version, active, created_at. Unique service/version; one active per
+service.
+workflow_steps
+id PK, template_id FK, sequence_no, task_type, required, duration_minutes nullable.
+Unique sequence per template.
+number_sequences
+Composite PK name/period_key, next_value positive. Allocate public codes
+transactionally.
+orders
+id PK, order_number unique, customer_id FK, created_at, due_at, fulfillment_type,
+notes, version, request_key unique, request_hash.
+order_items
+id PK, order_id FK, service_id FK, service_rate_id nullable, workflow_template_id FK,
+description_snapshot, unit_snapshot, quantity_scaled, quantity_scale, rate_paise,
+line_total_paise, instructions.
+Note. SQL names use snake_case. API maps to camelCase. Store UTC timestamps with fixed millisecond precision. Use
+integer paise and scaled quantities. Enable SQLite foreign keys on each connection.
+--- Page 24 ---
+CLEAN LAUNDRY  /  API CONTRACT
+PROPOSED  /  v2.0
+Standalone implementation reference
+24
+STANDALONE API CONTRACT / 24
+SQLite | Work, storage and bills
+Table
+Key columns and constraints
+order_tasks
+id PK, order_item_id FK, sequence_no, task_type, required, duration_minutes, status,
+planned_start, due_at, started_at, completed_at, notes. Unique item/sequence.
+packages
+id PK, order_id FK, package_label, handed_over_at nullable. Unique order/label.
+package_items
+Composite PK package_id/order_item_id, order_id, quantity_scaled. Composite FKs
+ensure both belong to same order; quantity uses item scale.
+storage_locations
+id PK, kind FIXED/CUSTOM, code unique for fixed and null for custom, description,
+active.
+storage_assignments
+id PK, package_id FK, location_id FK, assigned_at, released_at nullable,
+previous_assignment_id self FK. Null release means active.
+bills
+id PK, order_id unique FK, bill_number unique, issued_at, business and customer
+snapshot fields, currency, subtotal_paise, adjustment_paise, total_paise,
+snapshot_version.
+bill_lines
+id PK, bill_id/order_id/order_item_id FKs, line_no, description, unit, quantity_scaled,
+quantity_scale, rate_paise, line_total_paise. One line per order item.
+bill_adjustments
+id PK, bill_id FK, kind, amount_paise signed, description. Only approved adjustments.
+Note. Seed 24 fixed slots. Enforce one active assignment per fixed slot and no duplicate active package/location pair.
+Preserve old assignments on moves and releases.
+--- Page 25 ---
+CLEAN LAUNDRY  /  API CONTRACT
+PROPOSED  /  v2.0
+Standalone implementation reference
+25
+STANDALONE API CONTRACT / 25
+SQLite | Payments and operations
+Table
+Key columns and constraints
+payments
+id PK, order_id FK, amount_paise signed, method, received_at, recorded_at, reference,
+note, correction_of self FK, request_key unique, request_hash. Positive receipt;
+negative reversal only.
+fulfillment_jobs
+id PK, order_id FK, kind, address_snapshot, contact_snapshot, planned_at,
+completed_at, status, notes. Unique order/kind.
+history_events
+id PK, order_id nullable FK, entity_type, entity_id nullable, event_type, occurred_at,
+details_json. Append important changes.
+app_settings
+key text PK, value_json, updated_at. Validate value by setting group.
+backup_runs
+id PK, kind, started_at, finished_at nullable, destination, result, message nullable.
+Integrity and lifecycle
+Use composite relationships to prevent linking a rate or workflow to the wrong service and a bill line or
+package item to the wrong order. Enforce quantity allocation limits and fixed-slot exclusivity in transactions.
+Validate full reversals against the original receipt and prevent a second reversal.
+Create order, items, tasks, bill, bill lines, jobs and history atomically. Snapshot prices and business/customer
+details. Payment insert, version increment and history are atomic. Keep financial and completed records. Back
+up before migrations and test on a copy.
+Note. This is the proposed physical contract. Use versioned migrations and add indexes for customer search, order due
+time, task queues, active assignments, payment dates, bill dates and history.
+--- Page 26 ---
+CLEAN LAUNDRY  /  API CONTRACT
+PROPOSED  /  v2.0
+Standalone implementation reference
+26
+STANDALONE API CONTRACT / 26
+Backup and restore behavior
+POST /api/backups creates a consistent local backup using a supported SQLite backup mechanism or
+controlled stop and checkpoint. Include schema version and all data needed to regenerate bills. Scheduled
+backups run only while the application is running.
+GET /api/backups provides run kind, timestamps, destination and result. Display RUNNING, SUCCESS or FAILED
+and a retry action for failure. Show the selected backup timestamp before restore.
+POST /api/backups/restore accepts backupId and confirmed:true. Validate the selected backup and schema
+compatibility, stop writes, preserve the current database, restore and reopen. Verify integrity and record the
+result in the restored database. Keep a recoverable previous copy if restore fails.
+Note. Destination, schedule and retention require owner approval. Test restore in a separate directory before using shop
+data. A restore may restart the local application; the UI reloads state after reconnecting.
+--- Page 27 ---
+CLEAN LAUNDRY  /  API CONTRACT
+PROPOSED  /  v2.0
+Standalone implementation reference
+27
+STANDALONE API CONTRACT / 27
+Frontend | Screen bindings
+Screen / UI route
+API binding and behavior
+D01 /
+GET dashboard, tasks, fulfillment. Counts link to filtered lists; show shop date
+and refresh time.
+C01-C02 /customers, /customers/:id
+GET customers/detail/history; POST or PUT customer. Return new ID to the
+order draft.
+O01-O02 /orders/new
+GET active services and customers; POST quote then order. Editing
+invalidates quote; preserve requestKey on unknown outcome.
+O03-O04 /orders, /orders/:id
+GET orders/detail/bill.pdf. Show task, storage, payment, fulfillment and
+history tabs.
+W01 /work
+GET tasks; POST start/complete/skip. Explain blocked actions.
+H01 /ready
+GET orders?progress=READY; POST package handover after confirmation.
+S01 /storage
+GET storage/history; POST custom location, assignment, move or release.
+P01 /payments
+GET orders/payments; POST receipt or approved reversal.
+F01 /fulfillment
+GET jobs; POST job or transition.
+R01 /reports
+GET reports and export.csv using the applied filters.
+A01 /services
+GET services/workflow; POST rate, PUT workflow, edit metadata.
+A02 /settings, /settings/backup
+GET/PUT settings; GET/POST backups and confirmed restore.
+Note. UI routes are client-side paths. HTTP endpoints use /api. Preserve list filters on back navigation and handle direct
+links to missing IDs.
+--- Page 28 ---
+CLEAN LAUNDRY  /  API CONTRACT
+PROPOSED  /  v2.0
+Standalone implementation reference
+28
+STANDALONE API CONTRACT / 28
+Frontend | State and controls
+The frontend owns transient drafts, navigation and formatting. The backend owns IDs, timestamps,
+calculations, eligibility and transactions. SQLite owns durable records. Store a quote separately from its draft
+revision and ignore obsolete responses.
+Component
+Inputs / events
+AppShell
+activeRoute, navigationItems, onNavigate(route), onSearch(q)
+FormField
+name, label, required, error, help, value, onChange(value), disabled
+DataTable
+columns, rows, rowKey, loading, emptyText, onRowAction(action,id), sort, pagination
+StatusBadge
+kind, value, label. Always show text.
+MoneyInput
+Decimal string value, onChange, error, readOnly. Convert exactly to paise on submit.
+DateTimeInput
+Shop-local value, timeZone, onChange, min, error. Serialize with offset.
+ConfirmDialog
+title, description, confirmLabel, busy, onConfirm, onCancel
+Pagination
+page, size, totalElements, onPageChange(page), onSizeChange(size)
+SlotGrid / TaskList
+locations, selectedId, onSelect(id) / tasks, orderVersion, onAction(action,taskId)
+Show loading, empty, error and success states. Map fieldErrors to controls, focus the first invalid field and
+preserve input. Cancel closes without writing. Disable duplicate submits while busy. Restore focus to the trigger
+on close. Keep the shell visible when the local backend is unavailable.
+--- Page 29 ---
+CLEAN LAUNDRY  /  API CONTRACT
+PROPOSED  /  v2.0
+Standalone implementation reference
+29
+STANDALONE API CONTRACT / 29
+Integration | Order and payment example
+Illustrative values only. The frontend sends this draft to POST /api/orders/quote.
+{
+  "customerId": 12, "dueAt": "2026-12-28T12:00:00+05:30",
+  "fulfillmentType": "SHOP", "notes": "Separate white garments",
+  "items": [
+    {"serviceId": 1, "description": "Clothes",
+     "quantity": "2.5", "unit": "KG"},
+    {"serviceId": 3, "description": "Shirts",
+     "quantity": "4", "unit": "PIECE"}
+  ],
+  "fulfillment": []
+}
+The quote returns items with ratePaise and lineTotalPaise, subtotalPaise: 23500, adjustments: [], totalPaise:
+23500 and quoteFingerprint. POST /api/orders with the same draft plus requestKey and quoteFingerprint.
+POST /api/orders/{id}/payments
+{
+  "amountPaise": 10000, "method": "CASH",
+  "receivedAt": "2026-12-26T14:30:00+05:30",
+  "reference": null, "note": "Advance",
+  "requestKey": "example-receipt-001", "expectedVersion": 3
+}
+The balance response is {totalPaise: 23500, paidPaise: 10000, outstandingPaise: 13500, paymentStatus:
+"PARTIAL"}. Refresh order detail for its new version.
+--- Page 30 ---
+CLEAN LAUNDRY  /  API CONTRACT
+PROPOSED  /  v2.0
+Standalone implementation reference
+30
+STANDALONE API CONTRACT / 30
+Integration | Conflict examples
+409 stale version
+{
+  "code": "STALE_VERSION",
+  "message": "This order changed. Reload and review it."
+}
+409 quote changed
+{
+  "code": "QUOTE_CHANGED",
+  "message": "Review the updated quote before saving.",
+  "quote": {
+    "items": [{"serviceId": 1, "quantity": "2.5", "unit": "KG",
+               "ratePaise": 7500, "lineTotalPaise": 18750}],
+    "subtotalPaise": 18750, "adjustments": [], "totalPaise": 18750,
+    "quoteFingerprint": "new-opaque-value"
+  }
+}
+409 fixed slot occupied
+{
+  "code": "STATE_CONFLICT",
+  "message": "This fixed slot is occupied. Select another location."
+}
+Reload current data on conflict. Keep the form or selection context. Require staff review before resubmission. A
+timeout on a non-idempotent action requires checking the current record before repeating it.
+--- Page 31 ---
+CLEAN LAUNDRY  /  API CONTRACT
+PROPOSED  /  v2.0
+Standalone implementation reference
+31
+STANDALONE API CONTRACT / 31
+Tests | Backend and database
+Scenario
+Expected evidence
+Customer validation
+Blank name → 400 fieldErrors.name. Shared phone allowed. Search by code, name and
+mobile.
+Rate and workflow
+Overlapping intervals rejected. New template version does not change old tasks or
+bills.
+Mixed quote
+2.5 × 7000 + 4 × 1500 = 23500. Invalid quantity/unit → 400. Quote creates no records.
+Order atomicity
+One order, bill and task set. Failure rolls back all inserts. Same key returns same order;
+changed payload → 409.
+Task sequencing
+Press-only has no wash. Block out-of-order start and early drying completion.
+Required task cannot skip.
+Version conflict
+Two writes with same version cannot both succeed. Stale write → 409 with no partial
+changes.
+Storage contention
+Only one active package wins a fixed slot. Custom overflow works. Move retains old
+assignment and link.
+Handover
+Reject unready or unallocated package. Release only handed-over assignments.
+Retain history.
+Receipts
+Partial then final payment reconciles. Duplicate key does not duplicate receipt.
+Overpayment rejected.
+Note. Run controller, service and isolated SQLite integration tests. Verify constraints and transaction rollback against the
+same schema used by the application.
+--- Page 32 ---
+CLEAN LAUNDRY  /  API CONTRACT
+PROPOSED  /  v2.0
+Standalone implementation reference
+32
+STANDALONE API CONTRACT / 32
+Tests | UI and operations
+Scenario
+Expected evidence
+Draft and quote
+Create customer from O01 and return to draft. Edit quantity invalidates quote.
+Changed server price requires review.
+Timeout
+Unknown order/payment result retains key and body. Retry creates one record. Other
+actions reload current state first.
+Screen states
+Mock loading, empty, 400, 404, 409 and unavailable backend. Preserve inputs and
+filters; no false success notice.
+Reports
+Local date range converts inclusive picker end to exclusive next day. CSV matches
+screen. Service rows omit unallocated collections.
+PDF
+Reopen old bill after rate/business changes. Snapshot unchanged. PDF works without
+printer.
+Backup
+Create and restore on a test copy. Verify records, totals and history. Failed restore
+preserves recoverable prior data.
+Usability
+Keyboard navigation, focus return, readable status text, 1366×768 and 125% scaling.
+Keep independent task/payment/storage states.
+Offline
+Restart on target Windows computer with internet disconnected. Verify local data and
+core flows.
+Record actual results, environment and defects. Use component tests with fixtures plus HTTP and SQLite
+integration tests. Verify on the shop computer before acceptance.
+--- Page 33 ---
+CLEAN LAUNDRY  /  API CONTRACT
+PROPOSED  /  v2.0
+Standalone implementation reference
+33
+STANDALONE API CONTRACT / 33
+Open decisions and handoff
+Decision
+Until approved
+Staff access / guests
+Shared workstation; no account screens. Require named customer. Confirm
+garment and package granularity.
+Prices and workflow
+Draft rates only. Confirm complete rate card, Marathi labels, units, variable pricing
+and task timing.
+Financial policy
+Manual CASH/UPI; proposed partial receipts. Disable credit, refunds, reversals,
+discounts and tax calculations until approved.
+Business and numbering
+Confirm business address, phone, footer, legal invoice details, number formats and
+reset period.
+Delivery and closure
+Confirm address/contact requirements, charges, partial handover and
+completed-order edits. No automatic fees.
+Reports and recovery
+Confirm week start, shop timezone, backup schedule, retention, destination and
+target hardware.
+Draft catalogue examples: washing INR 70/kg, dry cleaning 70/piece, pressing 15/piece, bedsheets 100/kg
+(confirm), saree 250+ (variable), sweater 150/piece, shoes 200/pair (confirm), blanket manual by size. These are
+not production prices.
+Record decisions with date and approver. Update API DTOs, migrations, UI fixtures and tests together. Source
+basis: UI/UX Integration Specification v2.0, project brief, SRS v1, architecture and database documentation. The
+new UI specification replaces the earlier UI baseline.
+--- Page 34 ---
+CLEAN LAUNDRY  /  API CONTRACT
+PROPOSED  /  v2.0
+Standalone implementation reference
+34
+STANDALONE API CONTRACT / 34
+Appendix | Validation limits
+The UI specification leaves maximum lengths and numeric bounds open. The following are proposed API limits
+for consistent implementation and fixtures. Review before adopting them as product policy.
+Field / type
+Proposed validation
+IDs and versions
+Positive integers up to 9007199254740991 for exact JavaScript representation.
+Money
+Integer paise, 0 to 9007199254740991. Positive receipts only. Signed adjustments and
+reversals use the same absolute bound. Check intermediate arithmetic and totals.
+Quantity
+Decimal string matching digits with optional decimal point and 1-3 fractional digits.
+Greater than zero. Reject exponent notation, negative values and values exceeding
+scaled integer capacity.
+Names / descriptions
+Customer and service name: 1-120 characters. Item and location description: 1-500.
+Trim surrounding whitespace; reject blank required text.
+Codes and keys
+Service code: 1-40 characters, uppercase A-Z, digits and underscore. Request key:
+1-128 characters. Public numbers follow approved formats.
+Optional text
+Mobile: up to 40 characters as text. Address and notes: up to 2000 characters.
+Reference and package label: up to 120.
+Dates and arrays
+Require valid offset timestamps. Report from must precede to. Items and workflow
+steps cannot be empty. Reject unknown enum values.
+Reject unknown write properties with 400. Report each invalid field using its JSON path. Do not accept client
+totals, status overrides or server-managed IDs in writes.
+Note. Numeric bounds are wire limits. Apply checked arithmetic and database capacity checks as well. Maximum order line
+count and other shop-specific limits can be added after review.
+--- Page 35 ---
+CLEAN LAUNDRY  /  API CONTRACT
+PROPOSED  /  v2.0
+Standalone implementation reference
+35
+STANDALONE API CONTRACT / 35
+Appendix | Settings schema proposal
+The following nested keys settle the UI’s open settings shapes for integration. Numbering and backup
+scheduling remain disabled until the owner approves the policy. Store settings by group in app_settings.
+NumberingSettings
+Property
+Type
+Meaning / rule
+customerFormat! /
+orderFormat! / billFormat!
+string
+Approved format strings. Proposed tokens: {seq} and {year}.
+Require {seq}; reject unknown tokens.
+period!
+enum
+GLOBAL or YEAR. YEAR resets the sequence by shop-local
+year.
+BackupSettings
+Property
+Type
+Meaning / rule
+destination!
+string
+Configured local folder path.
+schedule!
+enum
+OFF or DAILY in this proposal. Scheduled runs occur only
+while app is running.
+localTime?
+string
+HH:mm shop-local time, required for DAILY.
+retentionCount!
+integer
+Positive number of successful backups to retain after
+approval.
+Settings is {business, locale, numbering, workflow, backup}. Business requires name; address, phone, taxDetails
+and footer may be null. Locale requires timeZone and currency (INR). Workflow requires dueSoonMinutes.
+Numbering and backup may be null before configuration.
+Note. These are proposed field names and scheduling options. Confirm formats, retention and missed-run behavior before
+enabling automatic backups. Never apply a sample numbering format to production without approval.
+--- Page 36 ---
+CLEAN LAUNDRY  /  API CONTRACT
+PROPOSED  /  v2.0
+Standalone implementation reference
+36
+STANDALONE API CONTRACT / 36
+Appendix | Response and query details
+Dashboard
+Property
+Type
+Meaning / rule
+today / refreshedAt
+localDate / timestamp
+Shop-local date and backend refresh time.
+counts
+object
+todayOrders: orders created today; pending: PENDING or
+IN_PROGRESS; ready: READY; overdue: overdue open orders;
+dueSoon: DUE_SOON open orders.
+financials
+object
+billedPaise and collectedPaise for today,
+outstandingAsOfPaise at refresh time.
+fulfillmentReminders
+JobQueueEntry[]
+Uncompleted jobs due today or earlier, ordered by
+plannedAt.
+For dashboard counts, pending, ready, overdue and dueSoon cover all open orders. Due counts may overlap
+progress counts. Selecting a count opens the matching filtered view. The dashboard filters are proposed UI
+behavior.
+Query conventions
+Boolean active accepts true or false. Search q is trimmed; empty q means no search filter. at, from, to and
+dueBefore use URL-encoded offset timestamps except report from/to, which use localDate. Order and job from
+are inclusive and to exclusive. Return an empty list or page when no records match.
+Rate history sorts effectiveFrom descending then ID descending. Customer history uses order creation order.
+For lists without pagination in the route table, return JSON arrays. Page responses always include totalElements
+for the filtered result.
+Note. Example: GET /api/reports?from=2026-12-01&to=2027-01-01&groupBy=MONTH. Export uses the same filters and
+data definitions.
+--- Page 37 ---
+CLEAN LAUNDRY  /  API CONTRACT
+PROPOSED  /  v2.0
+Standalone implementation reference
+37
+STANDALONE API CONTRACT / 37
+Appendix | Persistence and action details
+SQLite types are INTEGER for IDs, quantities, paise, versions and boolean flags; TEXT for strings, enum codes,
+UTC timestamps and JSON. Store booleans as 0/1. Use NULL for optional values. Apply CHECK constraints for
+enum membership, nonnegative amounts where applicable and positive quantities.
+Use INTEGER PRIMARY KEY for single IDs. Enforce unique customer_code, service code, order_number,
+bill_number and request keys. Add unique (order_id, package_label), (order_id, kind) for jobs, (order_item_id,
+sequence_no) for tasks and (template_id, sequence_no) for steps.
+For fixed storage slots, enforce exclusivity on active assignments transactionally. Keep previous_assignment_id
+within the same package. Validate item allocation sums in item scale. Enforce one reversal per original receipt,
+same order and exact opposite amount.
+Write response envelopes
+Task actions return {task, order}. Handover returns {package, order}. Payment writes return {payment, balance}.
+These order summaries follow OrderSummary. Reload OrderDetail to obtain the new version before another
+write. Other create/update actions return the named resource directly.
+Version checks
+For job, task, package and assignment mutations resolve the parent order in the same transaction. Compare
+expectedVersion with orders.version, apply changes, increment version and append history. A rejected action
+changes nothing. For a repeated keyed write, compare the stored request before checking the version.
+Note. Idempotent retry returns the original resource identity with current readable state. Confirm this response convention
+with consumers before release. Persist normalized request data hashes to distinguish changed payloads.
+--- Page 38 ---
+CLEAN LAUNDRY  /  API CONTRACT
+PROPOSED  /  v2.0
+Standalone implementation reference
+38
+STANDALONE API CONTRACT / 38
+Appendix | Quote response fixture
+Example response to the draft on page 29. Service IDs and prices are illustrative. Send the draft plus
+requestKey and the exact quoteFingerprint to POST /api/orders.
+{
+  "items": [
+    {"serviceId": 1, "quantity": "2.5", "unit": "KG",
+     "ratePaise": 7000, "lineTotalPaise": 17500},
+    {"serviceId": 3, "quantity": "4", "unit": "PIECE",
+     "ratePaise": 1500, "lineTotalPaise": 6000}
+  ],
+  "subtotalPaise": 23500, "adjustments": [],
+  "totalPaise": 23500,
+  "quoteFingerprint": "opaque-server-generated-value"
+}
+Pricing changes and validation
+Fingerprint the normalized priced draft, including relevant rate and workflow versions. Compare the current
+priced draft on save. If it differs, return the new quote with 409 QUOTE_CHANGED. Do not accept a quote
+fingerprint for a different draft.
+For an approved manual price, an item can include "appliedRatePaise": 25000. Omit it for FIXED pricing. The
+backend computes lineTotalPaise and all totals. No client-supplied total is accepted.
+--- Page 39 ---
+CLEAN LAUNDRY  /  API CONTRACT
+PROPOSED  /  v2.0
+Standalone implementation reference
+39
+STANDALONE API CONTRACT / 39
+Appendix | Order detail fixture
+Illustrative GET /api/orders/{id} response after creation. Task routes must use the actual published templates.
+{
+  "id": 101, "orderNumber": "example-order",
+  "customerId": 12, "customerName": "Anita Patil",
+  "createdAt": "2026-12-26T05:30:00.000Z",
+  "dueAt": "2026-12-28T06:30:00.000Z",
+  "progress": "PENDING", "dueIndicator": "NORMAL",
+  "totalPaise": 23500, "paidPaise": 0,
+  "outstandingPaise": 23500, "paymentStatus": "UNPAID",
+  "version": 1, "fulfillmentType": "SHOP",
+  "notes": "Separate white garments",
+  "items": [
+    {"id": 500, "serviceId": 1, "description": "Clothes",
+     "unit": "KG", "quantity": "2.5", "ratePaise": 7000,
+     "lineTotalPaise": 17500, "instructions": null,
+     "tasks": [{"id": 700, "sequenceNo": 1,
+       "taskType": "WASHING", "required": true,
+       "status": "PENDING", "plannedStart": null,
+       "dueAt": null, "startedAt": null, "completedAt": null}]},
+    {"id": 501, "serviceId": 3, "description": "Shirts",
+     "unit": "PIECE", "quantity": "4", "ratePaise": 1500,
+     "lineTotalPaise": 6000, "instructions": null,
+     "tasks": [{"id": 701, "sequenceNo": 1,
+       "taskType": "PRESSING", "required": true,
+       "status": "PENDING", "plannedStart": null,
+       "dueAt": null, "startedAt": null, "completedAt": null}]}
+  ],
+  "bill": {"id": 901, "billNumber": "example-bill",
+    "issuedAt": "2026-12-26T05:30:00.000Z",
+    "subtotalPaise": 23500, "adjustments": [],
+    "totalPaise": 23500},
+  "packages": [], "payments": [], "fulfillmentJobs": [],
+  "history": [{"id": 801, "entityType": "ORDER",
+    "entityId": 101, "eventType": "ORDER_CREATED",
+    "occurredAt": "2026-12-26T05:30:00.000Z", "details": {}}]
+}
+--- Page 40 ---
+CLEAN LAUNDRY  /  API CONTRACT
+PROPOSED  /  v2.0
+Standalone implementation reference
+40
+STANDALONE API CONTRACT / 40
+Appendix | Action payload fixtures
+Examples use IDs and versions returned by the current order. Fetch the latest detail after each successful
+mutation.
+Create package and assign storage
+POST /api/orders/101/packages
+{"packageLabel":"Bag 1","items":[{"orderItemId":501,"quantity":"4"}],
+ "expectedVersion":1}
+POST /api/storage/assignments
+{"packageId":301,"locationId":1,"expectedVersion":2}
+Move or release an assignment
+POST /api/storage/assignments/401/move
+{"locationId":8,"expectedVersion":3}
+POST /api/storage/assignments/402/release
+{"reason":"Package moved to counter","expectedVersion":4}
+Complete a job and hand over a package
+POST /api/fulfillment/801/transition
+{"status":"COMPLETED","completedAt":"2026-12-28T12:15:00+05:30",
+ "expectedVersion":5}
+POST /api/packages/301/handover
+{"handedOverAt":"2026-12-28T12:20:00+05:30","expectedVersion":6}
+Note. Bodies illustrate shapes independently. Actual versions, job existence, task readiness, package allocation and
+handover policy must satisfy the rules before each action.
